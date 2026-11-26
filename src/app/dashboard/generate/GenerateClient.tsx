@@ -115,10 +115,10 @@ function GenerateCertificatesContent() {
   // Download Sample CSV Helper with proper UTF-8 BOM and memory cleanup
   const downloadSampleCsv = () => {
     const csvContent = 
-      "\uFEFFname,email,role,event\n" +
-      '"Jane Doe","jane@example.com","Participant","Global Tech Summit 2026"\n' +
-      '"John Smith","john@example.com","Keynote Speaker","Global Tech Summit 2026"\n' +
-      '"Alice Johnson","alice@example.com","VIP Guest","Global Tech Summit 2026"';
+      "\uFEFFname,email,role,event,validityDate\n" +
+      '"Jane Doe","jane@example.com","Participant","Global Tech Summit 2026","2027-12-31"\n' +
+      '"John Smith","john@example.com","Keynote Speaker","Global Tech Summit 2026",""\n' +
+      '"Alice Johnson","alice@example.com","VIP Guest","Global Tech Summit 2026","2027-06-30"';
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -906,7 +906,7 @@ function GenerateCertificatesContent() {
                       </h4>
                       <p className="text-sm font-medium text-zinc-500 max-w-sm mx-auto leading-relaxed">
                         Required: <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5">name</code> <br/>
-                        Optional: <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">email</code>, <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">role</code>
+                        Optional: <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">email</code>, <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">role</code>, <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">event</code>, <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">validityDate</code>
                       </p>
                       {uploadError && (
                         <div className="mt-6 text-sm font-medium text-red-700 bg-red-50 border border-red-200 px-4 py-2 rounded-md">
@@ -979,6 +979,7 @@ function GenerateCertificatesContent() {
                             <th className="px-6 py-3">Name</th>
                             <th className="px-6 py-3">Email</th>
                             <th className="px-6 py-3">Role</th>
+                            <th className="px-6 py-3">Validity Date</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-zinc-200 bg-white">
@@ -992,6 +993,7 @@ function GenerateCertificatesContent() {
                               <td className="px-6 py-3 text-sm font-semibold text-zinc-700">{row.name}</td>
                               <td className="px-6 py-3 text-sm font-medium text-zinc-600">{row.email || "—"}</td>
                               <td className="px-6 py-3 text-sm font-medium text-zinc-600">{row.role || selectedTemplate?.name || "Default"}</td>
+                              <td className="px-6 py-3 text-sm font-medium text-zinc-500 whitespace-nowrap">{row.validityDate || bulkValidityDate || "Lifetime"}</td>
                             </tr>
                           ))}
                         </tbody>

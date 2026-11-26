@@ -15,7 +15,8 @@ import {
   X,
   Loader2,
   BookOpen,
-  Send
+  Send,
+  Calendar
 } from "lucide-react";
 
 interface CertificateItem {
@@ -87,6 +88,8 @@ export default function CredentialsClient({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmPurgeId, setConfirmPurgeId] = useState<string | null>(null);
   const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
+  const [editingValidityId, setEditingValidityId] = useState<string | null>(null);
+  const [validityDraft, setValidityDraft] = useState("");
   const [toast, setToast] = useState<{message: string, type: 'error' | 'success'} | null>(null);
   const [isTabLoading, setIsTabLoading] = useState(false);
 
@@ -127,6 +130,75 @@ export default function CredentialsClient({
     setTimeout(() => setToast(null), 3000);
   };
 
+  const getIsExpired = (cert: CertificateItem) =>
+    cert.status === "expired" ||
+    (cert.status === "valid" && Boolean(cert.validityDate && new Date(cert.validityDate).getTime() < Date.now()));
+
+  const toDateInputValue = (val?: string | null) => {
+    if (!val) return "";
+    const d = new Date(val);
+    return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
+  };
+
+  const formatUtcDate = (val: string) =>
+    new Date(val).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone: "UTC",
+    });
+
+  const startEditValidity = (cert: CertificateItem) => {
+    setEditingValidityId(cert.id);
+    setValidityDraft(toDateInputValue(cert.validityDate));
+    setConfirmDeleteId(null);
+    setConfirmRevokeId(null);
+    setConfirmPurgeId(null);
+  };
+
+  const handleSaveValidity = async (id: string, nextValue: string | null) => {
+    setUpdatingId(id);
+    try {
+      const res = await fetch(`/api/certificates/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ validityDate: nextValue || null }),
+      });
+
+      const updated = await res.json().catch(() => null);
+      if (res.ok && updated) {
+        setCertificates(prev =>
+          prev.map(c =>
+            c.id === id
+              ? {
+                  ...c,
+                  validityDate: updated.validityDate ?? null,
+                  status: updated.status || c.status,
+                }
+              : c
+          )
+        );
+        setEditingValidityId(null);
+        setValidityDraft("");
+        showToast(
+          updated.validityDate
+            ? updated.status === "expired"
+              ? "Validity updated — credential auto-expired."
+              : "Validity date updated."
+            : "Validity set to Lifetime.",
+          "success"
+        );
+      } else {
+        showToast(updated?.message || "Failed to update validity date.", "error");
+      }
+    } catch (e) {
+      console.error(e);
+      showToast("Error updating validity date.", "error");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   const renderStatusBadge = (cert: CertificateItem) => {
     if (cert.deletedAt) {
       return (
@@ -136,10 +208,7 @@ export default function CredentialsClient({
         </div>
       );
     }
-    const isExpired =
-      cert.status === "expired" ||
-      (cert.status === "valid" && Boolean(cert.validityDate && new Date(cert.validityDate).getTime() < Date.now()));
-    if (isExpired) {
+    if (getIsExpired(cert)) {
       return (
         <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-orange-700 bg-orange-50 border border-orange-200/70 shrink-0">
           <div className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
@@ -163,6 +232,93 @@ export default function CredentialsClient({
     );
   };
 
+  const renderValidityControl = (cert: CertificateItem, mobile: boolean = false) => {
+    const expired = getIsExpired(cert);
+    const formattedDate = cert.validityDate ? formatUtcDate(cert.validityDate) : null;
+
+    if (cert.deletedAt) {
+      return (
+        <span suppressHydrationWarning className="text-[12px] text-zinc-400 font-medium">
+          {formattedDate || "Lifetime"}
+        </span>
+      );
+    }
+
+    if (editingValidityId === cert.id) {
+      return (
+        <div className={`flex flex-col ${mobile ? "items-start mt-2" : "items-center"} gap-1.5`}>
+          <input
+            type="date"
+            aria-label="Validity date"
+            value={validityDraft}
+            onChange={(e) => setValidityDraft(e.target.value)}
+            disabled={updatingId === cert.id}
+            className="w-full max-w-[138px] px-2 py-1 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-md focus:outline-none focus:ring-1 focus:ring-zinc-700"
+          />
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => handleSaveValidity(cert.id, validityDraft || null)}
+              disabled={updatingId === cert.id}
+              className="w-6 h-6 bg-zinc-800 hover:bg-zinc-900 text-white rounded flex items-center justify-center transition-colors disabled:opacity-50"
+              title="Save validity date"
+            >
+              {updatingId === cert.id ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} strokeWidth={2.5} />}
+            </button>
+            {cert.validityDate && (
+              <button
+                type="button"
+                onClick={() => handleSaveValidity(cert.id, null)}
+                disabled={updatingId === cert.id}
+                className="h-6 px-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded text-[10px] font-semibold transition-colors disabled:opacity-50"
+                title="Clear expiration (Lifetime)"
+              >
+                Lifetime
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setEditingValidityId(null)}
+              disabled={updatingId === cert.id}
+              className="w-6 h-6 bg-white hover:bg-zinc-100 text-zinc-500 rounded border border-zinc-200 flex items-center justify-center transition-colors"
+              title="Cancel"
+            >
+              <X size={12} strokeWidth={2.5} />
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const label = formattedDate
+      ? mobile
+        ? `${expired ? "Expired" : "Valid til"} ${formattedDate}`
+        : formattedDate
+      : mobile
+        ? "Validity: Lifetime"
+        : "Lifetime";
+
+    return (
+      <button
+        type="button"
+        onClick={() => startEditValidity(cert)}
+        className={`inline-flex items-center justify-center gap-1.5 rounded-md transition-colors ${
+          mobile ? "px-1.5 py-0.5 text-[12px] -ml-1.5 hover:bg-zinc-100" : "px-2 py-1 text-[13px] hover:bg-zinc-100"
+        } ${
+          formattedDate
+            ? expired
+              ? "text-orange-600 font-semibold hover:bg-orange-50"
+              : "text-zinc-600 font-medium"
+            : "text-zinc-400 font-medium hover:text-zinc-600"
+        }`}
+        title="Click to edit validity date"
+      >
+        <span suppressHydrationWarning>{label}</span>
+        <Calendar size={12} className="opacity-60 shrink-0" />
+      </button>
+    );
+  };
+
   const handleToggleStatus = async (id: string, currentStatus: string) => {
     setUpdatingId(id);
     try {
@@ -175,8 +331,12 @@ export default function CredentialsClient({
 
       if (res.ok) {
         const updated = await res.json().catch(() => null);
-        setCertificates(prev => prev.map(c => c.id === id ? { ...c, status: updated?.status || newStatus } : c));
+        const resolvedStatus = updated?.status || newStatus;
+        setCertificates(prev => prev.map(c => c.id === id ? { ...c, status: resolvedStatus } : c));
         setConfirmRevokeId(null);
+        if (currentStatus === "revoked" && resolvedStatus === "expired") {
+          showToast("Credential unrevoked, but past validity date (Expired).", "success");
+        }
       } else {
         showToast("Failed to update status", "error");
       }
@@ -367,11 +527,12 @@ export default function CredentialsClient({
                   <table className="table-modern w-full table-fixed">
                     <thead>
                       <tr>
-                        <th className="w-[24%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider">Recipient</th>
-                        <th className="w-[30%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider text-center">Role / Template</th>
-                        <th className="w-[12%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider text-center">Date</th>
-                        <th className="w-[16%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider text-center">Status</th>
-                        <th className="w-[18%] px-4 py-3 text-right !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider">Actions</th>
+                        <th className="w-[22%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider">Recipient</th>
+                        <th className="w-[24%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider text-center">Role / Template</th>
+                        <th className="w-[11%] px-3 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider text-center">Issued</th>
+                        <th className="w-[15%] px-3 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider text-center">Validity Date</th>
+                        <th className="w-[12%] px-3 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider text-center">Status</th>
+                        <th className="w-[16%] px-4 py-3 text-right !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
                   </table>
@@ -381,7 +542,7 @@ export default function CredentialsClient({
                     <tbody className="divide-y divide-zinc-100">
                   {isTabLoading ? (
                     <tr>
-                      <td colSpan={5} className="h-[400px] text-center align-middle">
+                      <td colSpan={6} className="h-[400px] text-center align-middle">
                         <div className="flex flex-col items-center justify-center h-full">
                           <Loader2 className="h-8 w-8 text-zinc-400 animate-spin mb-4" />
                           <p className="text-zinc-500 font-medium">Loading credentials...</p>
@@ -390,9 +551,9 @@ export default function CredentialsClient({
                     </tr>
                   ) : certificates.map((cert) => (
                     <tr key={cert.id} className="border-b border-zinc-100 hover:bg-zinc-50 transition-colors bg-white group">
-                      <td className="w-[24%] px-4 py-3 overflow-hidden align-middle">
+                      <td className="w-[22%] px-4 py-3 overflow-hidden align-middle">
                         <div className="flex items-center justify-between">
-                          <div className="min-w-0 pr-4">
+                          <div className="min-w-0 pr-3">
                             <div className="font-semibold text-sm text-zinc-800 mb-0.5 truncate" title={cert.recipientName}>{cert.recipientName}</div>
                             <div className="text-[13px] text-zinc-500 truncate" title={cert.recipientEmail || "No email"}>{cert.recipientEmail || "No email"}</div>
                           </div>
@@ -418,7 +579,7 @@ export default function CredentialsClient({
                           )}
                         </div>
                       </td>
-                      <td className="w-[30%] px-4 py-3 align-middle text-center">
+                      <td className="w-[24%] px-4 py-3 align-middle text-center">
                         <HoverMarquee 
                           text={cert.role || "Participant"} 
                           className="font-medium text-[13px] text-zinc-700 mb-0.5 mx-auto max-w-full" 
@@ -433,28 +594,27 @@ export default function CredentialsClient({
                           </div>
                         )}
                       </td>
-                      <td className="w-[12%] px-4 py-3 align-middle text-center">
-                        <div suppressHydrationWarning className="text-[13px] font-medium text-zinc-600">
-                          {new Date(cert.issueDate).toLocaleDateString("en-US", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC" })}
+                      <td className="w-[11%] px-3 py-3 align-middle text-center">
+                        <div suppressHydrationWarning className="text-[13px] font-medium text-zinc-600 whitespace-nowrap">
+                          {formatUtcDate(cert.issueDate)}
                         </div>
-                        {!cert.deletedAt && cert.validityDate && (
-                          <div suppressHydrationWarning className={`text-[11px] mt-0.5 ${cert.status === "expired" ? "text-orange-600 font-medium" : "text-zinc-400"}`}>
-                            {cert.status === "expired" ? "Exp " : "Valid til "}
-                            {new Date(cert.validityDate).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", timeZone: "UTC" })}
-                          </div>
-                        )}
                         {cert.deletedAt && (
                           <div suppressHydrationWarning className="text-[11px] text-zinc-400 mt-0.5">
                             Trashed {new Date(cert.deletedAt).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", timeZone: "UTC" })}
                           </div>
                         )}
                       </td>
-                      <td className="w-[16%] px-4 py-3">
+                      <td className="w-[15%] px-3 py-3 align-middle text-center">
+                        <div className="flex items-center justify-center">
+                          {renderValidityControl(cert)}
+                        </div>
+                      </td>
+                      <td className="w-[12%] px-3 py-3 align-middle">
                         <div className="flex items-center justify-center h-full">
                           {renderStatusBadge(cert)}
                         </div>
                       </td>
-                      <td className="w-[18%] px-4 py-3 text-right">
+                      <td className="w-[16%] px-4 py-3 text-right">
                         <div className="flex items-center justify-end h-full">
                           <div className="inline-flex items-center gap-1">
                             {cert.deletedAt ? (
@@ -606,17 +766,17 @@ export default function CredentialsClient({
                         <span className="text-zinc-300">·</span>
                         <span className="text-zinc-500 truncate">{cert.template?.name || "Standard Template"}</span>
                       </div>
-                      <div suppressHydrationWarning className="mt-0.5 text-[12px] text-zinc-400">
-                        {new Date(cert.issueDate).toLocaleDateString("en-US", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC" })}
-                        {!cert.deletedAt && cert.validityDate && (
-                          <span className={`ml-2 ${cert.status === "expired" ? "text-orange-600 font-medium" : "text-zinc-400"}`}>
-                            · {cert.status === "expired" ? "Expired" : "Valid til"} {new Date(cert.validityDate).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric", timeZone: "UTC" })}
-                          </span>
-                        )}
-                        {cert.deletedAt && (
-                          <span className="ml-2 text-zinc-400">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-zinc-400">
+                        <span suppressHydrationWarning>Issued {formatUtcDate(cert.issueDate)}</span>
+                        {cert.deletedAt ? (
+                          <span suppressHydrationWarning className="text-zinc-400">
                             · Trashed {new Date(cert.deletedAt).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", timeZone: "UTC" })}
                           </span>
+                        ) : (
+                          <>
+                            <span className="text-zinc-300">·</span>
+                            {renderValidityControl(cert, true)}
+                          </>
                         )}
                       </div>
 

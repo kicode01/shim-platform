@@ -76,6 +76,11 @@ export async function GET() {
 
     const chartData = Object.values(monthlyData);
 
+    const recentCertificatesWithStatus = recentCertificates.map(c => ({
+      ...c,
+      status: getEffectiveCertificateStatus(c, now),
+    }));
+
     return NextResponse.json({
       totalCertificates,
       validCertificates,
@@ -83,7 +88,7 @@ export async function GET() {
       totalTemplates,
       totalVerifications,
       totalClaimed,
-      recentCertificates,
+      recentCertificates: recentCertificatesWithStatus,
       chartData,
       validationRate: totalCertificates > 0 ? Math.round((validCertificates / totalCertificates) * 100) : 100
     });

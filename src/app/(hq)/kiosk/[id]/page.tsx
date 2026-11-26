@@ -6,7 +6,7 @@ import KioskClient from "./KioskClient";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Kiosk",
+  title: "Check-In QR",
   description: "Event check-in.",
 };
 

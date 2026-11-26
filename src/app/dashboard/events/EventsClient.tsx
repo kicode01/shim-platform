@@ -233,12 +233,12 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
                             </span>
                           </div>
 
-                          {/* Action triad: Roster, Issue, Kiosk */}
+                          {/* Action triad: Roster, Issue, Check-In QR */}
                           <div className="mt-3 grid grid-cols-3 gap-2">
                             <Link
                               href={`/dashboard/events/${evt.id}`}
                               title="View Attendees Roster"
-                              className="mob-card-action flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-800 hover:bg-zinc-200 active:scale-[0.98] transition-all min-h-[44px]"
+                              className="mob-card-action flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-800 hover:bg-zinc-200 active:scale-[0.98] transition-all min-h-[44px] whitespace-nowrap"
                             >
                               <Users size={14} />
                               <span>Roster</span>
@@ -246,7 +246,7 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
                             <Link
                               href={`/dashboard/generate?event=${evt.id}`}
                               title="Issue Certificate for Event"
-                              className="mob-card-action flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100 active:scale-[0.98] transition-all min-h-[44px]"
+                              className="mob-card-action flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100 active:scale-[0.98] transition-all min-h-[44px] whitespace-nowrap"
                             >
                               <Award size={14} />
                               <span>Issue</span>
@@ -254,11 +254,11 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
                             <Link
                               href={`/kiosk/${evt.id}`}
                               target="_blank"
-                              title="Launch Self-Check-in Kiosk"
-                              className="mob-card-action flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 active:scale-[0.98] transition-all min-h-[44px]"
+                              title="Show Check-In QR"
+                              className="mob-card-action flex items-center justify-center gap-1 py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-zinc-900 text-white hover:bg-zinc-800 active:scale-[0.98] transition-all min-h-[44px] whitespace-nowrap"
                             >
-                              <QrCode size={14} />
-                              <span>Kiosk</span>
+                              <QrCode size={14} className="shrink-0" />
+                              <span>Check-In QR</span>
                             </Link>
                           </div>
                         </div>
@@ -320,7 +320,7 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
                                   href={`/kiosk/${evt.id}`}
                                   target="_blank"
                                   className="inline-flex items-center justify-center p-2 text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 rounded-xl transition-colors"
-                                  title="Launch Kiosk"
+                                  title="Show Check-In QR"
                                 >
                                   <QrCode size={18} />
                                 </Link>
@@ -399,7 +399,7 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
             </div>
             
             <div className="flex flex-col gap-1.5 pb-2">
-              <label className="text-sm font-medium text-zinc-700">Automated Kiosk Template (Optional)</label>
+              <label className="text-sm font-medium text-zinc-700">Auto-Issue on Check-In (Optional)</label>
               <div className="relative">
                 <Select
                   value={defaultTemplateId}
@@ -417,7 +417,7 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
                 />
               </div>
               <p className="text-xs text-zinc-500">
-                If selected, attendees get this certificate instantly when they scan in at the Kiosk.
+                If selected, attendees get this certificate instantly when they scan the Check-In QR.
               </p>
             </div>
 

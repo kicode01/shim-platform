@@ -89,7 +89,7 @@ export default function KioskClient({ eventId, eventName, initialCount }: KioskC
           {/* Top Live Attendance Pill */}
           <div className="flex items-center gap-2 mb-6 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 shadow-sm text-xs font-semibold text-zinc-600">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Live Kiosk</span>
+            <span>Live Check-In QR</span>
             <span className="text-zinc-300">·</span>
             <span>{attendanceCount} {attendanceCount === 1 ? "Checked In" : "Checked In"}</span>
           </div>

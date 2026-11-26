@@ -234,9 +234,10 @@ export default function EventDetailsClient({
           <Link 
             href={`/kiosk/${event.id}`}
             target="_blank"
+            title="Show Check-In QR"
             className="h-9 sm:h-10 px-3 sm:px-4 bg-white border border-zinc-200 text-zinc-700 text-xs sm:text-sm font-semibold rounded-xl hover:bg-zinc-50 transition-colors shadow-sm flex items-center gap-1.5 sm:gap-2"
           >
-            <LayoutTemplate size={16} /> <span className="hidden sm:inline">Open Kiosk</span>
+            <LayoutTemplate size={16} /> <span className="hidden sm:inline">Check-In QR</span>
           </Link>
           <Link 
             href={`/scanner/${event.id}`}
@@ -323,7 +324,7 @@ export default function EventDetailsClient({
               <div className="flex flex-col items-center justify-center p-12 text-center h-full text-zinc-400">
                 <Users size={32} className="mx-auto mb-3 opacity-50" />
                 <p className="text-sm font-medium">No one has checked in yet</p>
-                <p className="text-xs mt-1">Attendees checking in via the Kiosk will appear here.</p>
+                <p className="text-xs mt-1">Attendees who check in will appear here.</p>
               </div>
             ) : filtered.length === 0 ? (
                <div className="flex flex-col items-center justify-center p-12 text-center h-full text-zinc-400">
@@ -371,9 +372,15 @@ export default function EventDetailsClient({
                               </div>
                             ) : (
                               <div className="flex items-center gap-2">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  <CheckCircle2 size={10} /> Issued
-                                </span>
+                                {att.certificateStatus === "expired" ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-orange-50 text-orange-700 border border-orange-200">
+                                    <ShieldAlert size={10} /> Expired
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <CheckCircle2 size={10} /> Issued
+                                  </span>
+                                )}
                                 <button
                                   onClick={() => handleResendEmail(att)}
                                   disabled={resendingId === att.certificateId}
@@ -465,9 +472,15 @@ export default function EventDetailsClient({
                                   </div>
                                 ) : (
                                   <div className="flex items-center gap-2 whitespace-nowrap">
-                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-                                      <CheckCircle2 size={10} className="shrink-0" /> Issued
-                                    </span>
+                                    {att.certificateStatus === "expired" ? (
+                                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-orange-50 text-orange-700 border border-orange-200 shrink-0">
+                                        <ShieldAlert size={10} className="shrink-0" /> Expired
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                        <CheckCircle2 size={10} className="shrink-0" /> Issued
+                                      </span>
+                                    )}
                                     <button
                                       onClick={() => handleResendEmail(att)}
                                       disabled={resendingId === att.certificateId}
@@ -622,7 +635,7 @@ export default function EventDetailsClient({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-zinc-700 mb-1">Automated Kiosk Template</label>
+              <label className="block text-sm font-medium text-zinc-700 mb-1">Auto-Issue on Check-In</label>
               <p className="text-xs text-zinc-500 mb-2">Select a template to instantly issue certificates upon check-in.</p>
               <div className="relative">
                 <Select

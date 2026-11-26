@@ -28,6 +28,7 @@ export default function SupportModal({
   const [reporterEmail, setReporterEmail] = useState("");
   const [issueType, setIssueType] = useState<SupportIssueType>("Account/Profile Typo");
   const [eventId, setEventId] = useState("");
+  const [customTopic, setCustomTopic] = useState("");
   const [description, setDescription] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
@@ -60,6 +61,7 @@ export default function SupportModal({
     setReporterEmail(session?.user?.email || "");
     setIssueType("Account/Profile Typo");
     setEventId("");
+    setCustomTopic("");
     setDescription("");
     setError(null);
     setSubmittedId(null);
@@ -71,6 +73,10 @@ export default function SupportModal({
     setSubmittedId(null);
     onClose();
   };
+
+  const trimmedTopic = issueType === "Others" ? customTopic.trim() : "";
+  const topicPrefix = trimmedTopic ? `[Topic: ${trimmedTopic}]\n` : "";
+  const descriptionMaxLength = Math.max(100, 2000 - topicPrefix.length);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -91,6 +97,12 @@ export default function SupportModal({
       return;
     }
 
+    const fullDescription = `${topicPrefix}${description.trim()}`;
+    if (fullDescription.length > 2000) {
+      setError("Topic and description combined must be 2000 characters or fewer.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/support", {
@@ -101,7 +113,7 @@ export default function SupportModal({
           reporterEmail: reporterEmail.trim(),
           issueType,
           eventId: issueType === "Event Concern" ? eventId : undefined,
-          description: description.trim(),
+          description: fullDescription,
         }),
       });
 
@@ -112,6 +124,7 @@ export default function SupportModal({
       }
 
       setSubmittedId(data?.ticket?.id || "submitted");
+      setCustomTopic("");
       setDescription("");
       setEventId("");
     } catch {
@@ -158,7 +171,7 @@ export default function SupportModal({
                 Help &amp; Support
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Report an account typo or raise an event concern directly to admins.
+                Report an account typo, raise an event concern, or send another inquiry to admins.
               </p>
             </div>
           </div>
@@ -273,6 +286,9 @@ export default function SupportModal({
                   if (nextType !== "Event Concern") {
                     setEventId("");
                   }
+                  if (nextType !== "Others") {
+                    setCustomTopic("");
+                  }
                 }}
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-900 focus:outline-none focus:border-zinc-900"
               >
@@ -313,6 +329,26 @@ export default function SupportModal({
               </div>
             )}
 
+            {issueType === "Others" && (
+              <div>
+                <label
+                  htmlFor="supportCustomTopic"
+                  className="block text-xs font-semibold text-zinc-700 mb-1.5"
+                >
+                  Topic <span className="text-zinc-400 font-normal">(Optional)</span>
+                </label>
+                <input
+                  id="supportCustomTopic"
+                  type="text"
+                  maxLength={120}
+                  value={customTopic}
+                  onChange={(e) => setCustomTopic(e.target.value)}
+                  placeholder="e.g. Verification question, general feedback, inquiry..."
+                  className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-white text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900"
+                />
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="supportDescription"
@@ -324,19 +360,25 @@ export default function SupportModal({
                 id="supportDescription"
                 required
                 rows={4}
-                maxLength={2000}
+                maxLength={descriptionMaxLength}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={
                   issueType === "Event Concern"
                     ? "Describe the concern with attendance, certificate delivery, or event details..."
-                    : "Tell us what needs correcting (e.g. misspelled name, wrong email address, role update)..."
+                    : issueType === "Account/Profile Typo"
+                      ? "Tell us what needs correcting (e.g. misspelled name, wrong email address, role update)..."
+                      : "Describe your question, feedback, or issue in detail..."
                 }
                 className="w-full p-3 rounded-lg border border-zinc-200 bg-white text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 resize-y min-h-[104px]"
               />
               <div className="mt-1 flex justify-between text-[11px] text-zinc-400">
-                <span>Reviewed by event administrators</span>
-                <span>{description.length}/2000</span>
+                <span>
+                  {issueType === "Event Concern"
+                    ? "Reviewed by event administrators"
+                    : "Reviewed by administrators"}
+                </span>
+                <span>{description.length}/{descriptionMaxLength}</span>
               </div>
             </div>
 

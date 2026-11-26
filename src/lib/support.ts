@@ -5,6 +5,7 @@
 export const SUPPORT_ISSUE_TYPES = [
   "Event Concern",
   "Account/Profile Typo",
+  "Others",
 ] as const;
 
 export type SupportIssueType = (typeof SUPPORT_ISSUE_TYPES)[number];

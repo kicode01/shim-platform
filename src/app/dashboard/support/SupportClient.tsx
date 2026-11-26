@@ -40,6 +40,7 @@ const STATUS_DOT_CLASSES: Record<string, string> = {
 const TYPE_BADGE_CLASSES: Record<string, string> = {
   "Event Concern": "text-sky-700 bg-sky-50 border-sky-200/80",
   "Account/Profile Typo": "text-indigo-700 bg-indigo-50 border-indigo-200/80",
+  Others: "text-zinc-700 bg-zinc-100 border-zinc-200/80",
 };
 
 export default function SupportClient({

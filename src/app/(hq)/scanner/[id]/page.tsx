@@ -18,6 +18,9 @@ export default async function CheckInPage({ params }: { params: Promise<{ id: st
       attendances: {
         orderBy: { checkedInAt: 'desc' },
         take: 10
+      },
+      _count: {
+        select: { attendances: true }
       }
     }
   });

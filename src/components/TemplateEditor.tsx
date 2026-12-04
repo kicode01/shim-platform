@@ -11,6 +11,7 @@ import { v4 as uuidv4 } from "uuid";
 import QRCode from "qrcode";
 import { QRCodeSVG } from "qrcode.react";
 import { Select } from "@/components/ui/Select";
+import { useToast } from "@/components/ui/ToastProvider";
 import { PRESETS } from "@/lib/presets";
 import { validateMeaningfulTitle, validateTemplateDesignContent } from "@/lib/validation";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
@@ -1235,6 +1236,7 @@ export default function TemplateEditor({
   isEdit = false,
 }: TemplateEditorProps) {
   const router = useRouter();
+  const toast = useToast();
   const [activeSigTab, setActiveSigTab] = useState<'name' | 'line' | 'title'>('name');
   const [activePropTab, setActivePropTab] = useState<string>('content');
 
@@ -1441,6 +1443,20 @@ export default function TemplateEditor({
   // History state for Undo/Redo
   const [history, setHistory] = useState<CertificateDesignConfig[]>([parsedInitial]);
   const [historyIndex, setHistoryIndex] = useState(0);
+
+  const hasUnsavedChanges =
+    !savedSuccess &&
+    (historyIndex > 0 || name !== initialName || description !== initialDescription);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasUnsavedChanges]);
 
 
 
@@ -1712,14 +1728,14 @@ export default function TemplateEditor({
     if (nameError) {
       setError(nameError);
       setActiveTab("builder");
-      setTimeout(() => alert(nameError), 10);
+      toast.error(nameError);
       return;
     }
     const designError = validateTemplateDesignContent(design);
     if (designError) {
       setError(designError);
       setActiveTab("builder");
-      setTimeout(() => alert(designError), 10);
+      toast.error(designError);
       return;
     }
     setError('');
@@ -1760,17 +1776,18 @@ export default function TemplateEditor({
       });
       if (res.ok) {
         setSavedSuccess(true);
+        toast.success(isEdit ? "Template changes saved." : "Template created.");
         setTimeout(() => {
           router.push("/dashboard/templates");
           router.refresh();
         }, 800);
       } else {
-        const data = await res.json();
-        alert(data.message || "Failed to save template.");
+        const data = await res.json().catch(() => null);
+        toast.error(data?.message || "Failed to save template.");
       }
     } catch (err) {
       console.error(err);
-      alert("Error saving template.");
+      toast.error("Error saving template.");
     } finally {
       setSaving(false);
     }
@@ -1805,7 +1822,7 @@ export default function TemplateEditor({
       const existingQr = design.canvasElements?.find(el => el.type === 'qrCode');
       if (existingQr) {
         setSelectedElementId(existingQr.id);
-        alert("Each template requires exactly one verification QR Code with Certificate ID.");
+        toast.info("Each template requires exactly one verification QR Code with Certificate ID.");
         return;
       }
       elWidth = 380;
@@ -1900,7 +1917,7 @@ export default function TemplateEditor({
     if (!selectedElementId || !design.canvasElements) return;
     const target = design.canvasElements.find(el => el.id === selectedElementId);
     if (target?.type === 'qrCode') {
-      alert("The QR Code with Certificate ID is required for verification and cannot be removed.");
+      toast.info("The QR Code with Certificate ID is required for verification and cannot be removed.");
       return;
     }
     const updatedElements = design.canvasElements.filter(el => el.id !== selectedElementId);
@@ -3879,9 +3896,10 @@ const duplicateElement = (id?: string) => {
                     </h3>
                     <div className="flex gap-2">
                       <button
+                        type="button"
                         onClick={() => {
                           navigator.clipboard.writeText(jsonText);
-                          alert("JSON copied to clipboard!");
+                          toast.success("Template JSON copied to clipboard.");
                         }}
                         className="btn-secondary text-xs px-3 py-1.5"
                       >
@@ -3897,8 +3915,9 @@ const duplicateElement = (id?: string) => {
                             try {
                               const parsed = JSON.parse(event.target?.result as string);
                               applyDesignUpdate(parsed);
+                              toast.success("Template JSON imported.");
                             } catch (err) {
-                              alert("Invalid JSON file.");
+                              toast.error("Invalid JSON file.");
                             }
                           };
                           reader.readAsText(file);

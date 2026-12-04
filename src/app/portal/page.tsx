@@ -138,7 +138,7 @@ export default async function PortalPage() {
     }
   });
 
-  // Serialize dates for client
+  // Serialize dates for client (including template designData for direct PDF download)
   const serializedCertificates = certificates.map(cert => ({
     id: cert.id,
     recipientName: cert.recipientName,
@@ -147,13 +147,15 @@ export default async function PortalPage() {
     issueDate: cert.issueDate.toISOString(),
     validityDate: cert.validityDate ? cert.validityDate.toISOString() : null,
     event: { name: cert.event?.name || "Event" },
-    template: { name: cert.template?.name || "Standard Template" }
+    template: {
+      name: cert.template?.name || "Standard Template",
+      designData: cert.template?.designData || "{}",
+    }
   }));
 
-  // Calculate stats — attendance and the verification tally are independent of
-  // one another, so run them in parallel rather than back to back.
+  // Calculate stats — attendance, verification tally, and public event list for Help & Support
   const certIds = certificates.map((c) => c.id);
-  const [attendances, totalVerifications] = await Promise.all([
+  const [attendances, totalVerifications, supportEventsRaw] = await Promise.all([
     prisma.attendance.findMany({
       where: user.email ? { email: { equals: user.email, mode: "insensitive" } } : { id: "__impossible__" }
     }),
@@ -163,7 +165,18 @@ export default async function PortalPage() {
         certificateId: { in: certIds }
       }
     }),
+    prisma.event.findMany({
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      take: 100,
+      select: { id: true, name: true, date: true },
+    }),
   ]);
+
+  const supportEvents = supportEventsRaw.map((ev) => ({
+    id: ev.id,
+    name: ev.name,
+    date: ev.date ? ev.date.toISOString() : null,
+  }));
 
   const attendedEventIds = [...new Set([
     ...certificates.map(c => c.eventId),
@@ -196,6 +209,7 @@ export default async function PortalPage() {
       certificates={serializedCertificates} 
       stats={stats}
       insights={insights}
+      supportEvents={supportEvents}
     />
   );
 }

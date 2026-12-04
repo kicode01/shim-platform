@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { 
-  ArrowRight, 
-  Layout, 
-  Users, 
-  Upload, 
+import {
+  ArrowRight,
+  Layout,
+  Users,
+  Upload,
   CheckCircle,
   LifeBuoy,
+  ShieldCheck,
+  Pause,
+  Play,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import LiveSpecimenCarousel from "@/components/LiveSpecimenCarousel";
@@ -20,67 +23,101 @@ export default function HomeClient({
   events?: SupportEventOption[];
 }) {
   const [supportOpen, setSupportOpen] = useState(false);
+  const [carouselPaused, setCarouselPaused] = useState(false);
 
-  const heroBtnClass =
-    "bg-zinc-100 hover:bg-white text-zinc-800 font-medium rounded-md py-3 px-8 transition-colors flex items-center justify-center gap-2 w-fit group";
   return (
-    <div className="flex-1 flex flex-col bg-white min-h-0">
-      {/* Modern Hero Section.
-          No `overflow-y-auto` here: the root <main data-app-scroll> in
-          layout.tsx is the single scroll container for the whole app. A second
-          scroller nested inside it produced two stacked scrollbars and let the
-          inner one fall back to the unstyled native OS scrollbar. Letting this
-          section grow to its natural height keeps exactly one scrollbar on
-          screen, and it is the correctly themed one. */}
-      <main className="flex-1 relative bg-[#0a0a0a] text-zinc-100">
-        
-        <section className="max-w-7xl mx-auto px-6 pt-24 pb-24 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+    <div className="flex-1 flex flex-col bg-espresso-950 min-h-0">
+      <div className="flex-1 relative copper-mesh-bg text-parchment-50 overflow-x-hidden">
+        {/* Subtle geometric copper filament accents (matching reference aesthetic) */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 w-[420px] h-[240px] opacity-35"
+          viewBox="0 0 420 240"
+          fill="none"
+        >
+          <path d="M-20 180 C 80 120, 160 40, 290 0" stroke="#C96A3B" strokeWidth="1" strokeOpacity="0.6" />
+          <path d="M-20 165 C 85 110, 175 45, 315 0" stroke="#C96A3B" strokeWidth="0.75" strokeOpacity="0.4" />
+          <path d="M-20 150 C 90 100, 190 50, 340 0" stroke="#C96A3B" strokeWidth="0.6" strokeOpacity="0.25" />
+        </svg>
+
+        <section className="max-w-7xl mx-auto px-6 pt-16 sm:pt-20 pb-24 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             {/* Left Hero Content */}
-            <motion.div 
-              className="flex flex-col gap-8"
-              initial={{ opacity: 0, y: 20 }}
+            <motion.div
+              className="flex flex-col gap-7"
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h1 className="text-5xl lg:text-6xl font-bold text-zinc-50 leading-tight">
-                Beautiful<br/>
-                Certificates.<br/>
-                Verified.
+              <h1 className="text-5xl sm:text-6xl font-bold text-parchment-50 leading-[1.06] tracking-[-0.03em] text-balance">
+                Beautiful
+                <br />
+                Certificates.
+                <br />
+                <span className="text-copper-400">Verified.</span>
               </h1>
 
-              <p className="text-lg text-zinc-400 leading-relaxed max-w-lg">
-                Stop manually generating PDFs. shim automates stunning, QR-secured credentials for your webinars, summits, and hackathons in minutes.
+              <p className="text-base sm:text-lg text-parchment-200/80 leading-relaxed max-w-lg">
+                Stop manually generating PDFs. shim automates verifiable, QR-secured credentials for your webinars, summits, and hackathons in minutes.
               </p>
 
-              {/* Action Bar - Sign In CTAs (authenticated users redirect before render) */}
-              <div className="flex flex-col gap-3 mt-4">
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/register" prefetch={false} className={heroBtnClass}>
-                    Get Started
-                    <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </div>
+              {/* Primary + Secondary CTAs */}
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <Link
+                  href="/register"
+                  prefetch={false}
+                  className="bg-copper-600 hover:bg-copper-500 text-white font-semibold rounded-xl py-3 px-7 transition-colors inline-flex items-center justify-center gap-2 shadow-lg shadow-espresso-950/40 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                >
+                  <span>Get Started</span>
+                  <ArrowRight size={17} aria-hidden="true" className="group-hover:translate-x-0.5 transition-transform" />
+                </Link>
+                <Link
+                  href="/validate"
+                  prefetch={false}
+                  className="bg-white/[0.04] hover:bg-white/[0.09] text-parchment-50 border border-copper-500/45 font-medium rounded-xl py-3 px-6 transition-colors inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                >
+                  <ShieldCheck size={17} aria-hidden="true" className="text-copper-400" />
+                  <span>Verify a Credential</span>
+                </Link>
               </div>
             </motion.div>
 
-            {/* Right Hero Visuals */}
-            <motion.div 
+            {/* Right Hero Specimen Showcase */}
+            <motion.div
               className="relative"
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="p-8 bg-zinc-900/30 border border-zinc-800/50 rounded-xl relative group">
-                <div className="flex justify-between items-center mb-5 pb-4 border-b border-zinc-800/50">
+              <div className="p-5 sm:p-7 bg-espresso-900/90 border border-white/10 rounded-2xl relative shadow-2xl">
+                <div className="flex justify-between items-center mb-4 pb-3.5 border-b border-copper-500/35">
                   <div className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-zinc-500 animate-pulse rounded-full" />
-                    <span className="text-sm font-medium text-zinc-500">Live Preview</span>
+                    <span className="w-2 h-2 bg-copper-500 rounded-full" aria-hidden="true" />
+                    <span className="text-sm font-medium text-parchment-100">Live Preview</span>
                   </div>
+                  <button
+                    type="button"
+                    data-compact
+                    onClick={() => setCarouselPaused((prev) => !prev)}
+                    aria-label={carouselPaused ? "Resume specimen preview rotation" : "Pause specimen preview rotation"}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 text-parchment-200 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                  >
+                    {carouselPaused ? (
+                      <>
+                        <Play size={12} aria-hidden="true" />
+                        <span>Resume</span>
+                      </>
+                    ) : (
+                      <>
+                        <Pause size={12} aria-hidden="true" />
+                        <span>Pause</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
-                <div className="pointer-events-none bg-white p-2 border border-zinc-200 rounded shadow-2xl">
-                  <LiveSpecimenCarousel />
+                <div className="pointer-events-none bg-white p-2 border border-white/15 rounded-xl shadow-2xl">
+                  <LiveSpecimenCarousel paused={carouselPaused} />
                 </div>
               </div>
             </motion.div>
@@ -88,91 +125,141 @@ export default function HomeClient({
         </section>
 
         {/* Feature Grid */}
-        <section className="bg-[#0a0a0a] py-32 border-t border-zinc-900 relative z-10">
+        <section className="bg-espresso-950/95 py-24 sm:py-28 border-t border-white/10 relative z-10">
           <div className="max-w-7xl mx-auto px-6">
-            <motion.div 
-              className="mb-20"
-              initial={{ opacity: 0, y: 20 }}
+            <motion.div
+              className="mb-16"
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.6 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.5 }}
             >
-              <h2 className="text-3xl font-semibold text-zinc-50 mb-4 tracking-tight">Built for organizers and attendees.</h2>
-              <p className="text-zinc-400 text-lg max-w-xl">Simple tools to issue credentials, and a beautiful portal for your attendees to claim and showcase them.</p>
+              <h2 className="text-3xl sm:text-4xl font-bold text-parchment-50 mb-4 tracking-tight text-balance">
+                Built for organizers, verifiers, and attendees.
+              </h2>
+              <p className="text-parchment-200/75 text-base sm:text-lg max-w-2xl">
+                Mint custom credentials at scale, verify authenticity in one scan, and give every attendee a permanent digital wallet.
+              </p>
             </motion.div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
               {[
-                { icon: Layout, title: "Custom Design", desc: "Build beautiful certificates that match your brand. No design experience required." },
-                { icon: Users, title: "Role-based Issuance", desc: "Easily segment attendees, speakers, and sponsors with dynamic templates." },
-                { icon: Upload, title: "Bulk Issuance", desc: "Upload your attendee list and issue thousands of credentials instantly." },
-                { icon: CheckCircle, title: "Instant Verification", desc: "Every certificate includes a unique QR code for immediate authenticity checks." }
+                {
+                  icon: Layout,
+                  title: "Custom Design",
+                  desc: "Build branded portrait or landscape templates with live typography and QR placement.",
+                },
+                {
+                  icon: Users,
+                  title: "Role-Based Issuance",
+                  desc: "Segment participants, speakers, and organizers automatically from check-in or rosters.",
+                },
+                {
+                  icon: Upload,
+                  title: "Bulk CSV & JSON",
+                  desc: "Upload attendee rosters and mint verifiable credentials in a single batch.",
+                },
+                {
+                  icon: CheckCircle,
+                  title: "Instant Verification",
+                  desc: "Every credential carries a cryptographic ledger hash and forensic QR verification.",
+                },
               ].map((feature, idx) => (
-                <motion.div 
-                  key={idx} 
-                  className="mob-feature group"
-                  initial={{ opacity: 0, y: 20 }}
+                <motion.div
+                  key={feature.title}
+                  className="mob-feature group p-5 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-copper-500/35 transition-colors"
+                  initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.5, delay: idx * 0.1 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.45, delay: idx * 0.08 }}
                 >
-                  <div className={`w-10 h-10 flex items-center justify-center mb-6 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400 group-hover:bg-zinc-800 group-hover:text-zinc-200 transition-colors`}>
-                    <feature.icon size={18} strokeWidth={1.5} />
+                  <div className="w-10 h-10 flex items-center justify-center mb-5 rounded-xl bg-copper-600/15 border border-copper-500/30 text-copper-400">
+                    <feature.icon size={18} strokeWidth={1.75} aria-hidden="true" />
                   </div>
-                  <h3 className="font-medium text-zinc-100 text-lg mb-2 group-hover:text-white transition-colors">{feature.title}</h3>
-                  <p className="text-zinc-500 text-sm leading-relaxed">{feature.desc}</p>
+                  <h3 className="font-semibold text-parchment-50 text-base mb-2">{feature.title}</h3>
+                  <p className="text-parchment-200/70 text-sm leading-relaxed">{feature.desc}</p>
                 </motion.div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* CTA Section */}
-        <section className="py-32 bg-[#0a0a0a] relative overflow-hidden border-t border-zinc-900">
-          <motion.div 
-            className="max-w-4xl mx-auto px-6 relative z-10 text-center"
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+        {/* Closing CTA Section */}
+        <section className="py-24 sm:py-28 bg-espresso-900/60 relative overflow-hidden border-t border-white/10">
+          <motion.div
+            className="max-w-3xl mx-auto px-6 relative z-10 text-center"
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
+            transition={{ duration: 0.55 }}
           >
-            <h2 className="text-4xl font-semibold text-zinc-50 mb-6 tracking-tight">Issue your first credential today.</h2>
-            <p className="text-zinc-400 text-lg mb-10 max-w-xl mx-auto">Join the organizers using shim to modernize their event experience.</p>
-            <div className="flex items-center justify-center">
-              <Link href="/register" prefetch={false} className="bg-zinc-100 text-zinc-900 text-sm font-medium py-3 px-8 rounded-md hover:bg-white transition-colors">
+            <h2 className="text-3xl sm:text-4xl font-bold text-parchment-50 mb-4 tracking-tight text-balance">
+              Issue your first credential today.
+            </h2>
+            <p className="text-parchment-200/75 text-base sm:text-lg mb-8 max-w-xl mx-auto">
+              Start issuing QR-verified credentials for your next event—or sign in to access your attendee wallet.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3.5">
+              <Link
+                href="/register"
+                prefetch={false}
+                className="bg-copper-600 hover:bg-copper-500 text-white text-sm font-semibold py-3 px-8 rounded-xl transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+              >
                 Create an account
+              </Link>
+              <Link
+                href="/login"
+                prefetch={false}
+                className="bg-white/[0.05] hover:bg-white/10 text-parchment-100 border border-white/15 text-sm font-medium py-3 px-7 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+              >
+                Sign In
               </Link>
             </div>
           </motion.div>
         </section>
 
         {/* Footer */}
-        <footer className="bg-[#0a0a0a] border-t border-zinc-900 py-10 relative z-10">
-          <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
-            <div className="flex items-center gap-2 text-zinc-300 font-semibold tracking-tight">
+        <footer className="bg-espresso-950 border-t border-white/10 py-10 relative z-10">
+          <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-parchment-300/70">
+            <div className="flex items-center gap-2 text-parchment-100 font-semibold tracking-tight">
               <span>shim</span>
-              <span className="text-zinc-600">·</span>
-              <span className="font-normal text-zinc-500">Digital Credential Platform</span>
+              <span className="text-white/25" aria-hidden="true">·</span>
+              <span className="font-normal text-parchment-300/70">Digital Credential Platform</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-5">
-              <Link href="/validate" prefetch={false} className="hover:text-zinc-300 transition-colors">Verify Credential</Link>
-              <Link href="/login" prefetch={false} className="hover:text-zinc-300 transition-colors">Sign In</Link>
-              <Link href="/register" prefetch={false} className="hover:text-zinc-300 transition-colors">Register</Link>
+              <Link href="/validate" prefetch={false} className="hover:text-parchment-50 transition-colors">
+                Verify Credential
+              </Link>
+              <Link href="/login" prefetch={false} className="hover:text-parchment-50 transition-colors">
+                Sign In
+              </Link>
+              <Link href="/register" prefetch={false} className="hover:text-parchment-50 transition-colors">
+                Register
+              </Link>
+              <button
+                type="button"
+                data-compact
+                onClick={() => setSupportOpen(true)}
+                className="inline-flex items-center gap-1.5 text-copper-400 hover:text-copper-300 font-medium transition-colors"
+              >
+                <LifeBuoy size={13} aria-hidden="true" />
+                <span>Help &amp; Support</span>
+              </button>
             </div>
             <div>&copy; 2026 shim. All rights reserved.</div>
           </div>
         </footer>
-      </main>
+      </div>
 
-      {/* Floating Help & Support Action Button */}
+      {/* Desktop-only subtle Help pill (mobile uses footer link so content is never obstructed) */}
       <button
         id="landingHelpBtn"
         type="button"
         onClick={() => setSupportOpen(true)}
         aria-label="Open Help and Support Form"
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-zinc-100 hover:bg-white text-zinc-900 px-4 py-2.5 text-sm font-semibold shadow-2xl border border-white/25 transition-all active:scale-95"
+        className="hidden sm:inline-flex fixed bottom-5 right-5 z-40 items-center gap-2 rounded-full bg-parchment-50 hover:bg-white text-ink-900 px-4 py-2.5 text-sm font-semibold shadow-2xl border border-espresso-900/15 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-500"
       >
-        <LifeBuoy size={16} className="shrink-0" />
+        <LifeBuoy size={16} className="shrink-0 text-copper-600" aria-hidden="true" />
         <span>Help</span>
       </button>
 

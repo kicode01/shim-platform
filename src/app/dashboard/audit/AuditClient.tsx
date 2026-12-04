@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Search, Loader2 } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { Search, X, ExternalLink } from "lucide-react";
 import { formatAuditActor } from "@/lib/security";
 
 type AuditLogType = {
@@ -17,30 +18,57 @@ type AuditLogType = {
     issuerName?: string | null;
     event: {
       name: string;
-    }
+    };
   } | null;
 };
+
+const PAGE_SIZE = 50;
 
 export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType[] }) {
   const [filter, setFilter] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
-  const [isPending, setIsPending] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const handleFilterChange = (f: string) => {
-    setFilter(f);
+  const filters = ["All", "Issuance", "Verification", "Claims", "Revocations", "Archived"];
+
+  const handleFilterChange = (next: string) => {
+    setFilter(next);
+    setVisibleCount(PAGE_SIZE);
   };
-
-  const filters = ["All", "Issuance", "Verification", "Claims", "Revocations"];
 
   const getActionText = (action: string) => {
     switch (action) {
-      case "ISSUED": return "Generated certificate";
-      case "VERIFIED": return "Verification scan recorded";
-      case "CLAIMED": return "Claimed certificate";
-      case "REVOKED": return "Revoked certificate";
-      case "RESTORED": return "Restored certificate";
-      case "ARCHIVED": return "Moved certificate to trash";
-      default: return action;
+      case "ISSUED":
+        return "Generated certificate";
+      case "VERIFIED":
+        return "Verification scan recorded";
+      case "CLAIMED":
+        return "Claimed certificate";
+      case "REVOKED":
+        return "Revoked certificate";
+      case "RESTORED":
+        return "Restored certificate";
+      case "ARCHIVED":
+        return "Moved certificate to trash";
+      default:
+        return action;
+    }
+  };
+
+  const getActionBadgeClass = (action: string) => {
+    switch (action) {
+      case "ISSUED":
+        return "bg-copper-50 text-copper-700 border-copper-100";
+      case "VERIFIED":
+      case "CLAIMED":
+      case "RESTORED":
+        return "bg-emerald-50 text-emerald-700 border-emerald-200/70";
+      case "REVOKED":
+        return "bg-red-50 text-red-700 border-red-200/70";
+      case "ARCHIVED":
+        return "bg-amber-50 text-amber-800 border-amber-200/70";
+      default:
+        return "bg-parchment-100 text-ink-700 border-espresso-900/10";
     }
   };
 
@@ -52,181 +80,268 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
       details: log.details,
     });
 
-  const filteredLogs = initialLogs.filter(log => {
-    // Action filter
+  const filteredLogs = initialLogs.filter((log) => {
     if (filter === "Issuance" && log.action !== "ISSUED") return false;
     if (filter === "Verification" && log.action !== "VERIFIED") return false;
     if (filter === "Claims" && log.action !== "CLAIMED") return false;
     if (filter === "Revocations" && log.action !== "REVOKED" && log.action !== "RESTORED") return false;
+    if (filter === "Archived" && log.action !== "ARCHIVED") return false;
 
-    // Search filter
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
       const recipient = log.certificate?.recipientName?.toLowerCase() || "";
       const eventName = log.certificate?.event?.name?.toLowerCase() || "";
       const certId = log.certificate?.id?.toLowerCase() || "";
       const actorText = getActorText(log).toLowerCase();
-      const targetMatch = recipient.includes(term) || eventName.includes(term) || certId.includes(term) || actorText.includes(term);
-      const actionMatch = log.action.toLowerCase().includes(term) || getActionText(log.action).toLowerCase().includes(term);
+      const targetMatch =
+        recipient.includes(term) ||
+        eventName.includes(term) ||
+        certId.includes(term) ||
+        actorText.includes(term);
+      const actionMatch =
+        log.action.toLowerCase().includes(term) ||
+        getActionText(log.action).toLowerCase().includes(term);
       if (!targetMatch && !actionMatch) return false;
     }
 
     return true;
   });
 
-  const formatDate = (dateString: string) => {
+  const visibleLogs = filteredLogs.slice(0, visibleCount);
+  const hasMore = filteredLogs.length > visibleCount;
+
+  const formatLocalDate = (dateString: string) => {
     const date = new Date(dateString);
-    const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' };
-    return date.toLocaleDateString('en-US', options);
+    return date.toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const formatUtcTooltip = (dateString: string) => {
+    const date = new Date(dateString);
+    return `${date.toLocaleString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "UTC",
+    })} UTC`;
   };
 
   return (
-    <>
-      <div className="flex-1 bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm flex flex-col h-full min-h-0">
-        
-        {/* Table Header & Controls */}
-        <div className="p-4 sm:p-6 border-b border-zinc-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white">
-          <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-            {/* Filter */}
-            <div className="mob-filter-row flex bg-zinc-100 rounded-lg p-1 w-full sm:w-auto overflow-x-auto scrollbar-hide">
-              {filters.map((f) => {
-                const isActive = filter === f;
-                return (
-                  <button 
-                    key={f}
-                    className={`relative px-4 py-1.5 text-sm font-medium whitespace-nowrap rounded-md transition-colors duration-200 z-10 ${
-                      isActive 
-                        ? "bg-white text-zinc-800 shadow-sm" 
-                        : "text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/50"
-                    }`}
-                    onClick={() => handleFilterChange(f)}
-                  >
-                    {f}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Search */}
-          <div className="relative w-full sm:w-auto sm:w-64 lg:w-72">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-            <input 
-              type="text" 
-              placeholder="Search logs..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-white border border-zinc-200 text-zinc-700 rounded-md focus:outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 transition-all placeholder:text-zinc-400 text-sm h-auto"
-            />
-          </div>
+    <div className="flex-1 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shadow-sm flex flex-col h-full min-h-0">
+      {/* Table Header & Controls */}
+      <div className="p-4 sm:p-5 border-b border-espresso-900/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white">
+        <div className="mob-filter-row flex bg-parchment-100 rounded-xl p-1 w-full sm:w-auto overflow-x-auto scrollbar-hide">
+          {filters.map((f) => {
+            const isActive = filter === f;
+            return (
+              <button
+                key={f}
+                type="button"
+                data-compact
+                className={`relative px-3.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap rounded-lg transition-colors duration-150 ${
+                  isActive
+                    ? "bg-copper-600 text-white shadow-sm font-semibold"
+                    : "text-ink-600 hover:text-ink-900 hover:bg-white/60"
+                }`}
+                onClick={() => handleFilterChange(f)}
+              >
+                {f}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Content: desktop table + mobile card list */}
-        <div className="flex-1 flex flex-col min-h-0">
-          {filteredLogs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full p-12 text-center overflow-y-auto overflow-x-hidden">
-              <div className="w-16 h-16 bg-zinc-50 border border-zinc-200 rounded-xl flex items-center justify-center mb-6">
-                <Search size={24} className="text-zinc-400" />
-              </div>
-              <h3 className="text-xl font-bold text-zinc-700 mb-2">No logs found</h3>
-              <p className="text-zinc-500 font-medium max-w-sm mb-8">
-                {searchTerm || filter !== "All" 
-                  ? "Try adjusting your search or filters." 
-                  : "No activity has been recorded yet."}
-              </p>
-            </div>
-          ) : (
-            <>
-              {/* ----- Desktop / tablet: full table ----- */}
-              <div className="hidden lg:flex flex-1 flex-col min-h-0">
-                <div className="overflow-y-auto overflow-x-hidden invisible-scrollbar bg-zinc-50 border-b border-zinc-200 shrink-0">
-                  <table className="table-modern w-full table-fixed">
-                    <thead>
-                      <tr>
-                        <th className="w-[20%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider">Time</th>
-                        <th className="w-[25%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider">Actor</th>
-                        <th className="w-[25%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider">Action</th>
-                        <th className="w-[30%] px-4 py-3 !border-b-0 text-xs font-medium text-zinc-500 uppercase tracking-wider">Target</th>
-                      </tr>
-                    </thead>
-                  </table>
-                </div>
-                <div className="overflow-y-auto overflow-x-hidden flex-1 min-h-0 bg-white">
-                  <table className="table-modern w-full table-fixed">
-                    <tbody className="divide-y divide-zinc-100">
-                      {isPending ? (
-                        <tr>
-                          <td colSpan={4} className="py-20 text-center">
-                            <div className="flex flex-col items-center justify-center">
-                              <Loader2 className="h-8 w-8 text-zinc-400 animate-spin mb-4" />
-                              <p className="text-zinc-500 font-medium">Loading audit logs...</p>
-                            </div>
-                          </td>
-                        </tr>
-                      ) : filteredLogs.map((log) => (
-                        <tr key={log.id} className="border-b border-zinc-100 hover:bg-zinc-50 transition-colors bg-white">
-                          <td className="w-[20%] px-4 py-3 overflow-hidden">
-                            <div suppressHydrationWarning className="text-sm text-zinc-500 truncate" title={formatDate(log.createdAt)}>
-                              {formatDate(log.createdAt)}
-                            </div>
-                          </td>
-                          <td className="w-[25%] px-4 py-3 overflow-hidden">
-                            <div className="font-medium text-sm text-zinc-700 truncate" title={getActorText(log)}>
-                              {getActorText(log)}
-                            </div>
-                          </td>
-                          <td className="w-[25%] px-4 py-3 overflow-hidden">
-                            <div className="text-sm text-zinc-700 truncate" title={getActionText(log.action)}>
-                              {getActionText(log.action)}
-                            </div>
-                          </td>
-                          <td className="w-[30%] px-4 py-3 overflow-hidden">
-                            {log.certificate ? (
-                              <div className="flex flex-col">
-                                <span className="text-zinc-700 font-medium truncate" title={log.certificate.recipientName}>{log.certificate.recipientName}</span>
-                                <span className="text-zinc-500 text-xs truncate" title={log.certificate.event?.name || "Event"}>{log.certificate.event?.name || "Event"}</span>
-                              </div>
-                            ) : (
-                              <span className="text-zinc-400 italic">Unknown Target</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* ----- Mobile: cards ----- */}
-              <div className="lg:hidden flex-1 overflow-y-auto overflow-x-hidden bg-white">
-                {isPending ? (
-                  <div className="flex flex-col items-center justify-center h-full py-20">
-                    <Loader2 className="h-8 w-8 text-zinc-400 animate-spin mb-4" />
-                    <p className="text-zinc-500 font-medium">Loading audit logs...</p>
-                  </div>
-                ) : (
-                  filteredLogs.map((log) => (
-                    <div key={log.id} className="border-b border-zinc-100 px-4 py-3">
-                      {/* `mob-stack-head` (mobile only): the action label is
-                          `shrink-0` and long, so on a phone it starved the
-                          timestamp column and wrapped "Oct 4, 07:16 AM" onto
-                          three lines. Stacking gives each its own row. */}
-                      <div className="mob-stack-head flex items-center justify-between gap-3">
-                        <div suppressHydrationWarning className="text-sm text-zinc-500">{formatDate(log.createdAt)}</div>
-                        <div className="text-[13px] font-medium text-zinc-700 shrink-0">{getActionText(log.action)}</div>
-                      </div>
-                      <div className="mt-1 text-sm text-zinc-700">{getActorText(log)}</div>
-                      <div className="mt-0.5 text-[13px] text-zinc-500 truncate">
-                        {log.certificate ? `${log.certificate.recipientName} · ${log.certificate.event?.name || "Event"}` : "Unknown Target"}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </>
+        {/* Search with clear button */}
+        <div className="relative w-full sm:w-64 lg:w-72">
+          <Search size={15} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none" />
+          <input
+            type="text"
+            aria-label="Search audit logs"
+            placeholder="Search actor, recipient, ID…"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setVisibleCount(PAGE_SIZE);
+            }}
+            className="w-full pl-9 pr-8 py-2 bg-parchment-50 border border-espresso-900/15 text-ink-900 rounded-xl focus-visible:outline-none focus-visible:bg-white focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 transition-colors placeholder:text-ink-400 text-sm"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              data-compact
+              onClick={() => setSearchTerm("")}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-ink-400 hover:text-ink-900 transition-colors"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
           )}
         </div>
       </div>
-    </>
+
+      {/* Content */}
+      <div className="flex-1 flex flex-col min-h-0">
+        {filteredLogs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full p-12 text-center overflow-y-auto overflow-x-hidden">
+            <div className="w-14 h-14 bg-parchment-50 border border-espresso-900/10 rounded-2xl flex items-center justify-center mb-4">
+              <Search size={22} className="text-copper-600" aria-hidden="true" />
+            </div>
+            <h3 className="text-lg font-bold text-ink-900 mb-1.5">No logs found</h3>
+            <p className="text-ink-600 text-sm max-w-sm">
+              {searchTerm || filter !== "All"
+                ? "Try adjusting your search or filter selection."
+                : "No activity has been recorded yet."}
+            </p>
+            {(searchTerm || filter !== "All") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setFilter("All");
+                }}
+                className="mt-4 px-3.5 py-1.5 rounded-lg bg-copper-50 hover:bg-copper-100 text-copper-700 text-xs font-semibold transition-colors"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* Desktop single semantic table */}
+            <div className="hidden lg:flex flex-1 flex-col min-h-0 overflow-y-auto overflow-x-hidden bg-white">
+              <table className="table-modern w-full table-fixed">
+                <thead className="sticky top-0 z-10">
+                  <tr>
+                    <th className="w-[18%] px-5 py-3">Time</th>
+                    <th className="w-[24%] px-5 py-3">Actor</th>
+                    <th className="w-[24%] px-5 py-3">Action</th>
+                    <th className="w-[34%] px-5 py-3">Target</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-espresso-900/5">
+                  {visibleLogs.map((log) => (
+                    <tr key={log.id} className="hover:bg-parchment-50 transition-colors bg-white">
+                      <td className="w-[18%] px-5 py-3.5 overflow-hidden">
+                        <div
+                          suppressHydrationWarning
+                          className="text-xs font-medium text-ink-600 truncate tabular-nums"
+                          title={formatUtcTooltip(log.createdAt)}
+                        >
+                          {formatLocalDate(log.createdAt)}
+                        </div>
+                      </td>
+                      <td className="w-[24%] px-5 py-3.5 overflow-hidden">
+                        <div className="font-medium text-sm text-ink-900 truncate" title={getActorText(log)}>
+                          {getActorText(log)}
+                        </div>
+                      </td>
+                      <td className="w-[24%] px-5 py-3.5 overflow-hidden">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-lg border text-xs font-semibold ${getActionBadgeClass(log.action)}`}
+                        >
+                          {getActionText(log.action)}
+                        </span>
+                      </td>
+                      <td className="w-[34%] px-5 py-3.5 overflow-hidden">
+                        {log.certificate ? (
+                          <Link
+                            href={`/validate?id=${encodeURIComponent(log.certificate.id)}`}
+                            target="_blank"
+                            className="group inline-flex items-center gap-1.5 max-w-full"
+                          >
+                            <div className="flex flex-col min-w-0">
+                              <span
+                                className="text-ink-900 group-hover:text-copper-600 font-semibold text-sm truncate transition-colors"
+                                title={log.certificate.recipientName}
+                              >
+                                {log.certificate.recipientName}
+                              </span>
+                              <span
+                                className="text-ink-600 text-xs truncate"
+                                title={log.certificate.event?.name || "Event"}
+                              >
+                                {log.certificate.event?.name || "Event"}
+                              </span>
+                            </div>
+                            <ExternalLink
+                              size={13}
+                              aria-hidden="true"
+                              className="text-ink-400 group-hover:text-copper-600 shrink-0 transition-colors"
+                            />
+                          </Link>
+                        ) : (
+                          <span className="text-ink-400 italic text-xs">Deleted or unknown target</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile cards */}
+            <div className="lg:hidden flex-1 overflow-y-auto overflow-x-hidden bg-white divide-y divide-espresso-900/5">
+              {visibleLogs.map((log) => (
+                <div key={log.id} className="px-4 py-3.5">
+                  <div className="mob-stack-head flex items-center justify-between gap-2">
+                    <div
+                      suppressHydrationWarning
+                      className="text-xs font-medium text-ink-600 tabular-nums"
+                      title={formatUtcTooltip(log.createdAt)}
+                    >
+                      {formatLocalDate(log.createdAt)}
+                    </div>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold shrink-0 ${getActionBadgeClass(log.action)}`}
+                    >
+                      {getActionText(log.action)}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 text-sm font-semibold text-ink-900">{getActorText(log)}</div>
+                  {log.certificate ? (
+                    <Link
+                      href={`/validate?id=${encodeURIComponent(log.certificate.id)}`}
+                      target="_blank"
+                      className="mt-1 inline-flex items-center gap-1.5 text-xs text-copper-700 font-medium truncate max-w-full"
+                    >
+                      <span className="truncate">
+                        {log.certificate.recipientName} · {log.certificate.event?.name || "Event"}
+                      </span>
+                      <ExternalLink size={12} aria-hidden="true" className="shrink-0" />
+                    </Link>
+                  ) : (
+                    <div className="mt-0.5 text-xs text-ink-400 italic">Deleted or unknown target</div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Footer count + Load more pagination */}
+            <div className="px-5 py-3 border-t border-espresso-900/10 bg-parchment-50 flex items-center justify-between gap-3 shrink-0 text-xs text-ink-600">
+              <span className="tabular-nums">
+                Showing <strong className="text-ink-900">{visibleLogs.length}</strong> of{" "}
+                <strong className="text-ink-900">{filteredLogs.length}</strong> audit entries
+              </span>
+              {hasMore && (
+                <button
+                  type="button"
+                  data-compact
+                  onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                  className="px-3.5 py-1.5 rounded-lg bg-white hover:bg-parchment-100 border border-espresso-900/15 text-ink-900 font-semibold transition-colors"
+                >
+                  Load more ({filteredLogs.length - visibleCount} remaining)
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
   );
 }

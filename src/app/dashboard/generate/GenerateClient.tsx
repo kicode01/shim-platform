@@ -1,13 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef, Suspense } from "react";
-import { createRoot } from "react-dom/client";
-import { flushSync } from "react-dom";
-import { useRouter, useSearchParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Select } from "@/components/ui/Select";
+import { useToast } from "@/components/ui/ToastProvider";
 import Papa from "papaparse";
-import QRCode from "qrcode";
 import { 
   FileSpreadsheet, 
   Upload, 
@@ -16,18 +13,13 @@ import {
   ArrowRight, 
   Download, 
   FileText, 
-  PlusCircle, 
-  AlertCircle,
-  ShieldCheck,
   Loader2,
   LayoutTemplate,
   Eye,
-  Zap,
   Plus,
   ChevronLeft,
   ChevronRight,
-  Check,
-  X
+  ExternalLink
 } from "lucide-react";
 import Link from "next/link";
 import CertificateView from "@/components/CertificateView";
@@ -56,8 +48,8 @@ function normalizeBatchRow(row: Record<string, any>) {
 }
 
 function GenerateCertificatesContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
+  const appToast = useToast();
   const preselectedTemplateId = searchParams.get("templateId");
 
   const [mode, setMode] = useState<"single" | "bulk">("single");
@@ -107,25 +99,26 @@ function GenerateCertificatesContent() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
-    if (toastTimerRef.current) {
-      clearTimeout(toastTimerRef.current);
-    }
-    setToast({ message, type });
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-      toastTimerRef.current = null;
-    }, 4500);
+    if (type === "error") appToast.error(message);
+    else appToast.success(message);
   };
 
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    };
-  }, []);
+  const applyEventDefaults = (eventId: string, isSingle: boolean) => {
+    if (!eventId) return;
+    const ev = events.find((item) => item.id === eventId);
+    if (!ev) return;
+    if (ev.defaultTemplateId) {
+      const matchedTpl = templates.find((t) => t.id === ev.defaultTemplateId);
+      if (matchedTpl) {
+        setSelectedTemplate(matchedTpl);
+      }
+    }
+    if (isSingle && ev.defaultRole && !roleEditedManually) {
+      setSingleRole(ev.defaultRole);
+    }
+  };
 
   useEffect(() => {
     setIsLoadingTemplates(true);
@@ -306,7 +299,7 @@ function GenerateCertificatesContent() {
   const handleSingleIssue = async (e: React.FormEvent | null, shouldDownload: boolean = true) => {
     if (e) e.preventDefault();
     if (!selectedTemplate || !singleName.trim()) {
-      showToast("Please enter the candidate's full name and select a template.", "error");
+      showToast("Please enter the recipient's full name and select a template.", "error");
       return;
     }
 
@@ -513,7 +506,7 @@ function GenerateCertificatesContent() {
     </div>
   );
 
-  let previewName = "Candidate Name";
+  let previewName = "Recipient Name";
   let previewRole = "Participant";
   let previewEvent = "";
 
@@ -554,14 +547,35 @@ function GenerateCertificatesContent() {
         <div className="w-full relative flex-1 min-h-[260px] sm:min-h-[340px] flex flex-col justify-center items-center overflow-hidden p-2 lg:p-4">
           <div className="w-full h-full relative mx-auto max-w-5xl flex items-center justify-center">
             {isLoadingTemplates ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-50/50 backdrop-blur-sm rounded-lg border border-zinc-100 z-10 animate-in fade-in">
-                <Loader2 size={32} className="animate-spin text-zinc-400 mb-3" />
-                <p className="text-sm font-medium text-zinc-500">Loading template...</p>
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-parchment-50/70 backdrop-blur-sm rounded-xl border border-espresso-900/10 z-10 animate-in fade-in">
+                <Loader2 size={32} className="animate-spin text-copper-600 mb-3" aria-hidden="true" />
+                <p className="text-sm font-medium text-ink-600">Loading template…</p>
+              </div>
+            ) : !selectedTemplate ? (
+              <div className="w-full max-w-md mx-auto flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-parchment-50 border border-dashed border-espresso-900/15">
+                <div className="w-12 h-12 rounded-2xl bg-copper-50 border border-copper-100 flex items-center justify-center mb-4">
+                  <LayoutTemplate size={22} className="text-copper-600" aria-hidden="true" />
+                </div>
+                <h4 className="text-base font-bold text-ink-900">No template selected</h4>
+                <p className="text-xs text-ink-600 mt-1.5 leading-relaxed">
+                  {templates.length === 0
+                    ? "Create your first certificate template before issuing credentials."
+                    : "Choose a template on the left to preview how this credential will look."}
+                </p>
+                {templates.length === 0 && (
+                  <Link
+                    href="/dashboard/templates/new"
+                    className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-700 text-white text-xs font-semibold transition-colors shadow-sm"
+                  >
+                    <Plus size={14} aria-hidden="true" />
+                    Create First Template
+                  </Link>
+                )}
               </div>
             ) : (
-              <div className={`w-full ${(parsedPreviewDesign as any)?.orientation === "portrait" ? "aspect-[1/1.414] max-w-md" : "aspect-[1.414/1] max-w-full"} relative overflow-hidden rounded-lg shadow-sm border border-zinc-200/80 bg-white`}>
+              <div className={`w-full ${(parsedPreviewDesign as any)?.orientation === "portrait" ? "aspect-[1/1.414] max-w-md" : "aspect-[1.414/1] max-w-full"} relative overflow-hidden rounded-lg shadow-sm border border-espresso-900/10 bg-white`}>
                 <CertificateView 
-                  certificateId="PENDING-ISSUE"
+                  certificateId={singleSuccess?.id || "PENDING-ISSUE"}
                   recipientName={previewName}
                   role={previewRole}
                   eventId={previewEvent}
@@ -641,52 +655,52 @@ function GenerateCertificatesContent() {
         {/* Page Header */}
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 sm:gap-6 mb-4 sm:mb-6 shrink-0">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-700 tracking-tight mb-1">
+            <h1 className="section-title-accent text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight mb-1">
               Issue
             </h1>
-            <p className="text-zinc-500 text-xs sm:text-sm font-medium">
+            <p className="text-ink-600 text-xs sm:text-sm font-medium pl-3">
               Single or batch credential issuance
             </p>
           </div>
 
-          <div className="flex p-1 bg-zinc-100 rounded-xl shrink-0 w-full xl:w-auto border border-zinc-200/80">
+          <div className="flex p-1 bg-parchment-100 rounded-xl shrink-0 w-full xl:w-auto border border-espresso-900/10">
             <button 
               type="button" 
               onClick={() => setMode("single")}
               className={`flex-1 xl:flex-initial flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
                 mode === "single" 
-                  ? "bg-white text-zinc-900 shadow-sm" 
-                  : "text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/50"
+                  ? "bg-white text-ink-900 shadow-sm" 
+                  : "text-ink-600 hover:text-ink-900 hover:bg-parchment-200/50"
               }`}
             >
-              <UserCheck size={15} /> <span>Single</span>
+              <UserCheck size={15} aria-hidden="true" /> <span>Single</span>
             </button>
             <button 
               type="button" 
               onClick={() => setMode("bulk")}
               className={`flex-1 xl:flex-initial flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
                 mode === "bulk" 
-                  ? "bg-white text-zinc-900 shadow-sm" 
-                  : "text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200/50"
+                  ? "bg-white text-ink-900 shadow-sm" 
+                  : "text-ink-600 hover:text-ink-900 hover:bg-parchment-200/50"
               }`}
             >
-              <FileSpreadsheet size={15} /> <span>Batch</span>
+              <FileSpreadsheet size={15} aria-hidden="true" /> <span>Batch</span>
             </button>
           </div>
         </div>
 
         {/* Mobile App Segmented Switcher (Hidden on desktop xl) */}
-        <div className="xl:hidden flex p-1 bg-zinc-100 rounded-xl mb-4 border border-zinc-200/80 shrink-0">
+        <div className="xl:hidden flex p-1 bg-parchment-100 rounded-xl mb-4 border border-espresso-900/10 shrink-0">
           <button
             type="button"
             onClick={() => setMobileViewTab("form")}
             className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
               mobileViewTab === "form"
-                ? "bg-white text-zinc-900 shadow-sm"
-                : "text-zinc-500 hover:text-zinc-800"
+                ? "bg-white text-ink-900 shadow-sm"
+                : "text-ink-600 hover:text-ink-900"
             }`}
           >
-            <UserCheck size={14} />
+            <UserCheck size={14} aria-hidden="true" />
             <span>{mode === "single" ? "Recipient" : `Batch (${bulkStep === 1 ? "Upload" : "Review"})`}</span>
           </button>
           <button
@@ -694,11 +708,11 @@ function GenerateCertificatesContent() {
             onClick={() => setMobileViewTab("preview")}
             className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
               mobileViewTab === "preview"
-                ? "bg-white text-zinc-900 shadow-sm"
-                : "text-zinc-500 hover:text-zinc-800"
+                ? "bg-white text-ink-900 shadow-sm"
+                : "text-ink-600 hover:text-ink-900"
             }`}
           >
-            <Eye size={14} />
+            <Eye size={14} aria-hidden="true" />
             <span>Preview</span>
           </button>
         </div>
@@ -788,21 +802,27 @@ function GenerateCertificatesContent() {
                         <button
                           type="button"
                           onClick={async () => {
-                            const selectedEvent = events.find(ev => ev.id === singleEventId);
-                            const resolvedEventName = singleSuccess.event?.name || selectedEvent?.name || singleEventId || "Event Description";
-                            await downloadCertificatePdf({
-                              certificateId: singleSuccess.id,
-                              recipientName: singleSuccess.recipientName,
-                              role: singleSuccess.role || singleSuccess.template?.name || selectedTemplate?.name,
-                              eventName: resolvedEventName,
-                              issueDate: singleSuccess.issueDate,
-                              design: singleSuccess.template?.designData || selectedTemplate?.designData,
-                              status: singleSuccess.status || "valid",
-                            });
+                            try {
+                              const selectedEvent = events.find(ev => ev.id === singleEventId);
+                              const resolvedEventName = singleSuccess.event?.name || selectedEvent?.name || singleEventId || "Event Description";
+                              await downloadCertificatePdf({
+                                certificateId: singleSuccess.id,
+                                recipientName: singleSuccess.recipientName,
+                                role: singleSuccess.role || singleSuccess.template?.name || selectedTemplate?.name,
+                                eventName: resolvedEventName,
+                                issueDate: singleSuccess.issueDate,
+                                design: singleSuccess.template?.designData || selectedTemplate?.designData,
+                                status: singleSuccess.status || "valid",
+                              });
+                              showToast("PDF downloaded.", "success");
+                            } catch (pdfErr) {
+                              console.error("PDF re-download error:", pdfErr);
+                              showToast("Failed to download PDF. Please try again.", "error");
+                            }
                           }}
                           className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-sm font-medium transition-colors shadow-sm flex items-center gap-1.5"
                         >
-                          <Download size={14} /> Download PDF
+                          <Download size={14} aria-hidden="true" /> Download PDF
                         </button>
                         <button 
                           type="button" 
@@ -903,7 +923,10 @@ function GenerateCertificatesContent() {
                       <div className="relative">
                         <Select
                           value={singleEventId}
-                          onChange={setSingleEventId}
+                          onChange={(val) => {
+                            setSingleEventId(val);
+                            applyEventDefaults(val, true);
+                          }}
                           options={[
                             { value: "", label: "-- Choose an Event --" },
                             ...events.map(ev => ({
@@ -938,18 +961,18 @@ function GenerateCertificatesContent() {
                       <button 
                         type="button"
                         onClick={() => handleSingleIssue(null, false)}
-                        className="sm:w-1/2 bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-700 py-3 rounded-md text-sm font-medium flex justify-center items-center gap-2 transition-colors shadow-sm disabled:opacity-50"
+                        className="sm:w-1/2 bg-white hover:bg-parchment-50 border border-espresso-900/15 text-ink-800 py-3 rounded-xl text-sm font-semibold flex justify-center items-center gap-2 transition-colors shadow-sm disabled:opacity-50"
                         disabled={singleIssuing}
                       >
-                        {singleIssuing && <Loader2 size={18} className="animate-spin" />}
+                        {singleIssuing && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
                         <span>Issue Only</span>
                       </button>
                       <button 
                         type="submit" 
-                        className="sm:w-1/2 bg-zinc-700 hover:bg-zinc-700 text-white py-3 rounded-md text-sm font-medium flex justify-center items-center gap-2 transition-colors shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
+                        className="sm:w-1/2 bg-copper-600 hover:bg-copper-700 text-white py-3 rounded-xl text-sm font-semibold flex justify-center items-center gap-2 transition-colors shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                         disabled={singleIssuing}
                       >
-                        {singleIssuing && <Loader2 size={18} className="animate-spin" />}
+                        {singleIssuing && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
                         <span>Issue & Download</span>
                       </button>
                     </div>
@@ -965,15 +988,15 @@ function GenerateCertificatesContent() {
 
           {/* ================= MODE 2: BULK COHORT CSV BATCH ISSUANCE ================= */}
           {mode === "bulk" && (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-8 items-stretch h-full">
+            <div className="mob-flow grid grid-cols-1 xl:grid-cols-2 gap-4 xl:gap-8 items-stretch h-full">
               {/* Left Column */}
-              <div className={`flex-col gap-6 xl:gap-8 h-full min-h-0 pr-0 xl:pr-4 ${
+              <div className={`mob-flow flex-col gap-6 xl:gap-8 h-full min-h-0 pr-0 xl:pr-4 ${
                 mobileViewTab === "form" ? "flex" : "hidden xl:flex"
               }`}>
                 {templateSelectorBlock}
                 
                 {bulkStep === 1 && (
-                <div className="bg-white border border-zinc-200 rounded-xl max-w-4xl mx-auto w-full flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
+                <div className="mob-flow bg-white border border-espresso-900/10 rounded-xl max-w-4xl mx-auto w-full flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-100 shrink-0 px-8 py-6">
                     <div>
                       <h3 className="text-xl font-semibold text-zinc-700">Upload CSV / JSON Roster</h3>
@@ -1006,7 +1029,10 @@ function GenerateCertificatesContent() {
                       <div className="relative">
                         <Select
                           value={bulkEventId}
-                          onChange={setBulkEventId}
+                          onChange={(val) => {
+                            setBulkEventId(val);
+                            applyEventDefaults(val, false);
+                          }}
                           options={[
                             { value: "", label: "-- No Default Event --" },
                             ...events.map(ev => ({
@@ -1035,7 +1061,16 @@ function GenerateCertificatesContent() {
                     </div>
 
                     <div 
-                      className={`border-2 border-dashed rounded-xl p-10 text-center transition-all cursor-pointer flex flex-col items-center justify-center relative mb-8 hover:bg-zinc-50 ${isDragging ? "border-zinc-700 bg-zinc-50" : "border-zinc-300 bg-white hover:border-zinc-400"}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Upload CSV or JSON roster file"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          document.getElementById("csv-file-input")?.click();
+                        }
+                      }}
+                      className={`border-2 border-dashed rounded-xl p-10 text-center transition-all cursor-pointer flex flex-col items-center justify-center relative mb-8 hover:bg-parchment-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/35 ${isDragging ? "border-copper-600 bg-copper-50/40" : "border-espresso-900/20 bg-white hover:border-copper-600/60"}`}
                       onClick={() => document.getElementById("csv-file-input")?.click()}
                       onDragOver={handleDragOver}
                       onDragLeave={handleDragLeave}
@@ -1145,12 +1180,13 @@ function GenerateCertificatesContent() {
 
                     <div className="flex justify-end">
                       <button 
+                        type="button"
                         onClick={handleBulkIssue} 
-                        className="bg-zinc-700 hover:bg-zinc-700 text-white py-3 px-8 rounded-md text-sm font-medium flex items-center gap-2 transition-colors shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
+                        className="bg-copper-600 hover:bg-copper-700 text-white py-3 px-8 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                         disabled={bulkIssuing}
                       >
-                        {bulkIssuing ? <Loader2 size={18} className="animate-spin" /> : <FileText size={18} />}
-                        <span>{bulkIssuing ? `Processing ${csvData.length} Records...` : `Generate ${csvData.length} Credentials`}</span>
+                        {bulkIssuing ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <FileText size={18} aria-hidden="true" />}
+                        <span>{bulkIssuing ? `Processing ${csvData.length} Records…` : `Generate ${csvData.length} Credentials`}</span>
                       </button>
                     </div>
                   </div>
@@ -1158,29 +1194,50 @@ function GenerateCertificatesContent() {
               )}
 
               {bulkStep === 3 && (
-                <div className="border border-zinc-200 rounded-xl w-full flex-1 flex flex-col min-h-0 overflow-hidden bg-white shadow-sm">
-                  <div className="bg-emerald-50 text-emerald-900 p-10 flex flex-col items-center justify-center flex-1 min-h-0 relative border-b border-emerald-100">
-                    <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-6 shadow-sm">
-                      <CheckCircle size={40} />
+                <div className="border border-espresso-900/10 rounded-xl w-full flex-1 flex flex-col min-h-0 overflow-hidden bg-white shadow-sm">
+                  <div className="bg-emerald-50 text-emerald-900 p-7 flex flex-col items-center justify-center shrink-0 relative border-b border-emerald-100">
+                    <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4 shadow-sm">
+                      <CheckCircle size={32} aria-hidden="true" />
                     </div>
-                    <h2 className="text-3xl font-bold text-center leading-none relative z-10">
+                    <h2 className="text-2xl font-bold text-center leading-none relative z-10">
                       Batch Complete
                     </h2>
-                  </div>
-                  
-                  <div className="p-8 sm:p-12 bg-white flex flex-col items-center shrink-0">
-                    <p className="text-base font-medium text-zinc-600 mb-8 max-w-xl mx-auto text-center leading-relaxed">
+                    <p className="text-sm font-medium text-emerald-800/90 mt-2 max-w-xl mx-auto text-center">
                       {bulkSuccessMsg}
                     </p>
-                    <div className="flex flex-col sm:flex-row justify-center gap-4 w-full max-w-xl">
+                  </div>
+                  
+                  <div className="p-6 bg-white flex flex-col flex-1 min-h-0">
+                    {issuedCerts.length > 0 && (
+                      <div className="flex-1 min-h-0 overflow-y-auto border border-espresso-900/10 rounded-xl divide-y divide-espresso-900/10 mb-5">
+                        {issuedCerts.map((cert: any) => (
+                          <div key={cert.id} className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm hover:bg-parchment-50/70">
+                            <div className="min-w-0">
+                              <div className="font-semibold text-ink-900 truncate">{cert.recipientName}</div>
+                              <div className="text-xs font-mono text-ink-500 truncate">{cert.id}</div>
+                            </div>
+                            <Link
+                              href={`/validate?id=${encodeURIComponent(cert.id)}`}
+                              target="_blank"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-parchment-100 hover:bg-parchment-200 text-ink-800 text-xs font-semibold shrink-0 transition-colors"
+                            >
+                              <span>Verify</span>
+                              <ExternalLink size={12} aria-hidden="true" />
+                            </Link>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex flex-col sm:flex-row justify-center gap-3 w-full shrink-0">
                       <button 
-                        className="px-6 py-3 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-md text-sm font-medium transition-colors shadow-sm flex-1 text-center" 
-                        onClick={() => { setBulkStep(1); setCsvData([]); setPreviewIndex(0); }}
+                        type="button"
+                        className="px-5 py-3 bg-white border border-espresso-900/15 text-ink-800 hover:bg-parchment-50 rounded-xl text-sm font-semibold transition-colors shadow-sm flex-1 text-center" 
+                        onClick={() => { setBulkStep(1); setCsvData([]); setIssuedCerts([]); setPreviewIndex(0); }}
                       >
                         New Batch
                       </button>
-                      <Link href="/dashboard" className="px-6 py-3 bg-zinc-700 text-white hover:bg-zinc-700 rounded-md text-sm font-medium transition-colors shadow-sm flex items-center justify-center gap-2 flex-1">
-                        View Overview <ArrowRight size={16} />
+                      <Link href="/dashboard/credentials" className="px-5 py-3 bg-copper-600 text-white hover:bg-copper-700 rounded-xl text-sm font-semibold transition-colors shadow-sm flex items-center justify-center gap-2 flex-1">
+                        View Credentials <ArrowRight size={16} aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
@@ -1194,46 +1251,6 @@ function GenerateCertificatesContent() {
           )}
 
         </div>
-
-        {/* Floating Issuance Confirmation / Error Toast */}
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              role={toast.type === "error" ? "alert" : "status"}
-              aria-live="polite"
-              initial={{ opacity: 0, y: 50, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className={`fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-xl shadow-lg border flex items-center gap-3 ${
-                toast.type === "error"
-                  ? "bg-red-50 text-red-700 border-red-200"
-                  : "bg-emerald-50 text-emerald-700 border-emerald-200"
-              }`}
-            >
-              {toast.type === "error" ? (
-                <X size={20} strokeWidth={2} className="text-red-500 shrink-0" />
-              ) : (
-                <Check size={20} strokeWidth={2} className="text-emerald-500 shrink-0" />
-              )}
-              <span className="font-medium text-sm">{toast.message}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  if (toastTimerRef.current) {
-                    clearTimeout(toastTimerRef.current);
-                    toastTimerRef.current = null;
-                  }
-                  setToast(null);
-                }}
-                aria-label="Dismiss notification"
-                className="ml-1 p-1 rounded-md opacity-60 hover:opacity-100 transition-opacity shrink-0"
-              >
-                <X size={14} />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
     </div>
   );
 }

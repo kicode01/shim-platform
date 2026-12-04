@@ -108,27 +108,27 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
     <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-8 py-4 sm:py-6 min-h-0 overflow-hidden">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 mb-4 sm:mb-6 shrink-0">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-700 tracking-tight mb-1">
+          <h1 className="section-title-accent text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight mb-1">
             Events
           </h1>
-          <p className="text-zinc-500 text-xs sm:text-sm font-medium">
-            Organize events and batch credentials
+          <p className="text-ink-600 text-xs sm:text-sm font-medium pl-3">
+            Organize events, attendance check-in, and batch credentials
           </p>
         </div>
       </div>
 
       {/* Mobile App Segmented Control (Pinned under header, hidden on desktop xl) */}
-      <div className="xl:hidden flex p-1 bg-zinc-100 rounded-xl mb-3 sm:mb-6 border border-zinc-200/80 shrink-0">
+      <div className="xl:hidden flex p-1 bg-parchment-100 rounded-xl mb-3 sm:mb-6 border border-espresso-900/10 shrink-0">
         <button
           type="button"
           onClick={() => setActiveMobileTab("list")}
           className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
             activeMobileTab === "list"
-              ? "bg-white text-zinc-900 shadow-sm"
-              : "text-zinc-500 hover:text-zinc-800"
+              ? "bg-white text-ink-900 shadow-sm"
+              : "text-ink-600 hover:text-ink-900"
           }`}
         >
-          <Calendar size={14} />
+          <Calendar size={14} aria-hidden="true" />
           <span>All Events ({events.length})</span>
         </button>
         <button
@@ -136,11 +136,11 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
           onClick={() => setActiveMobileTab("create")}
           className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
             activeMobileTab === "create"
-              ? "bg-white text-zinc-900 shadow-sm"
-              : "text-zinc-500 hover:text-zinc-800"
+              ? "bg-white text-ink-900 shadow-sm"
+              : "text-ink-600 hover:text-ink-900"
           }`}
         >
-          <Plus size={14} />
+          <Plus size={14} aria-hidden="true" />
           <span>New Event</span>
         </button>
       </div>
@@ -151,11 +151,35 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
         <div className={`xl:col-span-2 bg-white border border-zinc-200 rounded-xl shadow-sm overflow-hidden flex-col h-full min-h-0 ${
           activeMobileTab === "list" ? "flex flex-1" : "hidden xl:flex"
         }`}>
-          {/* Desktop-only inner section title (redundant on mobile since top is stuck) */}
-          <div className="hidden lg:flex px-6 py-5 border-b border-zinc-100 bg-white shrink-0 items-center justify-between">
-            <h2 className="text-lg font-semibold text-zinc-700">
+          {/* Desktop-only inner section title + search */}
+          <div className="hidden lg:flex px-6 py-4 border-b border-espresso-900/10 bg-white shrink-0 items-center justify-between gap-4">
+            <h2 className="text-lg font-semibold text-ink-900">
               Your Events
             </h2>
+            {events.length > 0 && (
+              <div className="relative w-64">
+                <Search size={15} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search events…"
+                  aria-label="Search events"
+                  className="w-full pl-9 pr-8 py-1.5 text-sm bg-parchment-50 border border-espresso-900/15 rounded-xl text-ink-900 placeholder:text-ink-400 focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    data-compact
+                    aria-label="Clear search"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-ink-400 hover:text-ink-900 px-1 py-0.5 rounded"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
@@ -299,59 +323,83 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
                 {/* Desktop: the original table, now behind `hidden lg:flex`.
                     The wrapper is the same flex column the fragment used to be
                     laid out as, so nothing shifts at lg and up. */}
-                <div className="hidden lg:flex flex-1 flex-col min-h-0">
-                  <div className="overflow-y-auto overflow-x-hidden invisible-scrollbar bg-white border-b border-zinc-100 shrink-0">
-                    <table className="w-full table-fixed text-sm">
-                      <thead>
-                        <tr className="bg-zinc-50/50">
-                          <th className="w-[40%] px-6 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">Event Name</th>
-                          <th className="w-[25%] px-6 py-3 text-left text-xs font-medium text-zinc-500 uppercase tracking-wider">Date</th>
-                          <th className="w-[20%] px-6 py-3 text-center text-xs font-medium text-zinc-500 uppercase tracking-wider">Issued</th>
-                          <th className="w-[15%] px-6 py-3 text-right text-xs font-medium text-zinc-500 uppercase tracking-wider">Actions</th>
+                <div className="hidden lg:flex flex-1 flex-col min-h-0 overflow-y-auto overflow-x-hidden bg-white">
+                  {filteredEvents.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center p-12 text-center h-full">
+                      <p className="text-sm font-medium text-ink-600">
+                        No events matching &ldquo;{searchQuery}&rdquo;
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        className="mt-3 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-copper-700 bg-copper-50 hover:bg-copper-100 transition-colors"
+                      >
+                        Clear search
+                      </button>
+                    </div>
+                  ) : (
+                    <table className="table-modern w-full table-fixed text-sm">
+                      <thead className="sticky top-0 z-10">
+                        <tr>
+                          <th className="w-[40%] px-6 py-3 text-left">Event Name</th>
+                          <th className="w-[22%] px-6 py-3 text-left">Date</th>
+                          <th className="w-[16%] px-6 py-3 text-center">Issued</th>
+                          <th className="w-[22%] px-6 py-3 text-right">Actions</th>
                         </tr>
                       </thead>
-                    </table>
-                  </div>
-                  <div className="overflow-y-auto overflow-x-hidden flex-1 min-h-0 bg-white">
-                    <table className="w-full table-fixed text-sm">
-                      <tbody className="divide-y divide-zinc-100">
-                        {events.map((evt) => (
-                          <tr key={evt.id} className="hover:bg-zinc-50/80 transition-colors group">
+                      <tbody className="divide-y divide-espresso-900/5">
+                        {filteredEvents.map((evt) => (
+                          <tr key={evt.id} className="hover:bg-parchment-50 transition-colors group">
                             <td className="w-[40%] px-6 py-4 overflow-hidden">
-                              <div className="font-medium text-zinc-700 truncate">{evt.name}</div>
+                              <Link
+                                href={`/dashboard/events/${evt.id}`}
+                                className="font-semibold text-ink-900 hover:text-copper-600 transition-colors truncate block"
+                              >
+                                {evt.name}
+                              </Link>
                               {isAdmin && evt.organizer && (
-                                <div className="text-[11px] font-medium text-zinc-400 truncate mt-0.5">
+                                <div className="text-[11px] font-medium text-ink-400 truncate mt-0.5">
                                   Organizer: {evt.organizer.name || evt.organizer.email}
                                 </div>
                               )}
-                              {evt.description && <div className="text-zinc-500 truncate mt-0.5 text-xs">{evt.description}</div>}
+                              {evt.description && <div className="text-ink-600 truncate mt-0.5 text-xs">{evt.description}</div>}
                             </td>
-                            <td className="w-[25%] px-6 py-4">
-                              <div suppressHydrationWarning className="text-zinc-600">
+                            <td className="w-[22%] px-6 py-4">
+                              <div suppressHydrationWarning className="text-ink-600 tabular-nums">
                                 {evt.date ? new Date(evt.date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) : "TBA"}
                               </div>
                             </td>
-                            <td className="w-[20%] px-6 py-4 text-center">
-                              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700">
+                            <td className="w-[16%] px-6 py-4 text-center">
+                              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-parchment-100 text-ink-900">
                                 {evt._count.certificates}
                               </span>
                             </td>
-                            <td className="w-[15%] px-6 py-4 text-right">
-                              <div className="flex justify-end gap-2">
+                            <td className="w-[22%] px-6 py-4 text-right">
+                              <div className="flex justify-end gap-1.5">
                                 <Link
                                   href={`/dashboard/events/${evt.id}`}
-                                  className="inline-flex items-center justify-center p-2 text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 rounded-xl transition-colors"
+                                  aria-label={`View attendees for ${evt.name}`}
+                                  className="inline-flex items-center justify-center p-2 text-ink-400 hover:text-ink-900 hover:bg-parchment-100 rounded-xl transition-colors"
                                   title="View Attendees"
                                 >
-                                  <Users size={18} />
+                                  <Users size={17} aria-hidden="true" />
+                                </Link>
+                                <Link
+                                  href={`/dashboard/generate?eventId=${evt.id}`}
+                                  aria-label={`Issue credentials for ${evt.name}`}
+                                  className="inline-flex items-center justify-center p-2 text-ink-400 hover:text-copper-600 hover:bg-copper-50 rounded-xl transition-colors"
+                                  title="Issue Credentials"
+                                >
+                                  <Award size={17} aria-hidden="true" />
                                 </Link>
                                 <Link
                                   href={`/kiosk/${evt.id}`}
                                   target="_blank"
-                                  className="inline-flex items-center justify-center p-2 text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 rounded-xl transition-colors"
+                                  aria-label={`Open check-in QR kiosk for ${evt.name}`}
+                                  className="inline-flex items-center justify-center p-2 text-ink-400 hover:text-ink-900 hover:bg-parchment-100 rounded-xl transition-colors"
                                   title="Show Check-In QR"
                                 >
-                                  <QrCode size={18} />
+                                  <QrCode size={17} aria-hidden="true" />
                                 </Link>
                               </div>
                             </td>
@@ -359,7 +407,7 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  )}
                 </div>
               </>
             )}
@@ -367,34 +415,26 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
         </div>
 
         {/* RIGHT COLUMN: Create Event Form */}
-        <div className={`bg-white border border-zinc-200 rounded-xl shadow-sm flex-col h-full min-h-0 overflow-hidden ${
+        <div className={`bg-white border border-espresso-900/10 rounded-2xl shadow-sm flex-col h-full min-h-0 overflow-hidden ${
           activeMobileTab === "create" ? "flex flex-1" : "hidden xl:flex"
         }`}>
-          <div className="px-6 py-4 border-b border-zinc-100 bg-white shrink-0 flex justify-between items-center">
-            <h3 className="text-lg font-semibold text-zinc-700">
+          <div className="px-6 py-4 border-b border-espresso-900/10 bg-white shrink-0 flex justify-between items-center">
+            <h3 className="text-lg font-semibold text-ink-900">
               Create New Event
             </h3>
-            <button 
-              type="submit" 
-              form="create-event-form"
-              title="Create Event"
-              className="bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl w-9 h-9 transition-colors flex justify-center items-center shrink-0 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed" 
-              disabled={isCreating || !newEventName}
-            >
-              {isCreating ? <Loader2 className="animate-spin" size={18} /> : <Plus size={20} strokeWidth={2.5} />}
-            </button>
           </div>
-          <form id="create-event-form" onSubmit={handleCreateEvent} className="p-4 sm:p-6 flex flex-col gap-5 flex-1 min-h-0 overflow-y-auto">
+          <form id="create-event-form" onSubmit={handleCreateEvent} className="p-4 sm:p-6 flex flex-col gap-4 flex-1 min-h-0 overflow-y-auto">
             {createError && (
-              <div className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+              <div role="alert" className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
                 {createError}
               </div>
             )}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-zinc-700">Event Name</label>
+              <label htmlFor="event-name-input" className="text-sm font-medium text-ink-700">Event Name</label>
               <input 
+                id="event-name-input"
                 type="text" 
-                className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-700 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-700/10 focus:border-zinc-700 transition-colors shadow-sm" 
+                className="w-full bg-parchment-50 border border-espresso-900/15 rounded-xl px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 transition-colors" 
                 value={newEventName} 
                 onChange={e => { setNewEventName(e.target.value); if (createError) setCreateError(null); }} 
                 required 
@@ -402,42 +442,45 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-zinc-700">Event Date</label>
+              <label htmlFor="event-date-input" className="text-sm font-medium text-ink-700">Event Date</label>
               <input 
+                id="event-date-input"
                 type="date" 
                 min="1950-01-01"
                 max={`${new Date().getFullYear() + 20}-12-31`}
-                className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-700/10 focus:border-zinc-700 transition-colors shadow-sm" 
+                className="w-full bg-parchment-50 border border-espresso-900/15 rounded-xl px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 transition-colors" 
                 value={newEventDate} 
                 onChange={e => { setNewEventDate(e.target.value); if (createError) setCreateError(null); }} 
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-zinc-700">Description (Optional)</label>
+              <label htmlFor="event-desc-input" className="text-sm font-medium text-ink-700">Description (Optional)</label>
               <textarea 
-                className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-700 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-700/10 focus:border-zinc-700 transition-colors shadow-sm resize-none overflow-y-auto min-h-[80px]" 
-                style={{ scrollbarColor: '#cbd5e1 transparent', scrollbarWidth: 'thin' }}
+                id="event-desc-input"
+                className="w-full bg-parchment-50 border border-espresso-900/15 rounded-xl px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 transition-colors resize-none overflow-y-auto min-h-[80px]" 
                 value={newEventDesc} 
                 onChange={e => setNewEventDesc(e.target.value)} 
-                placeholder="Brief description of the event..." 
+                placeholder="Brief description of the event…" 
               />
             </div>
             
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-zinc-700">Default Role</label>
+              <label htmlFor="event-role-input" className="text-sm font-medium text-ink-700">Default Role</label>
               <input 
+                id="event-role-input"
                 type="text" 
-                className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-700 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-700/10 focus:border-zinc-700 transition-colors shadow-sm" 
+                className="w-full bg-parchment-50 border border-espresso-900/15 rounded-xl px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 transition-colors" 
                 value={defaultRole} 
                 onChange={e => setDefaultRole(e.target.value)} 
                 placeholder="e.g. Participant" 
               />
             </div>
             
-            <div className="flex flex-col gap-1.5 pb-2">
-              <label className="text-sm font-medium text-zinc-700">Auto-Issue on Check-In (Optional)</label>
+            <div className="flex flex-col gap-1.5 pb-1">
+              <label htmlFor="event-template-select" className="text-sm font-medium text-ink-700">Auto-Issue on Check-In (Optional)</label>
               <div className="relative">
                 <Select
+                  id="event-template-select"
                   value={defaultTemplateId}
                   onChange={setDefaultTemplateId}
                   options={[
@@ -452,26 +495,31 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
                   dropdownClassName="w-full"
                 />
               </div>
-              <p className="text-xs text-zinc-500">
-                If selected, attendees get this certificate instantly when they scan the Check-In QR.
+              <p className="text-xs text-ink-600">
+                If selected, attendees receive this certificate instantly on Check-In QR scan.{" "}
+                {templates.length === 0 && (
+                  <Link href="/dashboard/templates/new" className="text-copper-600 hover:text-copper-700 font-semibold underline">
+                    Create a template first
+                  </Link>
+                )}
               </p>
             </div>
 
-            {/* Mobile Submit Button */}
-            <div className="pt-2 xl:hidden shrink-0">
+            {/* Submit Button (visible on both desktop and mobile) */}
+            <div className="pt-2 mt-auto shrink-0">
               <button
                 type="submit"
-                disabled={isCreating || !newEventName}
-                className="w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+                disabled={isCreating || !newEventName.trim()}
+                className="w-full py-2.5 bg-copper-600 hover:bg-copper-700 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[42px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40"
               >
                 {isCreating ? (
                   <>
-                    <Loader2 className="animate-spin" size={16} />
-                    <span>Creating Event...</span>
+                    <Loader2 className="animate-spin" size={16} aria-hidden="true" />
+                    <span>Creating Event…</span>
                   </>
                 ) : (
                   <>
-                    <Plus size={16} strokeWidth={2.5} />
+                    <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
                     <span>Create Event</span>
                   </>
                 )}

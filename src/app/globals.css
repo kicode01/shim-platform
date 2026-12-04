@@ -3,47 +3,105 @@
 @tailwind utilities;
 
 :root {
-  /* Minimalist Creative Developer Color Palette (Vercel/Linear style) */
-  --primary: #000000;       /* Solid Black */
-  --primary-hover: #333333; /* Dark Gray */
-  --primary-light: #f5f5f5; /* Very Light Gray */
-  
-  --secondary: #666666;     /* Medium Gray */
-  --accent: #000000;        /* Solid Black */
+  /* SHIM Warm Archival Palette — Copper & Espresso on Parchment */
+  --espresso-950: #120e0c;
+  --espresso-900: #1c1613;
+  --espresso-800: #2b221d;
+  --parchment-50: #faf7f4;
+  --surface-card: #ffffff;
+  --surface-inset: #f4efea;
+  --copper-600: #b55228;
+  --copper-500: #c96a3b;
+  --copper-soft: #fbf0ea;
+  --ink-900: #1a1512;
+  --ink-600: #635852;
 
-  --background: #fafafa;    /* Almost White */
-  --surface: #ffffff;       /* Pure White */
-  --surface-hover: #f9f9f9; /* Off White */
-  
-  --text-main: #111111;     /* Near Black */
-  --text-muted: #666666;    /* Medium Gray */
-  --text-light: #999999;    /* Light Gray */
-  
-  --border: #eaeaea;        /* Vercel-like border */
-  --border-light: #f5f5f5;  /* Subtle border */
+  /* Semantic Aliases */
+  --primary: #b55228;
+  --primary-hover: #96421f;
+  --primary-light: #fbf0ea;
 
-  --success: #0070f3;       /* Blue for success/actions */
-  --success-bg: #e6f1fe;
-  --danger: #e00;           /* Pure Red */
-  --danger-bg: #ffe6e6;
-  --warning: #f5a623;       /* Orange */
+  --secondary: #635852;
+  --accent: #c96a3b;
 
-  /* Shadows - Stark and solid */
-  --: 4px 4px 0px rgba(0,0,0,1);
-  --: 6px 6px 0px rgba(0,0,0,1);
-  --: 8px 8px 0px rgba(0,0,0,1);
-  --: 12px 12px 0px rgba(0,0,0,1);
+  --background: #faf7f4;
+  --surface: #ffffff;
+  --surface-hover: #f4efea;
+
+  --text-main: #1a1512;
+  --text-muted: #635852;
+  --text-light: #8f837b;
+
+  --border: rgba(28, 22, 19, 0.1);
+  --border-light: rgba(28, 22, 19, 0.06);
+
+  --success: #15803d;
+  --success-bg: #ecfdf5;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --warning: #b45309;
+  --warning-bg: #fffbeb;
+
+  /* Elevation & Radius */
+  --shadow-sm: 0 1px 2px rgba(26, 21, 18, 0.05);
+  --shadow-md: 0 6px 20px rgba(26, 21, 18, 0.08);
   --shadow-glow: none;
 
-  /* Radius - Square corners */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
-  /* Fonts - System fonts for ultra clean look */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Typography — aligned with next/font loaded in layout.tsx */
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-outfit), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Browser Surface Theming */
+::selection {
+  background-color: rgba(181, 82, 40, 0.22);
+  color: inherit;
+}
+
+input,
+textarea {
+  caret-color: var(--copper-600);
+}
+
+/* Signature Burnished Copper Section Rule beside Operate-mode H1s */
+.section-title-accent {
+  position: relative;
+  padding-left: 0.75rem;
+}
+.section-title-accent::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 1.15em;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #c96a3b 0%, #b55228 100%);
+}
+
+/* Subtle Copper Filament Atmosphere for Dark Espresso Persuade/Trust Surfaces */
+.copper-mesh-bg {
+  background-color: #120e0c;
+  background-image:
+    radial-gradient(640px circle at 12% 10%, rgba(201, 106, 59, 0.14), transparent 58%),
+    radial-gradient(560px circle at 88% 88%, rgba(181, 82, 40, 0.16), transparent 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Base resets */
@@ -528,21 +586,21 @@ main[data-surface="dark"],
 }
 
 .table-modern th {
-  padding: 1rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-main);
+  padding: 0.875rem 1rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--ink-600);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 2px solid var(--text-main);
-  background: var(--surface-hover);
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-inset);
 }
 
 .table-modern td {
-  padding: 1rem;
+  padding: 0.875rem 1rem;
   font-size: 0.875rem;
   color: var(--text-main);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-light);
   background: var(--surface);
 }
 
@@ -551,7 +609,7 @@ main[data-surface="dark"],
 }
 
 .table-modern tr:hover td {
-  background: #fafafa;
+  background: var(--parchment-50);
 }
 }
 
@@ -830,15 +888,10 @@ input[type="number"] {
     height: 64px;
     flex-direction: row;
     border-right-width: 0 !important;
-    border-top: 1px solid #e4e4e7;
-    /* Fully opaque, unlike the desktop rail's `bg-white/50` + blur. A tab bar
-       sits ON the content, and the dashboard's page wrapper
-       (dashboard/template.tsx) is translated 8px down by its entrance
-       animation, so the last ~8px of a page can sit under this bar. Opaque
-       means that never reads as a smudge; the border-top keeps the edge. */
-    background: #ffffff !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: #1c1613 !important;
     z-index: 50;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 -4px 16px rgba(18, 14, 12, 0.28);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
@@ -858,25 +911,27 @@ input[type="number"] {
   .mob-tabbar nav {
     flex: 1;
     flex-direction: row;
-    gap: 0;
+    gap: 2px;
+    padding: 0 6px;
+    align-items: center;
   }
-  .mob-tabbar nav > a {
+  .mob-tabbar nav > a,
+  .mob-tabbar nav > button {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 0.35rem 0.1rem;
-    border-radius: 0.5rem;
-    /* `space-y-1` on the nav sets margin-top on every item but the first; in a
-       row that would nudge them all downwards. */
+    padding: 0.35rem 0.15rem;
+    border-radius: 0.625rem;
     margin-top: 0 !important;
     gap: 2px !important;
     min-height: 48px;
     transition: transform 0.1s ease, background-color 0.15s ease;
   }
-  .mob-tabbar nav > a:active {
+  .mob-tabbar nav > a:active,
+  .mob-tabbar nav > button:active {
     transform: scale(0.94);
   }
 
@@ -1016,9 +1071,9 @@ input[type="number"] {
   header a,
   header button { min-height: 40px; }
 
-  /* ---- App-wide tap targets (buttons only; links keep their inline height)
+  /* ---- App-wide tap targets (excluding explicit compact inline adornments)
      ---- */
-  main button,
+  main button:not([data-compact]),
   main a.mob-card-action { min-height: 44px; min-width: 44px; }
 
   /* The credentials/audit filter rows should WRAP on phones, not scroll

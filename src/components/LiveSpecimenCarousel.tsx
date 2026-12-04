@@ -12,13 +12,6 @@ const CERTIFICATES = [
         style={{ zIndex: isActive ? 10 : 0 }}
       >
         <svg viewBox="0 0 800 560" className="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <style>
-              {`
-                @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Playfair+Display:wght@700&family=Alex+Brush&display=swap');
-              `}
-            </style>
-          </defs>
           <rect width="800" height="560" fill="#fcfbf7" />
           
           <rect x="24" y="24" width="752" height="512" fill="none" stroke="#0f172a" strokeWidth="4" />
@@ -71,13 +64,6 @@ const CERTIFICATES = [
         style={{ zIndex: isActive ? 10 : 0 }}
       >
         <svg viewBox="0 0 800 560" className="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <style>
-              {`
-                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Inter:wght@600;700&display=swap');
-              `}
-            </style>
-          </defs>
           <rect width="800" height="560" fill="#fffdf5" />
           
           <rect x="30" y="30" width="740" height="500" fill="none" stroke="#7f1d1d" strokeWidth="8" />
@@ -121,11 +107,6 @@ const CERTIFICATES = [
       >
         <svg viewBox="0 0 800 560" className="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <style>
-              {`
-                @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Mono:wght@400;700&display=swap');
-              `}
-            </style>
             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
               <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#fff" strokeWidth="1"/>
             </pattern>
@@ -181,11 +162,6 @@ const CERTIFICATES = [
       >
         <svg viewBox="0 0 800 560" className="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <style>
-              {`
-                @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap');
-              `}
-            </style>
             <linearGradient id="corpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#eef2ff" />
               <stop offset="100%" stopColor="#e0e7ff" />
@@ -226,11 +202,6 @@ const CERTIFICATES = [
       >
         <svg viewBox="0 0 800 560" className="w-full h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <style>
-              {`
-                @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&display=swap');
-              `}
-            </style>
             <linearGradient id="creativeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#fff1f2" />
               <stop offset="100%" stopColor="#ffe4e6" />
@@ -262,15 +233,19 @@ const CERTIFICATES = [
   }
 ];
 
-export default function LiveSpecimenCarousel() {
+export default function LiveSpecimenCarousel({ paused = false }: { paused?: boolean }) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
+    if (paused) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % CERTIFICATES.length);
-    }, 3000);
+    }, 3500);
     return () => clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   return (
     <div className="relative w-full aspect-[800/560] pointer-events-none">

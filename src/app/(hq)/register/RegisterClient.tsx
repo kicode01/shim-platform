@@ -17,19 +17,16 @@ import { isValidEmail } from "@/lib/validation";
 /* Same tokens as LoginClient — see the notes there. Kept in sync deliberately
    so the two screens cannot drift apart again. */
 const FIELD =
-  "w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 pl-10 text-sm text-zinc-900 " +
-  "placeholder:text-zinc-400 transition-colors focus:outline-none focus:border-zinc-400 focus:bg-white " +
-  "focus:ring-4 focus:ring-zinc-900/5 " +
-  "dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-600 " +
-  "dark:focus:border-zinc-600 dark:focus:bg-zinc-900 dark:focus:ring-white/5";
+  "w-full rounded-xl border border-espresso-900/15 bg-parchment-50 px-3.5 py-2.5 pl-10 text-sm text-ink-900 " +
+  "placeholder:text-ink-400 transition-colors focus-visible:outline-none focus-visible:border-copper-600 focus-visible:bg-white " +
+  "focus-visible:ring-2 focus-visible:ring-copper-600/25";
 
-const FIELD_ICON = "pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-zinc-400 dark:text-zinc-500";
+const FIELD_ICON = "pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-ink-400";
 
-const LABEL = "mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300";
+const LABEL = "mb-1.5 block text-sm font-medium text-ink-700";
 
 const FIELD_INVALID =
-  "border-red-300 focus:border-red-400 focus:ring-red-500/10 " +
-  "dark:border-red-500/50 dark:focus:border-red-500 dark:focus:ring-red-500/10";
+  "border-red-400 focus-visible:border-red-500 focus-visible:ring-red-500/20";
 
 interface PasswordInputFieldProps {
   id: string;
@@ -85,11 +82,12 @@ function PasswordInputField({
         />
         <button
           type="button"
+          data-compact
           onClick={onToggleShow}
           aria-label={toggleLabel}
-          className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-md p-0.5 text-zinc-400 transition-colors hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+          className="absolute right-2.5 top-1/2 z-10 -translate-y-1/2 rounded-md p-1 text-ink-400 transition-colors hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30"
         >
-          {show ? <EyeOff size={16} /> : <Eye size={16} />}
+          {show ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
         </button>
       </div>
     </div>
@@ -97,23 +95,18 @@ function PasswordInputField({
 }
 
 const SUBMIT =
-  "mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium " +
-  "text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 " +
-  "dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-white";
+  "mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-copper-600 py-2.5 text-sm font-semibold " +
+  "text-white transition-colors hover:bg-copper-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40";
 
-const LINK = "font-medium text-zinc-900 hover:underline dark:text-zinc-100";
+const LINK = "font-semibold text-copper-600 hover:text-copper-700 hover:underline";
 
-/* Left pinned / right scrolls — same split contract as LoginClient. */
 const PANEL_LEFT =
-  "relative hidden lg:flex lg:w-1/2 min-w-0 shrink-0 overflow-hidden bg-[#0a0a0a] " +
-  "dark:border-r dark:border-zinc-900";
+  "relative hidden lg:flex lg:w-1/2 min-w-0 shrink-0 overflow-hidden bg-espresso-950 copper-mesh-bg border-r border-white/10";
 const PANEL_LEFT_INNER =
-  // `dark-scrollbar` because this panel is dark in BOTH themes while its
-  // siblings follow the OS preference — it cannot inherit the right tokens
-  // from <main>.
   "auth-brand-panel dark-scrollbar relative z-10 flex w-full flex-col overflow-y-auto px-12 py-14 xl:px-16 xl:py-16";
 const PANEL_RIGHT =
-  "flex w-full min-w-0 flex-col overflow-y-auto overscroll-contain bg-white lg:w-1/2 dark:bg-zinc-950";
+  "flex w-full min-w-0 flex-col overflow-y-auto overscroll-contain bg-parchment-50 lg:w-1/2";
 const PANEL_RIGHT_INNER = "flex flex-1 flex-col justify-center px-5 py-10 sm:px-8 sm:py-14";
 
 export default function RegisterPage() {
@@ -233,25 +226,22 @@ export default function RegisterPage() {
     /* `flex-1 min-h-0 overflow-hidden` = exactly the height of <main>, with each
        column owning its own scroller. See the longer note in LoginClient for
        why this is not the old clipping bug. */
-    <div className="auth-shell flex-1 min-h-0 flex w-full overflow-hidden font-sans bg-[#0a0a0a]">
-      {/* Left: brand panel — dark in both themes, and pinned (not the scroller) */}
+    <div className="auth-shell flex-1 min-h-0 flex w-full overflow-hidden font-sans bg-espresso-950">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.45 }}
         className={PANEL_LEFT}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-24 -top-32 h-[380px] w-[380px] rounded-full bg-white/[0.05] blur-[110px]" />
-          <div className="absolute -bottom-24 right-0 h-[320px] w-[320px] rounded-full bg-white/[0.04] blur-[100px]" />
-        </div>
 
         <aside className={PANEL_LEFT_INNER}>
           <div className="auth-brand-copy my-auto w-full max-w-lg">
-            <h1 className="mb-6 text-4xl font-bold leading-[1.1] tracking-tight text-balance text-white xl:text-5xl">
-              Stop sending unverified PDFs.
+            <h1 className="mb-4 text-4xl font-bold leading-[1.1] tracking-tight text-balance text-parchment-50 xl:text-5xl">
+              Stop sending{" "}
+              <span className="text-copper-400">unverified PDFs.</span>
             </h1>
-            <p className="mb-10 max-w-md text-base leading-relaxed text-zinc-400 xl:text-lg">
+            <div className="mb-7 h-1.5 w-16 rounded-full bg-copper-500" aria-hidden="true" />
+            <p className="mb-10 max-w-md text-base leading-relaxed text-parchment-200/80 xl:text-lg">
               Give your participants credentials they can be proud of, backed by immutable audit logs and instant QR
               verification.
             </p>
@@ -263,9 +253,9 @@ export default function RegisterPage() {
                 "Public verification portal",
                 "Role-based multi-credential support",
               ].map((feature) => (
-                <li key={feature} className="flex items-center gap-3 text-zinc-300">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06]">
-                    <Check size={13} strokeWidth={2.5} />
+                <li key={feature} className="flex items-center gap-3 text-parchment-100">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-copper-600 text-white">
+                    <Check size={13} strokeWidth={2.75} aria-hidden="true" />
                   </span>
                   <span className="text-sm font-medium">{feature}</span>
                 </li>
@@ -273,37 +263,36 @@ export default function RegisterPage() {
             </ul>
           </div>
 
-          <div className="auth-brand-footer mt-10 text-sm text-zinc-500">&copy; {new Date().getFullYear()} shim Digital Platform</div>
+          <div className="auth-brand-footer mt-10 text-sm text-parchment-300/60">&copy; {new Date().getFullYear()} shim Digital Platform</div>
         </aside>
       </motion.div>
 
-      {/* Right: form panel — follows the system theme, owns its own scroller */}
       <section className={PANEL_RIGHT}>
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.1 }}
+          transition={{ duration: 0.4, delay: 0.08 }}
           className={PANEL_RIGHT_INNER}
         >
           <div className="mx-auto w-full max-w-[420px]">
             <Link
               href="/"
-              className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-copper-600 transition-colors hover:text-copper-700"
             >
-              <ArrowLeft size={14} /> Back to Home
+              <ArrowLeft size={14} aria-hidden="true" /> Back to Home
             </Link>
 
-            <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none">
+            <div className="rounded-2xl border border-espresso-900/10 bg-white p-6 shadow-sm sm:p-8">
               <div className="mb-6">
-                <h2 className="mb-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                <h2 className="mb-1 text-2xl font-bold tracking-tight text-ink-900">
                   Create Account
                 </h2>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">Join the standard in digital credentials.</p>
+                <p className="text-sm text-ink-600">Join the standard in digital credentials.</p>
               </div>
 
               {claimId && (
-                <div className="mb-6 flex items-start gap-2.5 rounded-xl bg-indigo-50 p-3 text-sm text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-                  <Award size={16} className="mt-0.5 shrink-0" />
+                <div className="mb-6 flex items-start gap-2.5 rounded-xl bg-copper-50 border border-copper-100 p-3 text-sm text-copper-700">
+                  <Award size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <span>
                     Create your account with <strong className="break-all">{emailFromLink || "your email"}</strong> and
                     your certificate will be added to your wallet automatically.
@@ -312,21 +301,21 @@ export default function RegisterPage() {
               )}
 
               {alreadyRegistered && (
-                <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
-                  <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-amber-800 dark:text-amber-300">
-                    <ShieldAlert size={16} className="shrink-0" />
+                <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <div className="mb-1 flex items-center gap-2 text-sm font-semibold text-amber-800">
+                    <ShieldAlert size={16} className="shrink-0" aria-hidden="true" />
                     <span>That email is already registered</span>
                   </div>
-                  <p className="mb-3 text-sm text-amber-700 dark:text-amber-300/80">
-                    You already have a Shim account with this email
+                  <p className="mb-3 text-sm text-amber-700">
+                    You already have a shim account with this email
                     {claimId ? ", and your new certificate has been added to it." : "."} Sign in instead to see your
                     wallet.
                   </p>
                   <Link
                     href={loginHref}
-                    className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+                    className="inline-flex items-center gap-2 rounded-xl bg-copper-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-copper-700"
                   >
-                    <ArrowLeft size={14} /> Go to sign in
+                    <ArrowLeft size={14} aria-hidden="true" /> Go to sign in
                   </Link>
                 </div>
               )}
@@ -335,9 +324,9 @@ export default function RegisterPage() {
                 <div
                   role="alert"
                   aria-live="polite"
-                  className="mb-6 flex items-center gap-2.5 rounded-xl bg-red-50 p-3 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400"
+                  className="mb-6 flex items-center gap-2.5 rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700"
                 >
-                  <ShieldAlert size={16} className="shrink-0" />
+                  <ShieldAlert size={16} className="shrink-0" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
               )}
@@ -452,8 +441,8 @@ export default function RegisterPage() {
                 </div>
 
                 <fieldset>
-                  <legend className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    I want to...
+                  <legend className="mb-2 block text-sm font-medium text-ink-700">
+                    I want to…
                   </legend>
                   <div className="grid grid-cols-2 gap-3">
                     {roles.map((option) => {
@@ -461,10 +450,10 @@ export default function RegisterPage() {
                       return (
                         <label
                           key={option.value}
-                          className={`relative flex cursor-pointer flex-col rounded-xl border p-3 transition-all ${
+                          className={`relative flex cursor-pointer flex-col rounded-xl border p-3 transition-all focus-within:ring-2 focus-within:ring-copper-600/35 focus-within:border-copper-600 ${
                             selected
-                              ? "border-zinc-900 bg-zinc-50 dark:border-zinc-100 dark:bg-zinc-800/60"
-                              : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-800 dark:bg-transparent dark:hover:border-zinc-700"
+                              ? "border-copper-600 bg-copper-50/70"
+                              : "border-espresso-900/15 bg-parchment-50 hover:border-copper-500/40"
                           }`}
                         >
                           <input
@@ -476,19 +465,19 @@ export default function RegisterPage() {
                             onChange={() => setRole(option.value)}
                           />
                           <span
-                            aria-hidden
+                            aria-hidden="true"
                             className={`absolute right-2.5 top-2.5 flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${
                               selected
-                                ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                                : "border-zinc-300 dark:border-zinc-700"
+                                ? "border-copper-600 bg-copper-600 text-white"
+                                : "border-espresso-900/20 bg-white"
                             }`}
                           >
                             {selected && <Check size={10} strokeWidth={3.5} />}
                           </span>
-                          <span className="pr-5 text-sm font-semibold leading-tight text-zinc-900 dark:text-zinc-100">
+                          <span className="pr-5 text-sm font-semibold leading-tight text-ink-900">
                             {option.title}
                           </span>
-                          <span className="mt-1 text-xs leading-snug text-zinc-500 dark:text-zinc-400">
+                          <span className="mt-1 text-xs leading-snug text-ink-600">
                             {option.blurb}
                           </span>
                         </label>
@@ -498,15 +487,15 @@ export default function RegisterPage() {
                 </fieldset>
 
                 <button type="submit" className={SUBMIT} disabled={loading}>
-                  {loading ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}
-                  <span>{loading ? "Creating..." : "Create Account"}</span>
+                  {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <UserPlus size={16} aria-hidden="true" />}
+                  <span>{loading ? "Creating…" : "Create Account"}</span>
                 </button>
               </form>
             </div>
 
-            <div className="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
+            <div className="mt-6 text-center text-sm text-ink-600">
               Already have an account?{" "}
-              <Link href="/login" className={LINK}>
+              <Link href={loginHref} className={LINK}>
                 Sign In
               </Link>
             </div>

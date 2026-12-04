@@ -31,9 +31,9 @@ export interface EditableProfileData {
 }
 
 const ROLE_LABELS: Record<string, string> = {
-  admin: "Admin (shim-hq)",
-  organizer: "Organizer (shim-studio)",
-  member: "Attendee (shim-wallet)",
+  admin: "Admin",
+  organizer: "Organizer",
+  member: "Attendee",
 };
 
 export default function ProfileEditModal({

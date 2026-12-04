@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import {
   computeCredentialStatusCounts,
@@ -49,11 +51,18 @@ export default async function CredentialsPage() {
 
   return (
     <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-8 py-4 sm:py-6 min-h-0 overflow-hidden">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 mb-4 sm:mb-6 shrink-0">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 sm:mb-6 shrink-0">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-700 tracking-tight mb-1">Credentials</h1>
-          <p className="text-zinc-500 text-xs sm:text-sm font-medium">Manage all issued credentials</p>
+          <h1 className="section-title-accent text-2xl sm:text-3xl font-bold text-ink-900 tracking-tight mb-1">Credentials</h1>
+          <p className="text-ink-600 text-xs sm:text-sm font-medium pl-3">Manage all issued credentials</p>
         </div>
+        <Link
+          href="/dashboard/generate"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-700 text-white text-sm font-semibold transition-colors shadow-sm h-9 shrink-0"
+        >
+          <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+          <span>Issue Credential</span>
+        </Link>
       </div>
       
       <CredentialsClient

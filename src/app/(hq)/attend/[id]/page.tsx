@@ -17,6 +17,7 @@ export default async function AttendPage({ params }: { params: Promise<{ id: str
       name: true,
       description: true,
       date: true,
+      defaultRole: true,
     }
   });
 

@@ -663,7 +663,7 @@ interface CertificateViewProps {
 export default function CertificateView({
   certificateId = "SPECIMEN-RECORD",
   recipientName,
-  role = "Bachelor of Science in Computer Science",
+  role = "Participant",
   eventId,
   issueDate = new Date(),
   fingerprint,
@@ -835,10 +835,10 @@ export default function CertificateView({
     return parts[0] || fallback;
   };
 
-  // Resolve Degree Title vs Document Designation
+  // Resolve Role / Designation Title
   const rawDegree = role && role.trim().length > 0 && role !== "Curriculum Specification" && role !== "Program Specification"
     ? role.trim()
-    : (parsedDesign.certificateTitle || "Bachelor of Science in Computer Science");
+    : (parsedDesign.certificateTitle || "Participant");
 
   const isCustomDocType = parsedDesign.certificateTitle &&
     (parsedDesign.certificateTitle.toLowerCase().includes("diploma") ||
@@ -851,9 +851,7 @@ export default function CertificateView({
 
   const IssuedDegree = rawDegree;
 
-  if (parsedDesign.canvasElements) {
-    
-  // Dynamic Typography Engine: extract used Google Fonts
+  // Unconditional hooks (must run before any branch return to satisfy Rules of Hooks)
   const usedFonts = useMemo(() => {
     const fonts = new Set<string>();
     if (parsedDesign?.canvasElements) {
@@ -884,12 +882,6 @@ export default function CertificateView({
     return `https://fonts.googleapis.com/css2?${families.join('&')}&display=swap`;
   }, [usedFonts]);
 
-  // Proportional auto-fit: map each element id -> resolved font size so long
-  // text shrinks instead of wrapping and colliding with neighbouring elements.
-  // Runs once fonts are ready so measurement uses the real glyph metrics.
-  // Proportional auto-fit: map each element id -> resolved font size so long
-  // text shrinks instead of wrapping and colliding with neighbouring elements.
-  // Calculated synchronously and recalculates whenever web fonts load.
   const [fontsReady, setFontsReady] = useState(0);
 
   useEffect(() => {
@@ -902,9 +894,6 @@ export default function CertificateView({
       if (!cancelled) setFontsReady((n) => n + 1);
     };
     document.fonts.ready.then(bump);
-    // Web fonts injected by the <link> this component renders can finish AFTER
-    // `ready` resolves. Re-fit whenever any font finishes so long text does not
-    // wrap in the fallback face and then stay wrapped once the real font loads.
     document.fonts.addEventListener?.("loadingdone", bump);
     return () => {
       cancelled = true;
@@ -921,7 +910,7 @@ export default function CertificateView({
 
       let content = el.text || "";
       if (el.type === "dynamicText") {
-        if (el.text === "recipientName") content = recipientName || "Candidate Full Name";
+        if (el.text === "recipientName") content = recipientName || "Recipient Full Name";
         else if (el.text === "role") content = role || "Role / Title";
         else if (el.text === "eventName") content = eventId || "Event Description";
         else if (el.text === "issueDate") content = formattedDate;
@@ -930,12 +919,10 @@ export default function CertificateView({
       }
       if (!content) return;
 
-      // Ceiling: explicit maxFontSize, else the authored fontSize.
       const ceiling = el.maxFontSize ?? el.fontSize ?? 16;
       const isSingleLine = el.type === "dynamicText" && (el.text === "certificateId" || el.text === "issueDate" || el.text === "recipientName" || el.text === "fingerprint" || el.text === "hash");
       const maxLines = el.autoFit ? (el.maxLines ?? 1) : (isSingleLine ? 1 : Math.max(1, Math.ceil(content.length / 40)));
 
-      // Measure using resolved font face for true 1:1 Canvas 2D font metric calculation
       const measured = fitFontSize(
         {
           text: content,
@@ -965,6 +952,8 @@ export default function CertificateView({
     certificateId,
     fingerprint,
   ]);
+
+  if (parsedDesign.canvasElements) {
 
   return (
     <>
@@ -1468,7 +1457,7 @@ export default function CertificateView({
               {/* Left Signatory */}
               <div>
                 <div style={{ fontFamily: "var(--font-mono, monospace)", fontSize: "1.25rem", color: primaryInk, marginBottom: "0.25rem" }}>
-                  {parsedDesign.firstSignatoryName || "M. Muhi"}
+                  {parsedDesign.firstSignatoryName || "Event Organizer"}
                 </div>
                 <div style={{ width: "120px", height: "1px", background: "#cbd5e1", marginBottom: "0.5rem" }} />
                 <div style={{ fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "#64748b" }}>
@@ -1479,7 +1468,7 @@ export default function CertificateView({
               {/* Right Signatory */}
               <div>
                 <div style={{ fontFamily: "var(--font-mono, monospace)", fontSize: "1.25rem", color: primaryInk, marginBottom: "0.25rem" }}>
-                  {parsedDesign.secondSignatoryName || "R. Ado"}
+                  {parsedDesign.secondSignatoryName || "Program Director"}
                 </div>
                 <div style={{ width: "120px", height: "1px", background: "#cbd5e1", marginBottom: "0.5rem" }} />
                 <div style={{ fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "#64748b" }}>

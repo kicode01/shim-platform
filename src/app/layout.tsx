@@ -8,6 +8,7 @@ import AuthProvider from "@/components/AuthProvider";
 import Navbar from "@/components/Navbar";
 import SurfaceMarker from "@/components/SurfaceMarker";
 import DynamicFavicon from "@/components/DynamicFavicon";
+import { ToastProvider } from "@/components/ui/ToastProvider";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -61,7 +62,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#120E0C",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -78,7 +79,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Shim",
+    title: "shim",
   },
   icons: {
     icon: [
@@ -109,37 +110,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en" className={`${inter.variable} ${outfit.variable} ${cinzel.variable} ${cormorant.variable} ${greatVibes.variable} ${playfair.variable} ${spaceMono.variable} ${spaceGrotesk.variable}`}>
-      <body className="flex flex-col h-screen w-full overflow-hidden bg-[#0a0a0a]">
+      <body className="flex flex-col h-screen w-full overflow-hidden bg-espresso-950">
         <AuthProvider session={activeSession}>
-          <DynamicFavicon />
-          <Navbar initialHost={initialHost} />
-          {/* <main> is the app-wide scroll container, so it owns the page
-              surface.
-
-              NO `scrollbar-gutter: stable` here. It used to be set, to stop
-              content jumping when a scrollbar appeared — but it reserves the
-              gutter on EVERY route, including the ones where <main> never
-              overflows because an inner panel is the real scroller (the
-              dashboard, /login, /register, /validate). On those routes the
-              reservation showed up as an empty rail sitting immediately next
-              to the genuine scrollbar: the "double scrollbar". A scrollbar
-              gutter must live on the element that actually scrolls, so there
-              is no way to have it here without paying that cost everywhere.
-
-              Dropping it also removes the reason `bg-zinc-50` had to live on
-              <main> in the first place: an unpainted gutter used to let
-              <body>'s near-black show through as a stripe down the right edge.
-              With no gutter there is nothing to paint. The surface colour stays
-              here anyway so light pages don't each have to declare one.
-
-              <SurfaceMarker /> still sets `data-surface` from the route, which
-              drives the scrollbar thumb tokens in globals.css — so the dark
-              pages (/validate, /login, /) get a light thumb and light pages a
-              dark one, without either page reaching outside itself. */}
-          <main data-app-scroll data-surface="light" className="flex-1 flex flex-col relative min-h-0 overflow-y-auto bg-zinc-50">
-            <SurfaceMarker />
-            {children}
-          </main>
+          <ToastProvider>
+            <DynamicFavicon />
+            <Navbar initialHost={initialHost} />
+            <main data-app-scroll data-surface="light" className="flex-1 flex flex-col relative min-h-0 overflow-y-auto bg-parchment-50">
+              <SurfaceMarker />
+              {children}
+            </main>
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>

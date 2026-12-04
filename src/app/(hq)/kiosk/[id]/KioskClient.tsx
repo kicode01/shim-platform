@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Maximize, X } from "lucide-react";
+import { Maximize2, Minimize2, ArrowLeft, Copy, Check, WifiOff } from "lucide-react";
 import Link from "next/link";
 
 interface KioskClientProps {
@@ -12,44 +12,48 @@ interface KioskClientProps {
 
 export default function KioskClient({ eventId, eventName, initialCount }: KioskClientProps) {
   const [attendanceCount, setAttendanceCount] = useState(initialCount);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [pollOffline, setPollOffline] = useState(false);
+  const [attendUrl, setAttendUrl] = useState("");
   const qrRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Generate styled QR code specifically for shim
+    const url = `${window.location.origin}/attend/${eventId}`;
+    setAttendUrl(url);
+
     const generateQR = async () => {
       try {
-        const url = `${window.location.origin}/attend/${eventId}`;
-        
-        // Dynamically import to avoid Next.js SSR issues with window/document
         const QRCodeStyling = (await import("qr-code-styling")).default;
-        
+
+        // Dark modules on pure white card for maximum camera scan reliability
         const qrCode = new QRCodeStyling({
           width: 400,
           height: 400,
           type: "svg",
           data: url,
-          image: `${window.location.origin}/icon.svg`,
+          image: `${window.location.origin}/logo-light.svg`,
           dotsOptions: {
-            color: "#ffffff",
-            type: "classy", 
+            color: "#1A1512",
+            type: "rounded",
           },
           cornersSquareOptions: {
-            color: "#ffffff",
-            type: "square",
+            color: "#1A1512",
+            type: "extra-rounded",
           },
           cornersDotOptions: {
-            color: "#ffffff",
-            type: "square",
+            color: "#B55228",
+            type: "dot",
           },
           backgroundOptions: {
-            color: "transparent",
+            color: "#ffffff",
           },
           imageOptions: {
-            margin: 15,
-            imageSize: 0.25
-          }
+            margin: 10,
+            imageSize: 0.22,
+          },
         });
-        
+
         if (qrRef.current) {
           qrRef.current.innerHTML = "";
           qrCode.append(qrRef.current);
@@ -58,11 +62,19 @@ export default function KioskClient({ eventId, eventName, initialCount }: KioskC
         console.error("Failed to generate styled QR code", err);
       }
     };
-    
+
     generateQR();
   }, [eventId]);
 
-  // Polling for live attendance count
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  // Polling for live attendance count with offline visibility
   useEffect(() => {
     const interval = setInterval(async () => {
       try {
@@ -70,62 +82,142 @@ export default function KioskClient({ eventId, eventName, initialCount }: KioskC
         if (res.ok) {
           const data = await res.json();
           setAttendanceCount(data.count);
+          setPollOffline(false);
+        } else {
+          setPollOffline(true);
         }
-      } catch (err) {
-        console.error("Failed to poll attendance", err);
+      } catch {
+        setPollOffline(true);
       }
     }, 5000);
 
     return () => clearInterval(interval);
   }, [eventId]);
 
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore fullscreen rejection in unsupported browsers
+    }
+  };
+
+  const handleCopyLink = async () => {
+    if (!attendUrl) return;
+    try {
+      await navigator.clipboard.writeText(attendUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-800 flex flex-col relative font-sans selection:bg-zinc-200">
-      
+    <div className="flex-1 min-h-full copper-mesh-bg text-parchment-50 flex flex-col relative font-sans">
+      {/* Subtle Top Controls Bar */}
+      <div className="w-full px-4 sm:px-8 pt-5 pb-2 flex items-center justify-between gap-3 relative z-10">
+        <Link
+          href={`/dashboard/events/${eventId}`}
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-parchment-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>Back to Event</span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-compact
+            onClick={handleCopyLink}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-parchment-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+          >
+            {copied ? (
+              <>
+                <Check size={14} className="text-emerald-400" aria-hidden="true" />
+                <span>Link Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy size={14} aria-hidden="true" />
+                <span>Copy Check-In Link</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            data-compact
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-xs font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+          >
+            {isFullscreen ? (
+              <Minimize2 size={14} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={14} aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
+          </button>
+        </div>
+      </div>
+
       {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-8 sm:p-6 w-full">
+      <div className="flex-1 flex flex-col items-center justify-center px-4 py-6 sm:p-6 w-full">
         <div className="flex flex-col items-center max-w-3xl w-full">
-          
           {/* Top Live Attendance Pill */}
-          <div className="flex items-center gap-2 mb-6 px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 shadow-sm text-xs font-semibold text-zinc-600">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Live Check-In QR</span>
-            <span className="text-zinc-300">·</span>
-            <span>{attendanceCount} {attendanceCount === 1 ? "Checked In" : "Checked In"}</span>
+          <div className="flex items-center gap-2.5 mb-6 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/10 shadow-sm text-xs font-semibold text-parchment-100">
+            {pollOffline ? (
+              <>
+                <WifiOff size={13} className="text-amber-400" aria-hidden="true" />
+                <span className="text-amber-300">Reconnecting live counter…</span>
+              </>
+            ) : (
+              <>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+                <span>Live Check-In QR</span>
+              </>
+            )}
+            <span className="text-white/25" aria-hidden="true">·</span>
+            <span className="tabular-nums">
+              {attendanceCount} {attendanceCount === 1 ? "Attendee Checked In" : "Attendees Checked In"}
+            </span>
           </div>
 
           <div className="text-center mb-6 sm:mb-8 max-w-full">
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-zinc-800 mb-3 sm:mb-4 leading-tight break-words">
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-parchment-50 mb-3 leading-tight break-words text-balance">
               {eventName}
             </h1>
-            <p className="text-sm sm:text-xl md:text-2xl text-zinc-500 max-w-xl mx-auto font-medium px-2">
-              Scan this QR code with your phone's camera to instantly check in.
+            <p className="text-sm sm:text-lg text-parchment-200/75 max-w-xl mx-auto font-medium px-2">
+              Scan this QR code with your phone camera to check in and claim your event credential.
             </p>
           </div>
 
-          {/* QR Code Container */}
+          {/* High-Contrast Dark-on-White QR Card for Optimal Camera Scannability */}
           <div className="relative mb-10 sm:mb-12 max-w-full">
-            <div className="bg-zinc-950 p-6 sm:p-8 md:p-10 rounded-3xl md:rounded-[2.5rem] border border-zinc-800 relative shadow-2xl">
-              <div 
-                ref={qrRef} 
-                className="w-[240px] h-[240px] sm:w-80 sm:h-80 md:w-[400px] md:h-[400px] flex items-center justify-center overflow-hidden [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full relative"
-              >
-              </div>
-              {/* Fallback overlay in case canvas fails to draw SVG */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-zinc-950 w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center pointer-events-none z-50 rounded-full">
-                <img src="/icon-white.svg" alt="Shim Logo" className="w-8 h-8 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain" />
-              </div>
+            <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-copper-500/40 relative shadow-2xl">
+              <div
+                ref={qrRef}
+                className="w-[240px] h-[240px] sm:w-80 sm:h-80 md:w-[360px] md:h-[360px] flex items-center justify-center overflow-hidden [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full relative"
+              />
             </div>
-            
-            {/* Pulsing prompt */}
-            <div className="absolute -bottom-5 sm:-bottom-6 left-1/2 -translate-x-1/2 bg-white text-zinc-950 px-6 sm:px-8 py-2 sm:py-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center shadow-lg border border-zinc-200 whitespace-nowrap">
+
+            <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 bg-copper-600 text-white px-6 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center shadow-lg border border-copper-400/40 whitespace-nowrap">
               Ready to Scan
             </div>
           </div>
 
+          {attendUrl && (
+            <p className="text-xs font-mono text-parchment-300/70 bg-white/[0.04] border border-white/10 px-4 py-2 rounded-xl max-w-full truncate">
+              {attendUrl}
+            </p>
+          )}
         </div>
-      </main>
-
+      </div>
     </div>
   );
 }

@@ -22,41 +22,15 @@ export default async function DashboardPage() {
   const organizerFilter = userRole === "admin" ? {} : { organizerId: userId };
   const auditFilter = userRole === "admin" ? { action: "VERIFIED", certificate: { deletedAt: null } } : { action: "VERIFIED", certificate: { issuerId: userId, deletedAt: null } };
   
-  let totalCertificates = 0, validCertificates = 0, revokedCertificates = 0;
-  let totalTemplates = 0, totalVerifications = 0, totalClaimed = 0;
+  let totalTemplates = 0;
   let pendingSupportCount = 0, activeOrganizerCount = 0, totalMemberCount = 0;
   let recentEvents: any[] = [];
   let allCertificates: any[] = [];
   let allVerifications: any[] = [];
 
   try {
-    const now = new Date();
-    [
-      totalCertificates, 
-      validCertificates, 
-      revokedCertificates, 
-      totalTemplates, 
-      totalVerifications,
-      totalClaimed,
-      recentEvents,
-      allCertificates,
-      allVerifications,
-      pendingSupportCount,
-      activeOrganizerCount,
-      totalMemberCount
-    ] = await Promise.all([
-      prisma.certificate.count({ where: { ...issuerFilter } }),
-      prisma.certificate.count({
-        where: {
-          ...issuerFilter,
-          status: "valid",
-          OR: [{ validityDate: null }, { validityDate: { gte: now } }]
-        }
-      }),
-      prisma.certificate.count({ where: { ...issuerFilter, status: "revoked" } }),
+    const results = await Promise.allSettled([
       prisma.template.count({ where: templateFilter }),
-      prisma.auditLog.count({ where: auditFilter }),
-      prisma.certificate.count({ where: { ...issuerFilter, isClaimed: true } }),
       prisma.event.findMany({
         where: organizerFilter,
         take: 5,
@@ -80,8 +54,32 @@ export default async function DashboardPage() {
       isAdmin ? prisma.user.count({ where: { role: "organizer", isActive: true } }) : Promise.resolve(0),
       isAdmin ? prisma.user.count({ where: { role: "member" } }) : Promise.resolve(0),
     ]);
+
+    if (results[0].status === "fulfilled") totalTemplates = results[0].value;
+    if (results[1].status === "fulfilled") recentEvents = results[1].value;
+    if (results[2].status === "fulfilled") allCertificates = results[2].value;
+    if (results[3].status === "fulfilled") allVerifications = results[3].value;
+    if (results[4].status === "fulfilled") pendingSupportCount = results[4].value;
+    if (results[5].status === "fulfilled") activeOrganizerCount = results[5].value;
+    if (results[6].status === "fulfilled") totalMemberCount = results[6].value;
   } catch (error) {
     console.warn("Failed to load dashboard overview metrics:", error);
+  }
+
+  const today = new Date();
+  let totalCertificates = allCertificates.length;
+  let validCertificates = 0;
+  let revokedCertificates = 0;
+  let expiredCertificates = 0;
+  let totalClaimed = 0;
+  const totalVerifications = allVerifications.length;
+
+  for (const cert of allCertificates) {
+    if (cert.isClaimed) totalClaimed += 1;
+    const eff = getEffectiveCertificateStatus(cert, today);
+    if (eff === "valid") validCertificates += 1;
+    else if (eff === "revoked") revokedCertificates += 1;
+    else if (eff === "expired") expiredCertificates += 1;
   }
 
   // Aggregate monthly data for the last 6 months
@@ -89,7 +87,6 @@ export default async function DashboardPage() {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   
   // Initialize last 6 months
-  const today = new Date();
   for (let i = 5; i >= 0; i--) {
     const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
     const key = `${months[d.getMonth()]} ${d.getFullYear().toString().substring(2)}`;
@@ -108,7 +105,6 @@ export default async function DashboardPage() {
   });
 
   const chartData = totalCertificates > 0 ? Object.values(monthlyData) : [];
-  const expiredCertificates = Math.max(0, totalCertificates - validCertificates - revokedCertificates);
 
   const initialStats = {
     totalCertificates,

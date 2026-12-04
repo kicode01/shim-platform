@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Scanner } from "@yudiel/react-qr-scanner";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, XCircle, Loader2, ArrowLeft, Keyboard, QrCode } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, ArrowLeft, Keyboard, QrCode, CameraOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -16,10 +16,31 @@ export default function CheckInClient({ event }: CheckInClientProps) {
   const [mode, setMode] = useState<"scan" | "manual">("scan");
   const [manualId, setManualId] = useState("");
   const [loading, setLoading] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
   const [result, setResult] = useState<{ type: "success" | "error", message: string } | null>(null);
+  const clearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
+    };
+  }, []);
+
+  const dismissResult = () => {
+    if (clearTimerRef.current) {
+      clearTimeout(clearTimerRef.current);
+      clearTimerRef.current = null;
+    }
+    setResult(null);
+  };
 
   const handleCheckIn = async (membershipId: string) => {
-    if (loading) return;
+    const cleanId = membershipId.trim();
+    if (loading || !cleanId) return;
+    if (clearTimerRef.current) {
+      clearTimeout(clearTimerRef.current);
+      clearTimerRef.current = null;
+    }
     setLoading(true);
     setResult(null);
 
@@ -27,25 +48,32 @@ export default function CheckInClient({ event }: CheckInClientProps) {
       const res = await fetch(`/api/attendance/check-in`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ eventId: event.id, membershipId })
+        body: JSON.stringify({ eventId: event.id, membershipId: cleanId })
       });
       
       const data = await res.json();
       if (res.ok) {
-        setResult({ type: "success", message: `${data.member.name} successfully checked in!` });
+        setResult({ type: "success", message: `${data.member.name} checked in successfully.` });
         setManualId("");
-        router.refresh(); // Refresh recent attendances
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate(60);
+        }
+        router.refresh();
       } else {
         setResult({ type: "error", message: data.error || "Failed to check in." });
       }
-    } catch (e) {
-      setResult({ type: "error", message: "An unexpected error occurred." });
+    } catch {
+      setResult({ type: "error", message: "Network error. Please try again." });
     } finally {
       setLoading(false);
-      // Clear result after 3 seconds
-      setTimeout(() => setResult(null), 3000);
+      clearTimerRef.current = setTimeout(() => {
+        setResult(null);
+        clearTimerRef.current = null;
+      }, 2500);
     }
   };
+
+  const totalCheckIns = event._count?.attendances ?? event.attendances.length;
 
   return (
     <div className="flex-1 px-4 py-6 md:p-8 max-w-5xl mx-auto w-full overflow-y-auto">
@@ -84,73 +112,117 @@ export default function CheckInClient({ event }: CheckInClientProps) {
             <div className="p-6 md:p-8">
               {mode === "scan" ? (
                 <div className="flex flex-col items-center">
-                  <div className="w-full max-w-md mx-auto bg-zinc-950 rounded-2xl overflow-hidden relative border-4 border-zinc-100 shadow-inner">
-                    <div className="absolute inset-0 opacity-20 pointer-events-none flex items-center justify-center">
-                       <QrCode size={100} className="text-white" />
-                    </div>
-                    <Scanner 
-                      onScan={(detectedCodes) => {
-                        if (detectedCodes && detectedCodes.length > 0) {
-                          const id = detectedCodes[0].rawValue;
-                          if (!loading && !result) {
-                            handleCheckIn(id);
-                          }
-                        }
-                      }} 
-                      formats={["qr_code"]}
-                    />
-                    {loading && (
-                      <div className="absolute inset-0 bg-black/60 backdrop-blur-md flex flex-col items-center justify-center z-10 transition-all">
-                         <Loader2 size={32} className="text-white animate-spin mb-3" />
-                         <span className="text-white font-medium text-sm">Verifying...</span>
+                  {cameraError ? (
+                    <div className="w-full max-w-md mx-auto rounded-2xl bg-parchment-50 border border-espresso-900/15 p-8 text-center flex flex-col items-center gap-3">
+                      <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center text-red-600">
+                        <CameraOff size={22} aria-hidden="true" />
                       </div>
-                    )}
-                  </div>
-                  <p className="text-sm text-zinc-500 mt-5 text-center font-medium">
-                    Point your camera at a member's QR code.
+                      <p className="text-sm font-semibold text-ink-900">Camera unavailable</p>
+                      <p className="text-xs text-ink-600 leading-relaxed max-w-xs">{cameraError}</p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <button
+                          type="button"
+                          onClick={() => setCameraError(null)}
+                          className="px-3.5 py-2 rounded-xl border border-espresso-900/15 bg-white hover:bg-parchment-100 text-xs font-semibold text-ink-900 transition-colors"
+                        >
+                          Retry Camera
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMode("manual")}
+                          className="px-3.5 py-2 rounded-xl bg-copper-600 hover:bg-copper-700 text-xs font-semibold text-white transition-colors"
+                        >
+                          Switch to Manual Entry
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="w-full max-w-md mx-auto bg-espresso-950 rounded-2xl overflow-hidden relative border-4 border-parchment-100 shadow-inner">
+                      <div className="absolute inset-0 opacity-20 pointer-events-none flex items-center justify-center">
+                         <QrCode size={100} className="text-white" aria-hidden="true" />
+                      </div>
+                      <Scanner 
+                        onScan={(detectedCodes) => {
+                          if (detectedCodes && detectedCodes.length > 0) {
+                            const id = detectedCodes[0].rawValue;
+                            if (!loading && !result) {
+                              handleCheckIn(id);
+                            }
+                          }
+                        }}
+                        onError={(err) => {
+                          const msg = err instanceof Error ? err.message : "Allow camera permission in your browser settings or use Manual Entry.";
+                          setCameraError(msg);
+                        }}
+                        formats={["qr_code"]}
+                      />
+                      {loading && (
+                        <div className="absolute inset-0 bg-espresso-950/70 backdrop-blur-md flex flex-col items-center justify-center z-10 transition-all">
+                           <Loader2 size={32} className="text-white animate-spin mb-3" aria-hidden="true" />
+                           <span className="text-white font-medium text-sm">Verifying…</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <p className="text-sm text-ink-600 mt-5 text-center font-medium">
+                    Point your camera at an attendee&apos;s Check-In Pass QR code.
                   </p>
                 </div>
               ) : (
                 <div className="flex flex-col">
-                  <label className="text-sm font-semibold text-zinc-800 mb-2">Member ID</label>
+                  <label htmlFor="manual-member-id" className="text-sm font-semibold text-ink-900 mb-2">Attendee Membership ID</label>
                   <div className="flex flex-col sm:flex-row gap-3">
                     <input
+                      id="manual-member-id"
                       type="text"
-                      placeholder="e.g. MEMBER-123"
-                      className="flex-1 h-12 bg-zinc-50 border border-zinc-200 rounded-xl px-4 text-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-800 focus:border-transparent transition-all"
+                      placeholder="e.g. ATT-M-10000"
+                      spellCheck={false}
+                      className="flex-1 h-12 bg-parchment-50 border border-espresso-900/15 rounded-xl px-4 text-ink-900 text-sm focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/30 focus-visible:border-copper-600 transition-all"
                       value={manualId}
                       onChange={(e) => setManualId(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && manualId && handleCheckIn(manualId)}
+                      onKeyDown={(e) => e.key === "Enter" && manualId.trim() && handleCheckIn(manualId)}
                     />
                     <button
+                      type="button"
                       onClick={() => handleCheckIn(manualId)}
-                      disabled={!manualId || loading}
-                      className="h-12 px-8 bg-zinc-800 text-white text-sm font-semibold rounded-xl hover:bg-zinc-800 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap"
+                      disabled={!manualId.trim() || loading}
+                      className="h-12 px-8 bg-copper-600 hover:bg-copper-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap"
                     >
-                      {loading && <Loader2 size={16} className="animate-spin" />}
+                      {loading && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
                       Check In
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* Result Message */}
+              {/* Result Message with instant Scan Next dismiss */}
               <AnimatePresence mode="wait">
                 {result && (
                   <motion.div
                     key={result.message}
+                    role={result.type === "error" ? "alert" : "status"}
                     initial={{ opacity: 0, y: -10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                    className={`mt-6 p-4 rounded-xl flex items-center gap-3 shadow-sm ${
+                    className={`mt-6 p-4 rounded-xl flex items-center justify-between gap-3 shadow-sm ${
                       result.type === "success" 
-                        ? "bg-emerald-50 border border-emerald-100 text-emerald-800" 
-                        : "bg-red-50 border border-red-100 text-red-800"
+                        ? "bg-emerald-50 border border-emerald-200 text-emerald-800" 
+                        : "bg-red-50 border border-red-200 text-red-800"
                     }`}
                   >
-                    {result.type === "success" ? <CheckCircle2 size={20} className="text-emerald-600 shrink-0" /> : <XCircle size={20} className="text-red-600 shrink-0" />}
-                    <p className="text-sm font-semibold">{result.message}</p>
+                    <div className="flex items-center gap-3 min-w-0">
+                      {result.type === "success" ? <CheckCircle2 size={20} className="text-emerald-600 shrink-0" aria-hidden="true" /> : <XCircle size={20} className="text-red-600 shrink-0" aria-hidden="true" />}
+                      <p className="text-sm font-semibold">{result.message}</p>
+                    </div>
+                    <button
+                      type="button"
+                      data-compact
+                      onClick={dismissResult}
+                      className="px-3 py-1 rounded-lg bg-white/80 hover:bg-white border border-current/15 text-xs font-semibold shrink-0 transition-colors"
+                    >
+                      Scan Next
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -160,13 +232,15 @@ export default function CheckInClient({ event }: CheckInClientProps) {
 
         {/* Right Column: Recent Check-ins */}
         <div className="lg:col-span-2 flex flex-col">
-          <div className="flex flex-col h-full bg-zinc-50/50 rounded-2xl border border-zinc-200 p-6">
+          <div className="flex flex-col h-full bg-parchment-50 rounded-2xl border border-espresso-900/10 p-6">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-sm font-bold text-zinc-800 flex items-center gap-2">
+              <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 Live Check-ins
               </h3>
-              <span className="text-xs font-semibold text-zinc-400 bg-zinc-100 px-2 py-1 rounded-md">{event.attendances.length} Total</span>
+              <span className="text-xs font-semibold tabular-nums text-ink-600 bg-white border border-espresso-900/10 px-2.5 py-1 rounded-lg">
+                {totalCheckIns} Total
+              </span>
             </div>
             
             <div className="flex-1 overflow-y-auto">

@@ -20,7 +20,7 @@ export default function DashboardShell({
 
   return (
     <div
-      className={`flex flex-row bg-white w-full ${
+      className={`flex flex-row bg-parchment-50 w-full ${
         allowPageScroll ? "min-h-full shrink-0" : "h-full overflow-hidden"
       }`}
     >

@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
-  Check,
   X,
   Loader2,
   LifeBuoy,
@@ -18,6 +17,8 @@ import {
   MessageSquareText,
   ExternalLink,
 } from "lucide-react";
+import { Select } from "@/components/ui/Select";
+import { useToast } from "@/components/ui/ToastProvider";
 import {
   SUPPORT_ISSUE_TYPES,
   SUPPORT_STATUSES,
@@ -50,6 +51,7 @@ export default function SupportClient({
   initialTickets: SupportTicketItem[];
   isAdmin: boolean;
 }) {
+  const appToast = useToast();
   const [tickets, setTickets] = useState<SupportTicketItem[]>(initialTickets);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -60,18 +62,22 @@ export default function SupportClient({
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
 
-  const [toast, setToast] = useState<{
-    message: string;
-    type: "error" | "success";
-  } | null>(null);
-
   const showToast = (
     message: string,
     type: "error" | "success" = "success"
   ) => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3200);
+    if (type === "error") appToast.error(message);
+    else appToast.success(message);
   };
+
+  useEffect(() => {
+    if (!editingNoteTicket) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !savingNote) setEditingNoteTicket(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editingNoteTicket, savingNote]);
 
   const counts = useMemo(() => {
     let pending = 0;
@@ -343,19 +349,19 @@ export default function SupportClient({
   return (
     <div className="flex-1 flex flex-col min-h-0 relative">
       {/* Main Card Container */}
-      <div className="bg-white rounded-xl border border-zinc-200 shadow-xs overflow-hidden flex-1 flex flex-col min-h-0">
+      <div className="bg-white rounded-xl border border-espresso-900/10 shadow-sm overflow-hidden flex-1 flex flex-col min-h-0">
         {/* Toolbar */}
-        <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 bg-zinc-50/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-6 py-4 border-b border-espresso-900/10 bg-parchment-50 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             {/* Status Filter Pills */}
-            <div className="flex items-center gap-1 p-1 bg-zinc-100 rounded-xl w-fit">
+            <div className="flex items-center gap-1 p-1 bg-parchment-100 border border-espresso-900/10 rounded-xl w-fit">
               <button
                 type="button"
                 onClick={() => setStatusFilter("all")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all tabular-nums ${
                   statusFilter === "all"
-                    ? "bg-white text-zinc-900 shadow-xs"
-                    : "text-zinc-500 hover:text-zinc-800"
+                    ? "bg-white text-ink-900 shadow-sm"
+                    : "text-ink-600 hover:text-ink-900"
                 }`}
               >
                 All ({counts.all})
@@ -365,10 +371,10 @@ export default function SupportClient({
                   key={statusOption}
                   type="button"
                   onClick={() => setStatusFilter(statusOption)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all tabular-nums ${
                     statusFilter === statusOption
-                      ? "bg-white text-zinc-900 shadow-xs"
-                      : "text-zinc-500 hover:text-zinc-800"
+                      ? "bg-white text-ink-900 shadow-sm"
+                      : "text-ink-600 hover:text-ink-900"
                   }`}
                 >
                   {statusOption} (
@@ -378,35 +384,50 @@ export default function SupportClient({
             </div>
 
             {isAdmin && (
-              <select
-                aria-label="Filter by issue type"
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="h-9 px-3 rounded-xl border border-zinc-200 bg-white text-xs font-medium text-zinc-700 focus:outline-none focus:border-zinc-400"
-              >
-                <option value="all">All Types</option>
-                {SUPPORT_ISSUE_TYPES.map((typeOption) => (
-                  <option key={typeOption} value={typeOption}>
-                    {typeOption}
-                  </option>
-                ))}
-              </select>
+              <div className="w-48">
+                <Select
+                  value={typeFilter}
+                  onChange={setTypeFilter}
+                  options={[
+                    { value: "all", label: "All Types" },
+                    ...SUPPORT_ISSUE_TYPES.map((typeOption) => ({
+                      value: typeOption,
+                      label: typeOption,
+                    })),
+                  ]}
+                  className="w-full"
+                  dropdownClassName="w-52"
+                />
+              </div>
             )}
           </div>
 
           {/* Search Input */}
           <div className="relative w-full lg:w-72 shrink-0">
             <Search
-              size={16}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none"
+              size={15}
+              aria-hidden="true"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none"
             />
             <input
               type="text"
-              placeholder="Search user, event, details..."
+              aria-label="Search support tickets"
+              placeholder="Search user, event, details…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-9 pl-10 pr-4 bg-white border border-zinc-200 rounded-xl text-[13px] font-medium text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-colors"
+              className="w-full h-9 pl-9 pr-8 bg-white border border-espresso-900/15 rounded-xl text-[13px] font-medium text-ink-900 placeholder:text-ink-400 focus-visible:outline-none focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 transition-colors"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                data-compact
+                aria-label="Clear search"
+                onClick={() => setSearchTerm("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 p-1 rounded"
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -414,119 +435,112 @@ export default function SupportClient({
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
           {filteredTickets.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center py-20 px-4 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-zinc-50 border border-zinc-100 flex items-center justify-center text-zinc-400 mb-3">
-                <LifeBuoy size={22} />
+              <div className="w-12 h-12 rounded-2xl bg-parchment-50 border border-espresso-900/10 flex items-center justify-center text-ink-400 mb-3">
+                <LifeBuoy size={22} aria-hidden="true" />
               </div>
-              <h3 className="text-sm font-semibold text-zinc-700 mb-1">
+              <h3 className="text-sm font-semibold text-ink-900 mb-1">
                 No support tickets found
               </h3>
-              <p className="text-xs text-zinc-400 max-w-xs">
+              <p className="text-xs text-ink-600 max-w-xs">
                 {searchTerm || statusFilter !== "all" || typeFilter !== "all"
                   ? "No support requests match the current filters."
                   : isAdmin
-                    ? "Concerns submitted from the landing page Help button will appear here."
+                    ? "Concerns submitted from the Help & Support button will appear here."
                     : "Verified attendee concerns or admin-delegated tickets for your events will appear here."}
               </p>
             </div>
           ) : (
             <>
-              {/* Desktop Table */}
-              <div className="hidden lg:flex flex-1 flex-col min-h-0">
-                <div className="overflow-y-auto overflow-x-hidden invisible-scrollbar bg-white border-b border-zinc-100 shrink-0">
-                  <table className="table-modern w-full table-fixed">
-                    <thead>
-                      <tr>
-                        <th className="w-[18%] px-5 py-3 text-left text-xs font-semibold text-zinc-500 tracking-wide">
-                          Reporter
-                        </th>
-                        <th className="w-[17%] px-3 py-3 text-left text-xs font-semibold text-zinc-500 tracking-wide">
-                          Type &amp; Verification
-                        </th>
-                        <th className="w-[29%] px-3 py-3 text-left text-xs font-semibold text-zinc-500 tracking-wide">
-                          Details
-                        </th>
-                        <th className="w-[11%] px-3 py-3 text-left text-xs font-semibold text-zinc-500 tracking-wide">
-                          Timestamp
-                        </th>
-                        <th className="w-[9%] px-3 py-3 text-center text-xs font-semibold text-zinc-500 tracking-wide">
-                          Status
-                        </th>
-                        <th className="w-[16%] px-4 py-3 text-right text-xs font-semibold text-zinc-500 tracking-wide">
-                          Actions
-                        </th>
+              {/* Desktop Single Semantic Table */}
+              <div className="hidden lg:block flex-1 min-h-0 overflow-y-auto bg-white">
+                <table className="table-modern w-full table-fixed border-collapse">
+                  <thead className="sticky top-0 z-10 bg-parchment-50 border-b border-espresso-900/10">
+                    <tr>
+                      <th scope="col" className="w-[18%] px-5 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                        Reporter
+                      </th>
+                      <th scope="col" className="w-[17%] px-3 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                        Type &amp; Verification
+                      </th>
+                      <th scope="col" className="w-[29%] px-3 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                        Details
+                      </th>
+                      <th scope="col" className="w-[11%] px-3 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                        Timestamp
+                      </th>
+                      <th scope="col" className="w-[9%] px-3 py-3 text-center text-xs font-semibold text-ink-600 tracking-wide">
+                        Status
+                      </th>
+                      <th scope="col" className="w-[16%] px-4 py-3 text-right text-xs font-semibold text-ink-600 tracking-wide">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-espresso-900/10">
+                    {filteredTickets.map((ticket) => (
+                      <tr
+                        key={ticket.id}
+                        className="hover:bg-parchment-50/70 transition-colors bg-white"
+                      >
+                        <td className="px-5 py-3.5 align-top overflow-hidden">
+                          <div className="font-semibold text-sm text-ink-900 truncate">
+                            {getDisplayUser(ticket)}
+                          </div>
+                          <div className="text-xs text-ink-600 truncate mt-0.5">
+                            {ticket.reporterEmail}
+                          </div>
+                        </td>
+
+                        <td className="px-3 py-3.5 align-top">
+                          {renderTypeBadge(ticket.issueType)}
+                          {renderVerificationBadges(ticket)}
+                        </td>
+
+                        <td className="px-3 py-3.5 align-top">
+                          {ticket.eventName && (
+                            <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                              <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-700 bg-parchment-100 border border-espresso-900/10 px-2 py-0.5 rounded max-w-full truncate">
+                                <Calendar size={11} className="shrink-0 text-ink-500" aria-hidden="true" />
+                                <span className="truncate">{ticket.eventName}</span>
+                              </div>
+                              {isAdmin && ticket.organizer && (
+                                <span className="text-[11px] font-medium text-ink-500 truncate">
+                                  Organizer: {ticket.organizer.name || ticket.organizer.email}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                          <p className="text-[13px] text-ink-800 leading-relaxed whitespace-pre-wrap break-words">
+                            {ticket.description}
+                          </p>
+                          {ticket.adminNotes && (
+                            <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-parchment-50 border border-espresso-900/10 text-xs text-ink-700">
+                              <span className="font-semibold text-ink-900">Note: </span>
+                              {ticket.adminNotes}
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="px-3 py-3.5 align-top">
+                          <span
+                            suppressHydrationWarning
+                            className="text-xs text-ink-600 font-medium leading-snug block tabular-nums"
+                          >
+                            {formatTimestamp(ticket.createdAt)}
+                          </span>
+                        </td>
+
+                        <td className="px-3 py-3.5 align-top text-center">
+                          {renderStatusBadge(ticket.status)}
+                        </td>
+
+                        <td className="px-4 py-3.5 align-top text-right">
+                          {renderRowActions(ticket)}
+                        </td>
                       </tr>
-                    </thead>
-                  </table>
-                </div>
-
-                <div className="overflow-y-auto overflow-x-hidden flex-1 min-h-0 bg-white">
-                  <table className="table-modern w-full table-fixed">
-                    <tbody className="divide-y divide-zinc-100">
-                      {filteredTickets.map((ticket) => (
-                        <tr
-                          key={ticket.id}
-                          className="border-b border-zinc-100 hover:bg-zinc-50 transition-colors bg-white"
-                        >
-                          <td className="w-[18%] px-5 py-3.5 align-top overflow-hidden">
-                            <div className="font-semibold text-sm text-zinc-800 truncate">
-                              {getDisplayUser(ticket)}
-                            </div>
-                            <div className="text-xs text-zinc-500 truncate mt-0.5">
-                              {ticket.reporterEmail}
-                            </div>
-                          </td>
-
-                          <td className="w-[17%] px-3 py-3.5 align-top">
-                            {renderTypeBadge(ticket.issueType)}
-                            {renderVerificationBadges(ticket)}
-                          </td>
-
-                          <td className="w-[29%] px-3 py-3.5 align-top">
-                            {ticket.eventName && (
-                              <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
-                                <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-700 bg-zinc-100 border border-zinc-200/80 px-2 py-0.5 rounded max-w-full truncate">
-                                  <Calendar size={11} className="shrink-0 text-zinc-500" />
-                                  <span className="truncate">{ticket.eventName}</span>
-                                </div>
-                                {isAdmin && ticket.organizer && (
-                                  <span className="text-[11px] font-medium text-zinc-500 truncate">
-                                    Organizer: {ticket.organizer.name || ticket.organizer.email}
-                                  </span>
-                                )}
-                              </div>
-                            )}
-                            <p className="text-[13px] text-zinc-700 leading-relaxed whitespace-pre-wrap break-words">
-                              {ticket.description}
-                            </p>
-                            {ticket.adminNotes && (
-                              <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
-                                <span className="font-semibold text-zinc-700">Note: </span>
-                                {ticket.adminNotes}
-                              </div>
-                            )}
-                          </td>
-
-                          <td className="w-[11%] px-3 py-3.5 align-top">
-                            <span
-                              suppressHydrationWarning
-                              className="text-xs text-zinc-500 font-medium leading-snug block"
-                            >
-                              {formatTimestamp(ticket.createdAt)}
-                            </span>
-                          </td>
-
-                          <td className="w-[9%] px-3 py-3.5 align-top text-center">
-                            {renderStatusBadge(ticket.status)}
-                          </td>
-
-                          <td className="w-[16%] px-4 py-3.5 align-top text-right">
-                            {renderRowActions(ticket)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
               {/* Mobile Stacked Cards */}
@@ -597,28 +611,39 @@ export default function SupportClient({
       {/* Resolution Notes Modal */}
       <AnimatePresence>
         {editingNoteTicket && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso-950/60 backdrop-blur-sm overscroll-contain"
+            onClick={() => {
+              if (!savingNote) setEditingNoteTicket(null);
+            }}
+          >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="resolution-notes-modal-title"
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl border border-zinc-200"
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl border border-espresso-900/15"
             >
               <div className="flex items-center justify-between mb-3">
-                <h2 className="text-base font-bold text-zinc-800">
+                <h2 id="resolution-notes-modal-title" className="text-base font-bold text-ink-900">
                   Resolution Notes
                 </h2>
                 <button
                   type="button"
+                  data-compact
+                  aria-label="Close resolution notes dialog"
                   onClick={() => setEditingNoteTicket(null)}
-                  className="p-1 text-zinc-400 hover:text-zinc-600"
+                  className="p-1 text-ink-400 hover:text-ink-900 rounded-lg hover:bg-parchment-100"
                 >
-                  <X size={18} />
+                  <X size={18} aria-hidden="true" />
                 </button>
               </div>
-              <p className="text-xs text-zinc-500 mb-3">
+              <p className="text-xs text-ink-600 mb-3">
                 Add internal resolution notes for{" "}
-                <strong className="text-zinc-700">
+                <strong className="text-ink-900">
                   {editingNoteTicket.reporterEmail}
                 </strong>
                 .
@@ -630,49 +655,30 @@ export default function SupportClient({
                   maxLength={2000}
                   value={noteDraft}
                   onChange={(e) => setNoteDraft(e.target.value)}
-                  placeholder="Document how this concern was checked or resolved..."
-                  className="w-full px-3 py-2 bg-white border border-zinc-300 rounded-lg text-sm text-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-700 resize-none"
+                  placeholder="Document how this concern was checked or resolved…"
+                  className="w-full px-3 py-2 bg-white border border-espresso-900/15 rounded-xl text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 resize-none"
                 />
 
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setEditingNoteTicket(null)}
-                    className="px-4 py-2 text-xs font-semibold text-zinc-600 bg-zinc-100 hover:bg-zinc-200 rounded-lg"
+                    className="px-4 py-2 text-xs font-semibold text-ink-700 bg-parchment-100 hover:bg-parchment-200 rounded-xl"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingNote}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-zinc-900 hover:bg-zinc-800 rounded-lg disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-copper-600 hover:bg-copper-700 rounded-xl disabled:opacity-50 shadow-sm"
                   >
-                    {savingNote && <Loader2 size={13} className="animate-spin" />}
+                    {savingNote && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
                     Save Note
                   </button>
                 </div>
               </form>
             </motion.div>
           </div>
-        )}
-      </AnimatePresence>
-
-      {/* Toast Feedback */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            className={`fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex items-center gap-2 px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold ${
-              toast.type === "error"
-                ? "bg-red-50 border-red-200 text-red-700"
-                : "bg-zinc-900 border-zinc-800 text-white"
-            }`}
-          >
-            {toast.type === "error" ? <X size={14} /> : <Check size={14} />}
-            <span>{toast.message}</span>
-          </motion.div>
         )}
       </AnimatePresence>
     </div>

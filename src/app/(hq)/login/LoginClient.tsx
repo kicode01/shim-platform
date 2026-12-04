@@ -28,27 +28,25 @@ import {
    preference — no class toggle and no theme provider required.
    --------------------------------------------------------------------------- */
 const FIELD =
-  "w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 pl-10 text-sm text-zinc-900 " +
-  "placeholder:text-zinc-400 transition-colors focus:outline-none focus:border-zinc-400 focus:bg-white " +
-  "focus:ring-4 focus:ring-zinc-900/5 " +
-  "dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-600 " +
-  "dark:focus:border-zinc-600 dark:focus:bg-zinc-900 dark:focus:ring-white/5";
+  "w-full rounded-xl border border-espresso-900/15 bg-parchment-50 px-3.5 py-2.5 pl-10 text-sm text-ink-900 " +
+  "placeholder:text-ink-400 transition-colors focus-visible:outline-none focus-visible:border-copper-600 focus-visible:bg-white " +
+  "focus-visible:ring-2 focus-visible:ring-copper-600/25";
 
-const FIELD_ICON = "pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500";
+const FIELD_ICON = "pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400";
 
-const LABEL = "mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300";
+const LABEL = "mb-1.5 block text-sm font-medium text-ink-700";
 
 const SUBMIT =
-  "mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium " +
-  "text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 " +
-  "dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-white";
+  "mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-copper-600 py-2.5 text-sm font-semibold " +
+  "text-white transition-colors hover:bg-copper-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40";
 
-const LINK = "font-medium text-zinc-900 hover:underline dark:text-zinc-100";
+const LINK = "font-semibold text-copper-600 hover:text-copper-700 hover:underline";
 
 const DEMO_ACCOUNTS = [
-  { key: "admin", label: "Admin Demo", email: "admin@shim.app", password: "admin123" },
-  { key: "organizer", label: "Organizer Demo", email: "organizer@shim.app", password: "organizer123" },
-  { key: "member", label: "Attendee Demo", email: "member@shim.app", password: "member123" },
+  { key: "admin", label: "Admin", email: "admin@shim.app", password: "admin123" },
+  { key: "organizer", label: "Organizer", email: "organizer@shim.app", password: "organizer123" },
+  { key: "member", label: "Attendee", email: "member@shim.app", password: "member123" },
 ] as const;
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -66,15 +64,11 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
    and the right panel owns its own scroller, so a long form no longer drags
    the brand copy up with it. */
 const PANEL_LEFT =
-  "relative hidden lg:flex lg:w-1/2 min-w-0 shrink-0 overflow-hidden bg-[#0a0a0a] " +
-  "dark:border-r dark:border-zinc-900";
+  "relative hidden lg:flex lg:w-1/2 min-w-0 shrink-0 overflow-hidden bg-espresso-950 copper-mesh-bg border-r border-white/10";
 const PANEL_LEFT_INNER =
-  // `dark-scrollbar` because this panel is dark in BOTH themes while its
-  // siblings follow the OS preference — it cannot inherit the right tokens
-  // from <main>.
   "auth-brand-panel dark-scrollbar relative z-10 flex w-full flex-col overflow-y-auto px-12 py-14 xl:px-16 xl:py-16";
 const PANEL_RIGHT =
-  "flex w-full min-w-0 flex-col overflow-y-auto overscroll-contain bg-white lg:w-1/2 dark:bg-zinc-950";
+  "flex w-full min-w-0 flex-col overflow-y-auto overscroll-contain bg-parchment-50 lg:w-1/2";
 const PANEL_RIGHT_INNER = "flex flex-1 flex-col justify-center px-5 py-10 sm:px-8 sm:py-14";
 
 export default function LoginPage() {
@@ -194,38 +188,21 @@ export default function LoginPage() {
        unreachable — the shell itself simply never needs to scroll.
        `min-h-0` is the load-bearing bit: without it a flex item keeps
        `min-height: auto` and would grow past the viewport instead. */
-    <div className="auth-shell flex-1 min-h-0 flex w-full overflow-hidden font-sans bg-[#0a0a0a]">
-      {/* ---------------------------------------------------------------
-          Left: brand panel. Stays dark in BOTH themes — it is the visual
-          anchor — and is PINNED: it is not the scroller, so the form on the
-          right can scroll all it likes without moving this copy.
-          Hidden below `lg`, which also means it steps aside automatically
-          when the user zooms in far enough that the CSS viewport drops
-          under 1024px.
-          --------------------------------------------------------------- */}
+    <div className="auth-shell flex-1 min-h-0 flex w-full overflow-hidden font-sans bg-espresso-950">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.45 }}
         className={PANEL_LEFT}
       >
-        {/* Decorative wash. Sits OUTSIDE the scroller below so it is clipped
-            once, by this panel, and never drifts when the copy scrolls. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-24 -top-32 h-[380px] w-[380px] rounded-full bg-white/[0.05] blur-[110px]" />
-          <div className="absolute -bottom-24 right-0 h-[320px] w-[320px] rounded-full bg-white/[0.04] blur-[100px]" />
-        </div>
-
         <aside className={PANEL_LEFT_INNER}>
-          {/* `my-auto` centres the copy in the space above the footer, and
-              collapses to 0 when there is not enough room — so on a short
-              window it simply starts at the top and scrolls instead of being
-              clipped off the top edge. */}
           <div className="auth-brand-copy my-auto w-full max-w-lg">
-            <h1 className="mb-6 text-4xl font-bold leading-[1.1] tracking-tight text-balance text-white xl:text-5xl">
-              The standard for modern credentials.
+            <h1 className="mb-4 text-4xl font-bold leading-[1.1] tracking-tight text-balance text-parchment-50 xl:text-5xl">
+              The standard for{" "}
+              <span className="text-copper-400">modern credentials.</span>
             </h1>
-            <p className="mb-10 max-w-md text-base leading-relaxed text-zinc-400 xl:text-lg">
+            <div className="mb-7 h-1.5 w-16 rounded-full bg-copper-500" aria-hidden="true" />
+            <p className="mb-10 max-w-md text-base leading-relaxed text-parchment-200/80 xl:text-lg">
               Generate, distribute, and verify thousands of digital certificates in seconds. Secured by cryptographic
               ledgers.
             </p>
@@ -237,9 +214,9 @@ export default function LoginPage() {
                 "Bulk data import via JSON/CSV",
                 "Tamper-proof audit logs",
               ].map((feature) => (
-                <li key={feature} className="flex items-center gap-3 text-zinc-300">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06]">
-                    <Check size={13} strokeWidth={2.5} />
+                <li key={feature} className="flex items-center gap-3 text-parchment-100">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-copper-600 text-white">
+                    <Check size={13} strokeWidth={2.75} aria-hidden="true" />
                   </span>
                   <span className="text-sm font-medium">{feature}</span>
                 </li>
@@ -247,41 +224,36 @@ export default function LoginPage() {
             </ul>
           </div>
 
-          <div className="auth-brand-footer mt-10 text-sm text-zinc-500">&copy; {new Date().getFullYear()} shim Digital Platform</div>
+          <div className="auth-brand-footer mt-10 text-sm text-parchment-300/60">&copy; {new Date().getFullYear()} shim Digital Platform</div>
         </aside>
       </motion.div>
 
-      {/* ---------------------------------------------------------------
-          Right: form panel. Follows the system theme and owns its own
-          scroller. `overscroll-contain` stops the scroll chaining out to
-          <main> when the form hits its end.
-          --------------------------------------------------------------- */}
       <section className={PANEL_RIGHT}>
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.1 }}
+          transition={{ duration: 0.4, delay: 0.08 }}
           className={PANEL_RIGHT_INNER}
         >
           <div className="mx-auto w-full max-w-[420px]">
             <Link
               href="/"
-              className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-copper-600 transition-colors hover:text-copper-700"
             >
-              <ArrowLeft size={14} /> Back to Home
+              <ArrowLeft size={14} aria-hidden="true" /> Back to Home
             </Link>
 
-            <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/40 dark:shadow-none">
+            <div className="rounded-2xl border border-espresso-900/10 bg-white p-6 shadow-sm sm:p-8">
               <div className="mb-6">
-                <h2 className="mb-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                <h2 className="mb-1 text-2xl font-bold tracking-tight text-ink-900">
                   Welcome Back
                 </h2>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">Access your admin, organizer, or attendee workspace.</p>
+                <p className="text-sm text-ink-600">Access your admin, organizer, or attendee workspace.</p>
               </div>
 
               {(claimId || registered) && (
-                <div className="mb-6 flex items-start gap-2.5 rounded-xl bg-indigo-50 p-3 text-sm text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-                  <Award size={16} className="mt-0.5 shrink-0" />
+                <div className="mb-6 flex items-start gap-2.5 rounded-xl bg-copper-50 border border-copper-100 p-3 text-sm text-copper-700">
+                  <Award size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <span>
                     {claimId
                       ? "Your certificate is waiting in your wallet. Sign in to see it."
@@ -290,38 +262,13 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {/* Demo access cards (enabled only in local dev or when explicitly opted in) */}
-              {(process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === "true" ||
-                process.env.NODE_ENV !== "production") && (
-                <div className="mb-6 flex flex-col gap-3">
-                  {DEMO_ACCOUNTS.map((acct) => (
-                    <div
-                      key={acct.key}
-                      className="flex flex-col items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 transition-colors hover:border-zinc-300 sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
-                    >
-                      <div className="min-w-0">
-                        <div className="mb-0.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">{acct.label}</div>
-                        <div className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{acct.email}</div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDemoFill(acct)}
-                        className="shrink-0 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
-                      >
-                        Auto-fill
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
               {error && (
                 <div
                   role="alert"
                   aria-live="polite"
-                  className="mb-6 flex items-center gap-2.5 rounded-xl bg-red-50 p-3 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400"
+                  className="mb-6 flex items-center gap-2.5 rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700"
                 >
-                  <ShieldAlert size={16} className="shrink-0" />
+                  <ShieldAlert size={16} className="shrink-0" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
               )}
@@ -332,15 +279,16 @@ export default function LoginPage() {
                     Email Address
                   </label>
                   <div className="relative">
-                    <Mail size={16} className={FIELD_ICON} />
+                    <Mail size={16} className={FIELD_ICON} aria-hidden="true" />
                     <input
                       id="login-email"
                       type="email"
                       autoComplete="email"
+                      spellCheck={false}
                       className={FIELD}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="admin@shim.app"
+                      placeholder="name@example.com"
                       required
                     />
                   </div>
@@ -351,7 +299,7 @@ export default function LoginPage() {
                     Password
                   </label>
                   <div className="relative">
-                    <Key size={16} className={FIELD_ICON} />
+                    <Key size={16} className={FIELD_ICON} aria-hidden="true" />
                     <input
                       id="login-password"
                       type={showPassword ? "text" : "password"}
@@ -364,23 +312,57 @@ export default function LoginPage() {
                     />
                     <button
                       type="button"
+                      data-compact
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-zinc-400 transition-colors hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-400 transition-colors hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30"
                     >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
 
                 <button type="submit" className={SUBMIT} disabled={loading}>
-                  {loading ? <Loader2 size={16} className="animate-spin" /> : <LogIn size={16} />}
-                  <span>{loading ? "Authenticating..." : "Sign In"}</span>
+                  {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
+                  <span>{loading ? "Signing in…" : "Sign In"}</span>
                 </button>
               </form>
+
+              {/* Compact Demo Accounts strip BELOW Sign In (only when enabled or local dev) */}
+              {(process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === "true" ||
+                process.env.NODE_ENV !== "production") && (
+                <div className="mt-6 pt-5 border-t border-espresso-900/10">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink-400">
+                      Quick Demo Fill
+                    </span>
+                    <span className="text-[11px] text-ink-400">One-click credentials</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {DEMO_ACCOUNTS.map((acct) => {
+                      const isFilled = email === acct.email && password === acct.password;
+                      return (
+                        <button
+                          key={acct.key}
+                          type="button"
+                          data-compact
+                          onClick={() => handleDemoFill(acct)}
+                          className={`rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30 ${
+                            isFilled
+                              ? "border-copper-600 bg-copper-50 text-copper-700"
+                              : "border-espresso-900/10 bg-parchment-50 text-ink-700 hover:border-copper-500/40 hover:bg-copper-50/50"
+                          }`}
+                        >
+                          {acct.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="mt-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
+            <div className="mt-6 text-center text-sm text-ink-600">
               No account?{" "}
               <Link
                 href={

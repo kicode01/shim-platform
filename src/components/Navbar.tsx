@@ -13,15 +13,9 @@ import ProfileEditModal, {
 } from "@/components/ProfileEditModal";
 import { PROFILE_SYNC_EVENT, PROFILE_SYNC_STORAGE_KEY } from "@/lib/profile";
 import { 
-  LayoutDashboard, 
-  Stamp, 
-  FileSpreadsheet, 
   LogOut,
   SlidersHorizontal,
-  Calendar,
   ArrowRight,
-  BookOpen,
-  History,
   Award,
   User
 } from "lucide-react";
@@ -172,19 +166,20 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
     userRole === "admin"
       ? ".admin"
       : userRole === "organizer"
-        ? ".organizer"
+        ? ".studio"
         : surface === "hq"
           ? ".admin"
           : surface === "studio"
-            ? ".organizer"
+            ? ".studio"
             : null;
+  const isDarkHeader = isLandingMode || isValidateMode;
   const workspaceHref = getWorkspaceHref(userRole, host);
   const workspaceLabel =
     userRole === "member"
-      ? "Portal"
+      ? "Wallet"
       : userRole === "admin"
         ? "Admin"
-        : "Dashboard";
+        : "Studio";
 
   const performSignOut = async () => {
     if (signingOut) return;
@@ -236,10 +231,10 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
         aria-expanded={accountMenuOpen}
         aria-label="Account menu"
         title={displayEmail || displayName}
-        className={`mob-avatar w-8 h-8 flex items-center justify-center font-bold text-xs shrink-0 rounded-xl transition-all cursor-pointer ${
+        className={`mob-avatar w-8 h-8 flex items-center justify-center font-bold text-xs shrink-0 rounded-xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40 ${
           accountMenuOpen
-            ? "bg-zinc-900 text-white ring-2 ring-zinc-900/20"
-            : "bg-zinc-800 text-white hover:bg-zinc-900"
+            ? "bg-espresso-900 text-parchment-50 ring-2 ring-copper-600/30"
+            : "bg-espresso-900 text-parchment-50 hover:bg-espresso-800"
         }`}
       >
         <ProfileAvatarGlyph
@@ -419,30 +414,27 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
     return () => cancelAnimationFrame(raf);
   }, [router]);
 
-  const navItems = [
-    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { href: "/dashboard/credentials", label: "Credentials", icon: BookOpen },
-    { href: "/dashboard/events", label: "Events", icon: Calendar },
-    { href: "/dashboard/templates", label: "Templates", icon: Stamp },
-    { href: "/dashboard/generate", label: "Issue", icon: FileSpreadsheet },
-    { href: "/dashboard/audit", label: "Audit", icon: History },
-  ];
+  if (
+    pathname.startsWith("/kiosk") ||
+    pathname.startsWith("/scanner") ||
+    pathname.startsWith("/attend")
+  ) {
+    return null;
+  }
 
-  if (pathname.startsWith("/kiosk") || pathname.startsWith("/scanner")) return null;
+  const validateHomeHref =
+    isStudioHost || isWalletHost ? `${getSurfaceOrigin("hq", host)}/` : "/";
 
   return (
     <>
-      <header className={`sticky top-0 z-50 no-print transition-colors duration-500 flex items-center h-16 ${
-        isLandingMode
-          ? 'mob-nav-landing bg-[#0a0a0a] border-b border-zinc-700'
-          : 'bg-white border-b border-zinc-200'
+      <header className={`sticky top-0 z-50 no-print transition-colors duration-300 flex items-center h-16 ${
+        isDarkHeader
+          ? `${isLandingMode ? "mob-nav-landing " : ""}bg-espresso-950 border-b border-white/10`
+          : "bg-white/95 backdrop-blur-md border-b border-espresso-900/10"
       }`}>
         <div className="mob-nav-inner w-full px-4 sm:px-6 h-full flex justify-between items-center gap-2">
           
-          {/* Left area begins - Logo. Every surface sits flush to the page edge,
-              same as the attendee bar. (The landing page previously used a
-              max-w-7xl mx-auto frame here, which inset the header while the
-              /validate bar ran edge-to-edge — the two surfaces disagreed.) */}
+          {/* Left area — Brand Logo */}
           <div className="shrink-0 h-full flex items-center">
             <Link 
               href={
@@ -451,7 +443,7 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                   : isPortalMode
                     ? "/portal"
                     : isValidateMode
-                      ? (userRole === "member" ? workspaceHref : "/dashboard")
+                      ? (session?.user ? workspaceHref : validateHomeHref)
                       : "/dashboard"
               }
               onClick={(e) => {
@@ -464,76 +456,35 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                 (pathname === "/dashboard" || pathname === "/portal") ? 'cursor-default pointer-events-none' : ''
               }`}
             >
-              {/* Logo lockup.
-                  The mark is sized to the FULL lockup band — from the top of
-                  "shim" down to the baseline of the tagline — so it reads as
-                  the same weight as the whole name block rather than floating
-                  up beside the wordmark. Row 1 is therefore `items-center`:
-                  the mark centres against the wordmark column (wordmark +
-                  tagline), while the wordmark itself stays top-aligned with
-                  the mark's own top.
-                  On non-landing modes the mode suffix (`.organizer` /
-                  `.attendee` / `.validate`) is an inline sibling of "shim", so
-                  the inner row is an inline flex to keep them on one line.
-                  The name column is `items-start` on landing so "shim" and the
-                  tagline share a left edge — the tagline is the wider of the
-                  two, so its extra width spills right, clear of the mark.
-                  Non-landing modes have no tagline and keep the natural
-                  centred pair. */}
               <div className="flex flex-col items-start">
-                {/* The row is TOP-aligned, not centre-aligned. The mark is the
-                    only child whose height is stable for the whole transition
-                    (52 -> 24, tweened), while the name column changes height
-                    abruptly when the tagline mounts/unmounts. With
-                    `items-center` the column's changing height moved the
-                    wordmark vertically every frame — the lockup visibly sank
-                    and rose. Pinning to the top makes the mark's top edge the
-                    single fixed reference for the entire animation. */}
                 <div className="mob-lockup-row flex items-start gap-2.5">
-                {/* Static width/height as well as the animation: without an
-                    intrinsic size the SVG paints at its natural dimensions for
-                    one frame before framer-motion initialises, which showed up
-                    as a giant logo flashing over the header on streamed/slow
-                    loads. `initial={false}` makes the first render use those
-                    values instead of animating in from nothing. */}
                 <motion.img
-                  src={isLandingMode ? "/logo-dark.svg" : "/logo-light.svg"}
+                  src={isDarkHeader ? "/logo-dark.svg" : "/logo-light.svg"}
                   alt="shim logo"
-                  width={isLandingMode ? 52 : 24}
-                  height={isLandingMode ? 52 : 24}
+                  width={isLandingMode ? 48 : 24}
+                  height={isLandingMode ? 48 : 24}
                   initial={false}
                   animate={{
-                    height: isLandingMode ? 52 : 24,
-                    width: isLandingMode ? 52 : 24
+                    height: isLandingMode ? 48 : 24,
+                    width: isLandingMode ? 48 : 24
                   }}
-                  transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
+                  transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
                   className="mob-logo shrink-0 object-contain"
                 />
-                {/* The name column. The tagline is absolutely positioned so it
-                    is OUT of flow: while the wordmark's font-size tweens, a
-                    flowed tagline would be re-centred by layout on every frame
-                    and read as the whole lockup sliding sideways. Taking it out
-                    of flow freezes the mark and wordmark geometry for the whole
-                    transition. */}
                 <div className={`mob-lockup relative flex flex-col ${isLandingMode ? "items-start" : "items-center"}`}>
                 <div className="flex items-baseline">
-                  {/* Same reasoning as the logo: a static fontSize on the first
-                      render stops the wordmark from flashing at the inherited
-                      size before the animation engine takes over.
-                      `transformOrigin: left` keeps the left edge pinned, so the
-                      glyphs grow/shrink toward the mark instead of drifting. */}
                   <motion.span 
                     initial={false}
                     animate={{ 
-                      fontSize: isLandingMode ? "42px" : "24px",
-                      color: isLandingMode ? "#ffffff" : "#18181b"
+                      fontSize: isLandingMode ? "38px" : "24px",
+                      color: isDarkHeader ? "#FAF7F4" : "#1A1512"
                     }}
-                    transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-                    className="mob-wordmark font-black tracking-[-0.08em] lowercase leading-none"
+                    transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
+                    className="mob-wordmark font-black tracking-[-0.07em] lowercase leading-none"
                     style={{
                       fontFamily: 'var(--font-inter), system-ui, sans-serif',
-                      fontSize: isLandingMode ? "42px" : "24px",
-                      color: isLandingMode ? "#ffffff" : "#18181b",
+                      fontSize: isLandingMode ? "38px" : "24px",
+                      color: isDarkHeader ? "#FAF7F4" : "#1A1512",
                       transformOrigin: 'left center',
                     }}
                   >
@@ -548,7 +499,7 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="mob-suffix text-zinc-700 text-2xl font-black tracking-[-0.08em] lowercase leading-none"
+                      className="mob-suffix text-copper-600 text-2xl font-black tracking-[-0.07em] lowercase leading-none"
                       style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
                     >
                       {dashboardSuffix}
@@ -561,10 +512,10 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="mob-suffix text-zinc-700 text-2xl font-black tracking-[-0.08em] lowercase leading-none"
+                      className="mob-suffix text-copper-600 text-2xl font-black tracking-[-0.07em] lowercase leading-none"
                       style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
                     >
-                      .attendee
+                      .wallet
                     </motion.span>
                   )}
                   {isValidateMode && (
@@ -574,7 +525,7 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="mob-suffix text-zinc-400 text-2xl font-black tracking-[-0.08em] lowercase leading-none"
+                      className="mob-suffix text-copper-500 text-2xl font-black tracking-[-0.07em] lowercase leading-none"
                       style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
                     >
                       .validate
@@ -584,18 +535,13 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                 </div>
                 <AnimatePresence mode="wait">
                   {isLandingMode && (
-                    /* Absolute so it never participates in layout: the column
-                       is sized purely by the wordmark, which means the mark and
-                       wordmark stop moving during the transition. The exit is a
-                       pure fade (no `x`) — a translate on top of an already
-                       re-laying-out parent was what made it smear sideways. */
                     <motion.span 
                       key="subtitle"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.28 }}
-                      className="mob-tagline absolute left-0 top-full -mt-[3px] block text-[7.5px] font-bold text-zinc-400 uppercase tracking-[0.22em] whitespace-nowrap text-left"
+                      className="mob-tagline absolute left-0 top-full -mt-[2px] block text-[7.5px] font-bold text-parchment-300/70 uppercase tracking-[0.22em] whitespace-nowrap text-left"
                     >
                       Digital Credential Platform
                     </motion.span>
@@ -607,15 +553,10 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
             </Link>
           </div>
 
-          {/* Middle Content - Nav Links */}
-          <div className="mob-nav-spacer flex-1 flex justify-center h-full">
-            <AnimatePresence>
-              {/* Other modes could place items here if needed in the future */}
-            </AnimatePresence>
-          </div>
+          {/* Middle Spacer */}
+          <div className="mob-nav-spacer flex-1 flex justify-center h-full" />
 
-          {/* Right Section. The landing-mode fixed column width is gone with
-              the max-w-7xl frame it was balancing against. */}
+          {/* Right Section */}
           <div className="flex items-center justify-end h-full shrink-0 w-auto">
             {(isMounted || Boolean(initialHost) || Boolean(session)) && (
               <AnimatePresence initial={false} mode="wait">
@@ -625,31 +566,31 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                     initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
-                  className="mob-nav-right flex items-center gap-4 sm:gap-6"
+                  transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+                  className="mob-nav-right flex items-center gap-2 sm:gap-5"
                 >
                   {!isAuthPage && (
                     <>
-                      <Link href="/validate" className="mob-cta text-sm font-medium text-zinc-100 hover:text-white transition-colors flex items-center gap-1.5 bg-zinc-700 border border-zinc-700 rounded-xl px-3 py-1.5 hover:border-zinc-700 whitespace-nowrap shadow-sm">
+                      <Link href="/validate" className="mob-cta text-sm font-medium text-parchment-50 hover:text-white transition-colors flex items-center gap-1.5 bg-copper-600/15 border border-copper-500/60 hover:bg-copper-600/25 rounded-xl px-3.5 py-1.5 whitespace-nowrap shadow-sm">
                         Verify
                       </Link>
-                      <div className="mob-divider h-5 w-px bg-zinc-700 shrink-0 hidden sm:block"></div>
+                      <div className="mob-divider h-5 w-px bg-white/15 shrink-0 hidden sm:block"></div>
                       {session?.user ? (
                         <>
                           {renderLandingLogoutButton()}
                           {renderWorkspaceLink(
-                            "mob-cta bg-zinc-100 hover:bg-white text-zinc-700 transition-colors text-sm font-medium rounded-xl px-4 py-2 flex items-center gap-2 whitespace-nowrap shadow-sm",
+                            "mob-cta bg-copper-600 hover:bg-copper-500 text-white transition-colors text-sm font-semibold rounded-xl px-4 py-2 flex items-center gap-2 whitespace-nowrap shadow-sm",
                             true
                           )}
                         </>
                       ) : (
                         <>
-                          <Link href="/login" className="text-sm font-medium mob-hide text-zinc-400 hover:text-zinc-100 transition-colors whitespace-nowrap inline-block">
+                          <Link href="/login" className="mob-cta text-sm font-medium text-parchment-200 hover:text-white transition-colors whitespace-nowrap px-2 py-1.5 rounded-lg">
                             Sign In
                           </Link>
-                          <Link href="/register" className="mob-cta bg-zinc-100 hover:bg-white text-zinc-700 transition-colors text-sm font-medium rounded-xl px-4 py-2 flex items-center gap-2 whitespace-nowrap shadow-sm">
+                          <Link href="/register" className="mob-cta bg-copper-600 hover:bg-copper-500 text-white transition-colors text-sm font-semibold rounded-xl px-4 py-2 flex items-center gap-2 whitespace-nowrap shadow-sm">
                             Get Started
-                            <ArrowRight size={14} className="shrink-0" />
+                            <ArrowRight size={14} className="shrink-0" aria-hidden="true" />
                           </Link>
                         </>
                       )}
@@ -664,37 +605,33 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
-                  className="mob-nav-right flex items-center gap-4 h-full"
+                  transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+                  className="mob-nav-right flex items-center gap-3 sm:gap-4 h-full"
                 >
-                  {/* Verify button — organizer only */}
                   <Link
                     href="/validate"
-                    className="mob-cta flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 transition-all active:scale-[0.98]"
+                    className="mob-cta flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-copper-600 text-white hover:bg-copper-700 transition-colors active:scale-[0.98] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40"
                   >
                     <span className="text-xs font-bold tracking-wide uppercase">
                       Verify
                     </span>
                   </Link>
 
-                  <div className="mob-divider w-px h-5 bg-zinc-200 mx-2"></div>
+                  <div className="mob-divider w-px h-5 bg-espresso-900/15 mx-1"></div>
 
-                  {/* Interactive Account Menu (profile summary, Sign out) */}
                   {renderAccountMenu()}
                 </motion.div>
               )}
 
-              {/* Portal right section — white, no Verify */}
               {isPortalMode && (
                 <motion.div
                   key="portal-right"
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
-                  className="mob-nav-right flex items-center gap-4 h-full"
+                  transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+                  className="mob-nav-right flex items-center gap-3 sm:gap-4 h-full"
                 >
-                  {/* Interactive Account Menu (profile summary, Sign out) */}
                   {renderAccountMenu()}
                 </motion.div>
               )}
@@ -705,26 +642,26 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
-                  className="mob-nav-right flex items-center gap-4"
+                  transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+                  className="mob-nav-right flex items-center gap-3 sm:gap-5"
                 >
                   {session?.user ? (
                     renderWorkspaceLink(
-                      "mob-cta flex items-center justify-center bg-zinc-700 border border-zinc-700 text-zinc-100 hover:text-white hover:bg-zinc-600 transition-colors rounded-xl px-4 py-2 shadow-sm text-sm font-medium whitespace-nowrap"
+                      "mob-cta flex items-center justify-center bg-copper-600 hover:bg-copper-500 text-white transition-colors rounded-xl px-4 py-2 shadow-sm text-sm font-semibold whitespace-nowrap"
                     )
                   ) : (
                     (() => {
                       const isSubdomain = isStudioHost || isWalletHost;
-                      const homeHref = isSubdomain ? `${getSurfaceOrigin("hq", host)}/` : "/";
+                      const homeHref = validateHomeHref;
                       const loginHref = isSubdomain ? `${getSurfaceOrigin("hq", host)}/login` : "/login";
                       const HomeTag = isSubdomain ? "a" : Link;
                       const LoginTag = isSubdomain ? "a" : Link;
                       return (
-                        <div className="flex items-center gap-1.5 sm:gap-6">
-                          <HomeTag href={homeHref} className="mob-cta text-sm font-medium text-zinc-500 hover:text-zinc-700 transition-colors whitespace-nowrap">
+                        <div className="flex items-center gap-2 sm:gap-5">
+                          <HomeTag href={homeHref} className="mob-cta text-sm font-medium text-parchment-200 hover:text-white transition-colors whitespace-nowrap px-2 py-1.5 rounded-lg">
                             Home
                           </HomeTag>
-                          <LoginTag href={loginHref} className="mob-cta flex items-center justify-center bg-zinc-700 border border-zinc-700 hover:bg-zinc-700 text-zinc-100 hover:text-white transition-colors rounded-xl px-4 py-2 shadow-sm text-sm font-medium whitespace-nowrap">
+                          <LoginTag href={loginHref} className="mob-cta flex items-center justify-center bg-copper-600 hover:bg-copper-500 text-white transition-colors rounded-xl px-4 py-2 shadow-sm text-sm font-semibold whitespace-nowrap">
                             Sign In
                           </LoginTag>
                         </div>

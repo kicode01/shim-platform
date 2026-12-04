@@ -9,8 +9,9 @@ import {
   Search, ArrowRight, ArrowLeft, CheckCircle2, ShieldAlert, Lock,
   LayoutDashboard, Loader2, X, FileCheck2, ShieldCheck,
   QrCode, Camera, Upload, Trash2, Printer, Copy, Check,
-  Download, Calendar, User, Sparkles, Award, History, Scan
+  Download, Calendar, User, Sparkles, Award, History, Scan, Info
 } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
 import jsQR from "jsqr";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import CertificateView from "@/components/CertificateView";
@@ -119,6 +120,7 @@ export function extractCertificateId(input: string): string {
 
 export default function ValidateSearchClient() {
   const router = useRouter();
+  const toast = useToast();
   const { data: session } = useSession();
   const searchParams = useSearchParams();
   const initialId = searchParams.get("id") || "";
@@ -517,10 +519,15 @@ export default function ValidateSearchClient() {
     }
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      toast.success("Verification link copied.");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy link. Copy the URL from your address bar.");
+    }
   };
 
   const handlePrint = () => {
@@ -543,7 +550,7 @@ export default function ValidateSearchClient() {
       }, `Credential-${certificate.id.substring(0, 10)}.pdf`);
     } catch (e) {
       console.error("PDF generation failed:", e);
-      alert("Failed to export certificate PDF. Please try again.");
+      toast.error("Failed to export certificate PDF. Please try again.");
     } finally {
       setDownloading(false);
     }
@@ -680,9 +687,18 @@ export default function ValidateSearchClient() {
     window.history.pushState({}, "", "/validate");
   };
 
+  useEffect(() => {
+    if (!isCameraOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") stopCamera();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isCameraOpen]);
+
   return (
-    <div className="flex-1 flex flex-col w-full font-sans min-h-0 bg-[#0a0a0a] text-zinc-100">
-      <main className="flex-1 w-full flex flex-col min-h-0">
+    <div className="flex-1 flex flex-col w-full font-sans min-h-0 copper-mesh-bg text-parchment-50">
+      <div className="flex-1 w-full flex flex-col min-h-0">
         <input 
           type="file" 
           ref={fileInputRef} 
@@ -698,28 +714,36 @@ export default function ValidateSearchClient() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) stopCamera();
+              }}
+              className="fixed inset-0 z-50 bg-espresso-950/85 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain"
             >
               <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Camera Credential Scanner"
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col"
+                className="bg-espresso-900 border border-white/10 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col"
               >
-                <div className="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+                <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <Camera size={18} className="text-emerald-400" />
+                    <Camera size={18} className="text-copper-400" aria-hidden="true" />
                     <div>
-                      <h3 className="text-sm font-semibold text-zinc-100">Camera Credential Scanner</h3>
-                      <p className="text-[11px] text-zinc-400">Point at a QR code or capture the full certificate for AI verification</p>
+                      <h3 className="text-sm font-semibold text-parchment-50">Camera Credential Scanner</h3>
+                      <p className="text-[11px] text-parchment-300/70">Point at a QR code or capture the full certificate for forensic verification</p>
                     </div>
                   </div>
                   <button
                     type="button"
+                    data-compact
                     onClick={stopCamera}
-                    className="w-8 h-8 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 flex items-center justify-center text-zinc-400 hover:text-zinc-100 transition-colors"
+                    aria-label="Close camera scanner"
+                    className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 flex items-center justify-center text-parchment-200 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                   >
-                    <X size={16} />
+                    <X size={16} aria-hidden="true" />
                   </button>
                 </div>
 
@@ -824,69 +848,87 @@ export default function ValidateSearchClient() {
               className="flex-1 flex flex-col justify-center items-center w-full px-4 sm:px-8 max-w-4xl mx-auto"
             >
               <div className="text-center mb-10 w-full">
-                <h1 className="text-4xl sm:text-5xl font-serif text-zinc-100 mb-4 tracking-tight">
+                <h1 className="text-4xl sm:text-5xl font-bold text-parchment-50 mb-4 tracking-tight text-balance">
                   Verify Credential
                 </h1>
-                <p className="text-zinc-400 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
-                  Enter credential ID, upload a PDF or image, or scan with your camera to verify on the ledger.
+                <p className="text-parchment-200/75 text-sm sm:text-base max-w-lg mx-auto leading-relaxed">
+                  Enter a credential ID, upload a PDF or image, or scan with your camera to verify authenticity on the ledger.
                 </p>
               </div>
 
               <div className="w-full max-w-2xl">
-                <form onSubmit={handleSearch} className="flex bg-zinc-800/50 rounded-xl overflow-hidden mb-4 h-14 shadow-lg border border-zinc-800/80 transition-all focus-within:border-zinc-700">
-                  <div className="flex items-center justify-center px-4">
-                    <Search className="text-zinc-500" size={20} />
+                <form
+                  onSubmit={handleSearch}
+                  className="flex items-center bg-espresso-900/90 rounded-2xl overflow-hidden mb-4 h-14 shadow-2xl border border-copper-500/45 transition-all focus-within:border-copper-400 focus-within:ring-2 focus-within:ring-copper-500/25"
+                >
+                  <div className="flex items-center justify-center pl-4 pr-2.5 shrink-0">
+                    <Search className="text-parchment-300/60" size={18} aria-hidden="true" />
                   </div>
                   <input
                     type="text"
-                    placeholder="Enter Certificate ID (e.g. cmtzoowrv...) or paste verification link"
-                    className="flex-1 min-w-0 bg-transparent text-zinc-100 placeholder-zinc-500 text-xs sm:text-sm font-mono focus:outline-none"
+                    aria-label="Certificate ID or verification link"
+                    spellCheck={false}
+                    placeholder="Certificate ID or verification link…"
+                    className="flex-1 min-w-0 bg-transparent text-parchment-50 placeholder-parchment-300/45 text-xs sm:text-sm font-mono focus:outline-none pr-2"
                     value={searchId}
                     onChange={(e) => setSearchId(e.target.value)}
                     required
                   />
-                  <div className="w-px bg-zinc-800 my-3"></div>
-                  
+                  <div className="w-px h-6 bg-white/10 shrink-0" aria-hidden="true" />
+
                   {loading ? (
-                    <div className="flex items-center justify-center px-6">
-                      <Loader2 size={20} className="text-zinc-500 animate-spin" />
+                    <div className="flex items-center justify-center px-5 shrink-0">
+                      <Loader2 size={18} className="text-copper-400 animate-spin" aria-hidden="true" />
                     </div>
                   ) : (
                     <>
                       <button
                         type="button"
+                        data-compact
                         onClick={openCameraModal}
-                        className="flex items-center justify-center px-4 sm:px-5 hover:bg-zinc-800/50 transition-colors group cursor-pointer"
+                        aria-label="Scan QR or document with camera"
+                        className="flex items-center justify-center px-3 sm:px-3.5 h-full hover:bg-white/[0.06] transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-copper-400"
                         title="Scan with Camera"
                       >
-                        <Camera size={20} className="text-zinc-500 group-hover:text-zinc-300 transition-colors" />
+                        <Camera size={18} className="text-parchment-200/75 group-hover:text-white transition-colors" aria-hidden="true" />
                       </button>
-                      <div className="w-px bg-zinc-800 my-3"></div>
                       <button
                         type="button"
+                        data-compact
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center justify-center px-4 sm:px-5 hover:bg-zinc-800/50 transition-colors group cursor-pointer"
+                        aria-label="Upload certificate PDF or image"
+                        className="flex items-center justify-center px-3 sm:px-3.5 h-full hover:bg-white/[0.06] transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-copper-400"
                         title="Upload Certificate (Image or PDF)"
                       >
-                        <Upload size={20} className="text-zinc-500 group-hover:text-zinc-300 transition-colors" />
+                        <Upload size={18} className="text-parchment-200/75 group-hover:text-white transition-colors" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="submit"
+                        data-compact
+                        className="h-10 mr-2 ml-1 px-4 sm:px-5 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs sm:text-sm font-semibold transition-colors shrink-0 inline-flex items-center gap-1.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                      >
+                        <span>Verify</span>
                       </button>
                     </>
                   )}
                 </form>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 w-full mb-8">
-                  <p className="text-[11px] sm:text-xs text-zinc-500 flex items-center gap-1.5">
-                    <span>💡</span>
-                    <span>Certificate ID is found on your certificate, in your email, or in the QR code.</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full mb-8">
+                  <p className="text-xs text-parchment-300/70 flex items-center gap-1.5">
+                    <Info size={14} className="text-copper-400 shrink-0" aria-hidden="true" />
+                    <span>Find the ID on the certificate, in your email, or inside the QR code.</span>
                   </p>
-                  <label className="flex items-center gap-3 cursor-pointer group self-end sm:self-auto shrink-0">
-                    <span className="text-[11px] font-semibold text-zinc-500 group-hover:text-zinc-400 transition-colors uppercase tracking-widest flex items-center gap-1.5">
-                      Advanced Mode
+                  <label
+                    title="Runs client-side OCR on uploaded PDFs/images to detect altered names or dates"
+                    className="flex items-center gap-2.5 cursor-pointer group self-end sm:self-auto shrink-0"
+                  >
+                    <span className="text-[11px] font-semibold text-parchment-200/80 group-hover:text-parchment-50 transition-colors uppercase tracking-wider">
+                      Forensic Scan (OCR)
                     </span>
                     <div className="relative">
-                      <input type="checkbox" className="sr-only" checked={advancedMode} onChange={(e) => setAdvancedMode(e.target.checked)} />
-                      <div className={`block w-8 h-4 rounded-full transition-colors ${advancedMode ? 'bg-zinc-500/40 border border-zinc-500/50' : 'bg-zinc-800/50 border border-zinc-800'}`}></div>
-                      <div className={`absolute left-0.5 top-0.5 w-3 h-3 rounded-full transition-transform ${advancedMode ? 'translate-x-4 bg-zinc-400' : 'bg-zinc-500'}`}></div>
+                      <input type="checkbox" className="sr-only peer" checked={advancedMode} onChange={(e) => setAdvancedMode(e.target.checked)} />
+                      <div className={`block w-9 h-5 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-copper-400 ${advancedMode ? 'bg-copper-600 border border-copper-400' : 'bg-white/10 border border-white/15'}`}></div>
+                      <div className={`absolute left-0.5 top-0.5 w-4 h-4 rounded-full transition-transform bg-parchment-50 ${advancedMode ? 'translate-x-4' : ''}`}></div>
                     </div>
                   </label>
                 </div>
@@ -953,20 +995,24 @@ export default function ValidateSearchClient() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex-1 w-full bg-[#0a0a0a] overflow-y-auto custom-scrollbar"
+              className="flex-1 w-full copper-mesh-bg overflow-y-auto custom-scrollbar"
             >
-              {/* Top Navigation */}
-              {((session?.user as any)?.role !== "member") && (
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-2 sm:pb-4">
-                   <button onClick={handleReset} className="text-xs sm:text-sm font-medium text-zinc-500 hover:text-zinc-300 transition-colors flex items-center gap-2">
-                     &larr; Verify Another Credential
-                   </button>
-                </div>
-              )}
+              {/* Top Navigation (available to every role including attendees) */}
+              <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 pb-2 sm:pb-4">
+                <button
+                  type="button"
+                  data-compact
+                  onClick={handleReset}
+                  className="text-xs sm:text-sm font-semibold text-copper-400 hover:text-copper-300 transition-colors inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400 rounded-lg px-2 py-1 -ml-2"
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  <span>Verify Another Credential</span>
+                </button>
+              </div>
 
-              <div className={`max-w-4xl mx-auto px-4 sm:px-6 pb-12 sm:pb-20 flex flex-col gap-6 sm:gap-12 ${((session?.user as any)?.role === "member") ? "mt-6 sm:mt-16" : "mt-2 sm:mt-4"}`}>
+              <div className="max-w-4xl mx-auto px-4 sm:px-6 pb-12 sm:pb-20 flex flex-col gap-6 sm:gap-10 mt-2 sm:mt-4">
                 
-                {/* 1. Minimal Status Header */}
+                {/* 1. Registry Status Header */}
                 {(() => {
                   const statusKey =
                     advancedMode && ocrStatus === "mismatch"
@@ -979,13 +1025,13 @@ export default function ValidateSearchClient() {
                       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
                       className="flex flex-col items-center text-center"
                     >
-                      <div className="text-[10px] font-semibold tracking-widest uppercase text-zinc-500 mb-1.5 sm:mb-3">
+                      <div className="text-[11px] font-semibold tracking-widest uppercase text-parchment-300/70 mb-1.5 sm:mb-2">
                         Registry Status
                       </div>
-                      <h2 className="text-2xl sm:text-4xl font-serif text-zinc-100 mb-2.5 sm:mb-4 tracking-tight">
+                      <h2 className="text-2xl sm:text-4xl font-bold text-parchment-50 mb-2.5 sm:mb-4 tracking-tight">
                         {statusDisplay.heading}
                       </h2>
-                      <span className={`inline-flex items-center text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-sm border ${
+                      <span className={`inline-flex items-center text-xs font-bold uppercase tracking-widest px-3.5 py-1.5 rounded-lg border ${
                         statusDisplay.badgeClass
                       }`}>
                         {statusDisplay.badgeLabel}
@@ -1038,18 +1084,32 @@ export default function ValidateSearchClient() {
                     </button>
                   </div>
 
-                  {/* Desktop: Subtle text links separated by pipes */}
-                  <div className="hidden sm:flex gap-6">
-                    <button onClick={handleDownloadPdf} disabled={downloading} className="text-[11px] font-semibold text-zinc-400 hover:text-zinc-200 uppercase tracking-widest transition-colors disabled:opacity-50">
-                      {downloading ? "Generating..." : "Download PDF"}
+                  {/* Desktop Actions: Crisp Accessible Buttons */}
+                  <div className="hidden sm:flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={handleDownloadPdf}
+                      disabled={downloading}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs font-semibold transition-colors shadow-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                    >
+                      <Download size={14} aria-hidden="true" />
+                      <span>{downloading ? "Generating PDF…" : "Download PDF"}</span>
                     </button>
-                    <span className="text-zinc-800">|</span>
-                    <button onClick={handlePrint} className="text-[11px] font-semibold text-zinc-400 hover:text-zinc-200 uppercase tracking-widest transition-colors">
-                      PRINT
+                    <button
+                      type="button"
+                      onClick={handlePrint}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 text-parchment-100 border border-white/15 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                    >
+                      <Printer size={14} aria-hidden="true" />
+                      <span>Print</span>
                     </button>
-                    <span className="text-zinc-800">|</span>
-                    <button onClick={handleCopy} className="text-[11px] font-semibold text-zinc-400 hover:text-zinc-200 uppercase tracking-widest transition-colors">
-                      {copied ? "Copied!" : "Copy Link"}
+                    <button
+                      type="button"
+                      onClick={handleCopy}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 text-parchment-100 border border-white/15 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                    >
+                      {copied ? <Check size={14} className="text-emerald-400" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      <span>{copied ? "Link Copied" : "Copy Link"}</span>
                     </button>
                   </div>
 
@@ -1213,15 +1273,15 @@ export default function ValidateSearchClient() {
 
                 <motion.div 
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-                  className="text-center mt-8 pt-8 text-[10px] font-semibold tracking-widest uppercase text-zinc-700"
+                  className="text-center mt-8 pt-8 text-[11px] font-semibold tracking-widest uppercase text-parchment-300/65"
                 >
-                  Secured by Shim Platform
+                  Secured by shim Platform
                 </motion.div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </main>
+      </div>
     </div>
   );
 }

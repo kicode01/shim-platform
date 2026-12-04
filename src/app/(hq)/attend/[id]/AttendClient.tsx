@@ -12,6 +12,7 @@ interface AttendClientProps {
     name: string;
     description: string | null;
     date: string | null;
+    defaultRole?: string | null;
   };
 }
 
@@ -20,10 +21,19 @@ type Result =
   | { kind: "certificate"; certificateId: string; accountExists: boolean; emailSent: boolean };
 
 export default function AttendClient({ event }: AttendClientProps) {
+  const initialDefaultRole = (event.defaultRole || "").trim();
+  const matchesPresetRole = (["Speaker", "Participant", "Organizer"] as const).find(
+    (opt) => opt.toLowerCase() === initialDefaultRole.toLowerCase()
+  );
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [selectedRole, setSelectedRole] = useState("");
-  const [customRole, setCustomRole] = useState("");
+  const [selectedRole, setSelectedRole] = useState<string>(
+    matchesPresetRole ? matchesPresetRole : initialDefaultRole ? "Others" : "Participant"
+  );
+  const [customRole, setCustomRole] = useState<string>(
+    matchesPresetRole ? "" : initialDefaultRole
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -91,16 +101,21 @@ export default function AttendClient({ event }: AttendClientProps) {
   const loginHref = `/login?email=${claimEmail}${result?.kind === "certificate" ? `&claim=${result.certificateId}` : ""}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white text-zinc-950 overflow-y-auto font-sans">
+    <div className="flex-1 flex flex-col bg-parchment-50 text-ink-900 font-sans min-h-full">
       {/* Custom Attend Header */}
-      <header className="w-full px-6 py-6 flex items-center border-b border-zinc-200 shrink-0">
-        <div className="max-w-md w-full mx-auto flex items-center justify-center md:justify-start gap-2">
-          <img src="/icon-qr.svg" alt="Shim Logo" className="w-8 h-8 object-contain" />
+      <header className="w-full px-6 py-4 flex items-center bg-espresso-950 border-b border-white/10 shrink-0">
+        <div className="max-w-2xl w-full mx-auto flex items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2.5">
+            <img src="/logo-dark.svg" alt="shim logo" className="w-6 h-6 object-contain" />
+            <span className="font-black text-xl tracking-[-0.07em] lowercase text-parchment-50">
+              shim<span className="text-copper-500">.attend</span>
+            </span>
+          </Link>
         </div>
       </header>
 
-      {/* Main Content - Full Bleed */}
-      <main className="flex-1 flex flex-col px-6 py-8 md:px-12 md:py-16 w-full max-w-2xl mx-auto">
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col px-6 py-8 md:px-12 md:py-12 w-full max-w-2xl mx-auto">
         
         <div className="text-left mb-12">
           <p className="text-zinc-500 font-bold uppercase tracking-widest text-xs mb-4">Event Check-In</p>
@@ -258,50 +273,53 @@ export default function AttendClient({ event }: AttendClientProps) {
                 </div>
               )}
               
-              <div className="space-y-4">
-                <div className="relative group">
+              <div className="space-y-6 bg-white p-6 sm:p-8 rounded-2xl border border-espresso-900/10 shadow-sm">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="name"
+                    className="text-xs font-bold text-ink-600 uppercase tracking-wider"
+                  >
+                    Full Name *
+                  </label>
                   <input
                     id="name"
                     type="text"
                     required
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder=" "
-                    className="peer w-full bg-transparent border-b-2 border-zinc-200 focus:border-zinc-800 text-zinc-800 text-xl md:text-2xl py-4 focus:outline-none transition-colors placeholder:text-transparent disabled:opacity-50"
+                    placeholder="e.g. Jamie Cruz"
+                    className="w-full bg-parchment-50 border border-espresso-900/15 focus-visible:bg-white focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 rounded-xl text-ink-900 text-base px-4 py-3 focus:outline-none transition-colors placeholder:text-ink-400 disabled:opacity-50"
                     disabled={isSubmitting}
                   />
-                  <label 
-                    htmlFor="name" 
-                    className="absolute left-0 top-4 text-zinc-400 text-xl md:text-2xl transition-all peer-focus:-top-3 peer-focus:text-xs peer-focus:font-bold peer-focus:text-zinc-800 peer-focus:uppercase peer-focus:tracking-widest peer-valid:-top-3 peer-valid:text-xs peer-valid:font-bold peer-valid:text-zinc-400 peer-valid:uppercase peer-valid:tracking-widest pointer-events-none"
-                  >
-                    Full Name
-                  </label>
-                  <p className="text-xs text-zinc-400 mt-2 font-medium">How it should appear on your certificate</p>
+                  <p className="text-xs text-ink-400 font-medium">How it should appear on your certificate</p>
                 </div>
 
-                <div className="relative group pt-6">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="email"
+                    className="text-xs font-bold text-ink-600 uppercase tracking-wider"
+                  >
+                    Email Address *
+                  </label>
                   <input
                     id="email"
                     type="email"
                     required
+                    autoComplete="email"
+                    spellCheck={false}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder=" "
-                    className="peer w-full bg-transparent border-b-2 border-zinc-200 focus:border-zinc-800 text-zinc-800 text-xl md:text-2xl py-4 focus:outline-none transition-colors placeholder:text-transparent disabled:opacity-50"
+                    placeholder="name@example.com"
+                    className="w-full bg-parchment-50 border border-espresso-900/15 focus-visible:bg-white focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 rounded-xl text-ink-900 text-base px-4 py-3 focus:outline-none transition-colors placeholder:text-ink-400 disabled:opacity-50"
                     disabled={isSubmitting}
                   />
-                  <label 
-                    htmlFor="email" 
-                    className="absolute left-0 top-10 text-zinc-400 text-xl md:text-2xl transition-all peer-focus:top-3 peer-focus:text-xs peer-focus:font-bold peer-focus:text-zinc-800 peer-focus:uppercase peer-focus:tracking-widest peer-valid:top-3 peer-valid:text-xs peer-valid:font-bold peer-valid:text-zinc-400 peer-valid:uppercase peer-valid:tracking-widest pointer-events-none"
-                  >
-                    Email Address
-                  </label>
                 </div>
 
-                <div className="relative pt-6">
+                <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="role"
-                    className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1"
+                    className="text-xs font-bold text-ink-600 uppercase tracking-wider"
                   >
                     Role *
                   </label>
@@ -318,62 +336,63 @@ export default function AttendClient({ event }: AttendClientProps) {
                         }
                       }}
                       disabled={isSubmitting}
-                      className={`w-full appearance-none bg-transparent border-b-2 border-zinc-200 focus:border-zinc-800 text-xl md:text-2xl py-3 pr-10 focus:outline-none transition-colors disabled:opacity-50 cursor-pointer ${
-                        selectedRole ? "text-zinc-800" : "text-zinc-400"
+                      className={`w-full appearance-none bg-parchment-50 border border-espresso-900/15 focus-visible:bg-white focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 rounded-xl text-base px-4 py-3 pr-10 focus:outline-none transition-colors disabled:opacity-50 cursor-pointer ${
+                        selectedRole ? "text-ink-900" : "text-ink-400"
                       }`}
                     >
                       <option value="" disabled>
                         Select your role
                       </option>
                       {ATTENDEE_ROLE_OPTIONS.map((option) => (
-                        <option key={option} value={option} className="text-zinc-800 bg-white">
+                        <option key={option} value={option} className="text-ink-900 bg-white">
                           {option}
                         </option>
                       ))}
                     </select>
                     <ChevronDown
-                      size={20}
-                      className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-zinc-400"
+                      size={18}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-400"
                     />
                   </div>
-                  <p className="text-xs text-zinc-400 mt-2 font-medium">Printed on your event certificate</p>
+                  <p className="text-xs text-ink-400 font-medium">Printed on your event certificate</p>
                 </div>
 
                 {selectedRole === "Others" && (
-                  <div className="relative group pt-6">
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="customRole"
+                      className="text-xs font-bold text-ink-600 uppercase tracking-wider"
+                    >
+                      Specify Your Role *
+                    </label>
                     <input
                       id="customRole"
                       type="text"
                       required
                       value={customRole}
                       onChange={(e) => setCustomRole(e.target.value)}
-                      placeholder=" "
-                      className="peer w-full bg-transparent border-b-2 border-zinc-200 focus:border-zinc-800 text-zinc-800 text-xl md:text-2xl py-4 focus:outline-none transition-colors placeholder:text-transparent disabled:opacity-50"
+                      placeholder="e.g. Judge, Panelist"
+                      className="w-full bg-parchment-50 border border-espresso-900/15 focus-visible:bg-white focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 rounded-xl text-ink-900 text-base px-4 py-3 focus:outline-none transition-colors placeholder:text-ink-400 disabled:opacity-50"
                       disabled={isSubmitting}
                     />
-                    <label
-                      htmlFor="customRole"
-                      className="absolute left-0 top-10 text-zinc-400 text-xl md:text-2xl transition-all peer-focus:top-3 peer-focus:text-xs peer-focus:font-bold peer-focus:text-zinc-800 peer-focus:uppercase peer-focus:tracking-widest peer-valid:top-3 peer-valid:text-xs peer-valid:font-bold peer-valid:text-zinc-400 peer-valid:uppercase peer-valid:tracking-widest pointer-events-none"
-                    >
-                      Specify Your Role *
-                    </label>
-                    <p className="text-xs text-zinc-400 mt-2 font-medium">Enter your custom designation (e.g. Judge, Panelist)</p>
+                    <p className="text-xs text-ink-400 font-medium">Enter your custom designation</p>
                   </div>
                 )}
               </div>
 
-              <div className="mt-auto pt-12">
+              <div className="mt-6">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 px-6 bg-zinc-800 text-white font-bold text-lg rounded-xl hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+                  className="w-full py-3.5 px-6 bg-copper-600 hover:bg-copper-700 text-white font-semibold text-base rounded-xl transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40"
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" /> Checking in...
+                      <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> Checking in…
                     </>
                   ) : (
-                    "Complete Check-in"
+                    "Complete Check-In"
                   )}
                 </button>
               </div>
@@ -381,10 +400,10 @@ export default function AttendClient({ event }: AttendClientProps) {
           )}
         </div>
 
-        <div className="mt-12 text-center text-sm font-medium text-zinc-400">
-          <p>Powered by <Link href="/" className="text-zinc-800 hover:text-black transition-colors font-bold">shim</Link></p>
+        <div className="mt-10 text-center text-sm font-medium text-ink-400">
+          <p>Powered by <Link href="/" className="text-ink-900 hover:text-copper-600 transition-colors font-bold">shim</Link></p>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -42,10 +42,46 @@
   --warning: #b45309;
   --warning-bg: #fffbeb;
 
-  /* Elevation & Radius */
+  /* Elevation & Radius — SHIM Warm Espresso Layered Falloff */
   --shadow-sm: 0 1px 2px rgba(26, 21, 18, 0.05);
   --shadow-md: 0 6px 20px rgba(26, 21, 18, 0.08);
   --shadow-glow: none;
+
+  --shim-shadow-rest:
+    0 0 0 1px rgba(28, 22, 19, 0.045),
+    0 1px 2px rgba(28, 22, 19, 0.055),
+    0 6px 14px -4px rgba(28, 22, 19, 0.045),
+    0 16px 32px -12px rgba(28, 22, 19, 0.04);
+  --shim-shadow-lift:
+    0 0 0 1px rgba(28, 22, 19, 0.06),
+    0 2px 4px rgba(28, 22, 19, 0.065),
+    0 12px 24px -6px rgba(28, 22, 19, 0.075),
+    0 28px 56px -16px rgba(28, 22, 19, 0.06);
+  --shim-shadow-overlay:
+    0 0 0 1px rgba(28, 22, 19, 0.08),
+    0 4px 10px rgba(28, 22, 19, 0.08),
+    0 18px 38px -8px rgba(28, 22, 19, 0.14),
+    0 36px 72px -18px rgba(28, 22, 19, 0.12);
+  --shim-shadow-dark-overlay:
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 60px -12px rgba(0, 0, 0, 0.55);
+  --shim-rim-light: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --shim-rim-copper:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(28, 22, 19, 0.14),
+    0 6px 16px -4px rgba(181, 82, 40, 0.26);
+
+  /* Tactile Motion Timing & CSS Spring */
+  --shim-fast: 140ms;
+  --shim-base: 220ms;
+  --shim-slow: 420ms;
+  --shim-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --shim-spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%,
+    0.938 16.7%, 1.017, 1.054 22.8%, 1.049 27.6%,
+    1.008 38%, 0.996 47%, 1.001 63%, 1
+  );
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -299,6 +335,61 @@ main[data-surface="dark"],
   background: var(--surface);
   border: 1px solid var(--text-main);
   border-radius: 0px;
+}
+
+/* SHIM Tactile Surfaces — Warm Layered Depth & Specular Rim */
+.shim-surface {
+  background: var(--surface);
+  box-shadow: var(--shim-rim-light), var(--shim-shadow-rest);
+}
+
+.shim-surface-interactive {
+  background: var(--surface);
+  box-shadow: var(--shim-rim-light), var(--shim-shadow-rest);
+  transition: transform var(--shim-base) var(--shim-ease),
+              box-shadow var(--shim-base) var(--shim-ease),
+              border-color var(--shim-base) var(--shim-ease);
+}
+
+.shim-surface-interactive:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shim-rim-light), var(--shim-shadow-lift);
+}
+
+.shim-overlay-panel {
+  box-shadow: var(--shim-rim-light), var(--shim-shadow-overlay);
+}
+
+.shim-overlay-dark {
+  box-shadow: var(--shim-shadow-dark-overlay);
+}
+
+.shim-glass-dock {
+  background: rgba(250, 247, 244, 0.82);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  box-shadow: var(--shim-rim-light), var(--shim-shadow-lift);
+}
+
+@keyframes shim-field-sweep {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(220%);
+    opacity: 0;
+  }
+}
+
+.shim-field-shimmer {
+  animation: shim-field-sweep 1.25s cubic-bezier(0.25, 0.65, 0.25, 1) infinite;
 }
 
 /* Buttons - Unified Copper & Espresso on Parchment with Tactile Press */

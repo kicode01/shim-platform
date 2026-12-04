@@ -198,11 +198,10 @@ export function Select({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: dropdownStyle.bottom !== "auto" ? 4 : -4, scale: 0.98 }}
                 transition={{ duration: 0.16, ease: EASE_OUT }}
-                className={`bg-white border border-espresso-900/15 rounded-xl overflow-hidden py-1 overscroll-contain ${dropdownClassName}`}
+                className={`bg-white border border-espresso-900/12 rounded-2xl overflow-hidden py-1 overscroll-contain shim-overlay-panel ${dropdownClassName}`}
                 style={{
                   ...dropdownStyle,
                   transformOrigin: dropdownStyle.bottom !== "auto" ? "bottom" : "top",
-                  boxShadow: "0 8px 28px rgba(26, 21, 18, 0.12), 0 1px 4px rgba(26, 21, 18, 0.04)",
                 }}
               >
                 <div className="max-h-[220px] overflow-y-auto p-1 space-y-0.5 custom-scrollbar">

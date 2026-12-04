@@ -15,11 +15,11 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-copper-600 hover:bg-copper-700 text-white border border-transparent shadow-sm " +
-    "focus-visible:ring-copper-600/40 [box-shadow:0_1px_2px_rgba(18,14,12,0.1),inset_0_1px_0_rgba(255,255,255,0.16)]",
+    "bg-copper-600 hover:bg-copper-700 text-white border border-copper-700/20 " +
+    "focus-visible:ring-copper-600/40 [box-shadow:var(--shim-rim-copper)] hover:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.22),0_2px_4px_rgba(28,22,19,0.16),0_10px_22px_-6px_rgba(181,82,40,0.34)]",
   secondary:
-    "bg-white hover:bg-parchment-50 text-ink-900 border border-espresso-900/15 hover:border-espresso-900/25 shadow-sm " +
-    "focus-visible:ring-copper-600/30",
+    "bg-white hover:bg-parchment-50 text-ink-900 border border-espresso-900/15 hover:border-espresso-900/25 " +
+    "focus-visible:ring-copper-600/30 [box-shadow:var(--shim-rim-light),0_1px_2px_rgba(28,22,19,0.06)] hover:[box-shadow:var(--shim-rim-light),0_2px_6px_rgba(28,22,19,0.08)]",
   subtle:
     "bg-parchment-100 hover:bg-parchment-200 text-ink-800 border border-espresso-900/10 " +
     "focus-visible:ring-copper-600/30",
@@ -27,11 +27,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "bg-transparent hover:bg-parchment-100 text-ink-700 hover:text-ink-900 border border-transparent " +
     "focus-visible:ring-copper-600/30",
   dark:
-    "bg-espresso-900 hover:bg-espresso-800 text-parchment-50 border border-white/10 shadow-sm " +
-    "focus-visible:ring-copper-400/50",
+    "bg-espresso-900 hover:bg-espresso-800 text-parchment-50 border border-white/10 " +
+    "focus-visible:ring-copper-400/50 [box-shadow:inset_0_1px_0_rgba(255,255,255,0.12),0_2px_6px_rgba(18,14,12,0.22)]",
   danger:
-    "bg-red-600 hover:bg-red-700 text-white border border-transparent shadow-sm " +
-    "focus-visible:ring-red-500/40",
+    "bg-red-600 hover:bg-red-700 text-white border border-red-700/20 " +
+    "focus-visible:ring-red-500/40 [box-shadow:inset_0_1px_0_rgba(255,255,255,0.18),0_2px_6px_rgba(185,28,28,0.24)]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

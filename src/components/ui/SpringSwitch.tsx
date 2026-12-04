@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { SPRING_SNAPPY, EASE_OUT } from "@/lib/motion";
+import { SPRING_ELASTIC, EASE_OUT } from "@/lib/motion";
 
 export interface SpringSwitchProps {
   checked: boolean;
@@ -15,6 +15,11 @@ export interface SpringSwitchProps {
   className?: string;
 }
 
+/**
+ * UIPeak-inspired elastic pill-stretch SpringSwitch tailored to SHIM.
+ * Pressing or toggling briefly elongates the thumb along the travel axis before
+ * springing back into a crisp circle on landing.
+ */
 export function SpringSwitch({
   checked,
   onChange,
@@ -25,9 +30,29 @@ export function SpringSwitch({
   surface = "light",
   className = "",
 }: SpringSwitchProps) {
+  const [pressed, setPressed] = useState(false);
+  const [stretching, setStretching] = useState(false);
+  const prevCheckedRef = useRef(checked);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (prevCheckedRef.current !== checked) {
+      prevCheckedRef.current = checked;
+      setStretching(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setStretching(false), 160);
+    }
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [checked]);
+
   const isSm = size === "sm";
   const trackClasses = isSm ? "h-5 w-9 p-0.5" : "h-6 w-11 p-0.5";
-  const thumbClasses = isSm ? "h-4 w-4" : "h-5 w-5";
+  const restWidth = isSm ? 16 : 20;
+  const stretchWidth = isSm ? 21 : 26;
+  const thumbHeight = isSm ? 16 : 20;
+
   const activeBg = tone === "emerald" ? "bg-emerald-500" : "bg-copper-600";
   const inactiveBg =
     surface === "dark"
@@ -42,21 +67,40 @@ export function SpringSwitch({
       aria-checked={checked}
       aria-label={ariaLabel}
       disabled={disabled}
+      onPointerDown={() => !disabled && setPressed(true)}
+      onPointerUp={() => setPressed(false)}
+      onPointerLeave={() => setPressed(false)}
+      onPointerCancel={() => setPressed(false)}
       onClick={() => !disabled && onChange(!checked)}
       className={[
         "relative inline-flex shrink-0 items-center rounded-full cursor-pointer",
-        "transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-500/50",
+        "transition-[background-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-500/50",
         "disabled:opacity-55 disabled:cursor-not-allowed",
         trackClasses,
         checked ? activeBg : inactiveBg,
         checked ? "justify-end" : "justify-start",
         className,
       ].join(" ")}
+      style={{
+        boxShadow: checked
+          ? "inset 0 1px 2px rgba(28, 22, 19, 0.16)"
+          : surface === "dark"
+            ? "inset 0 1px 2px rgba(0, 0, 0, 0.35)"
+            : "inset 0 1px 2px rgba(28, 22, 19, 0.12)",
+      }}
     >
       <motion.span
         layout
-        transition={SPRING_SNAPPY}
-        className={`block rounded-full bg-white shadow-sm ${thumbClasses}`}
+        animate={{
+          width: pressed || stretching ? stretchWidth : restWidth,
+          height: thumbHeight,
+        }}
+        transition={SPRING_ELASTIC}
+        className="block rounded-full bg-white"
+        style={{
+          boxShadow:
+            "0 1px 2px rgba(28, 22, 19, 0.22), 0 3px 6px -1px rgba(28, 22, 19, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+        }}
       />
     </button>
   );
@@ -98,13 +142,13 @@ export function AnimatedCheckbox({
           className="peer sr-only"
         />
         <motion.span
-          animate={{ scale: checked ? [0.92, 1] : 1 }}
-          transition={{ duration: 0.16, ease: EASE_OUT }}
+          animate={{ scale: checked ? [0.9, 1.04, 1] : 1 }}
+          transition={{ duration: 0.2, ease: EASE_OUT }}
           className={[
             "w-4 h-4 rounded-md border flex items-center justify-center transition-colors duration-150",
             "peer-focus-visible:ring-2 peer-focus-visible:ring-copper-600/35 peer-focus-visible:ring-offset-1",
             checked
-              ? "bg-copper-600 border-copper-600 text-white shadow-xs"
+              ? "bg-copper-600 border-copper-600 text-white shadow-sm"
               : "bg-white border-espresso-900/25 hover:border-copper-600/60 text-transparent",
           ].join(" ")}
         >

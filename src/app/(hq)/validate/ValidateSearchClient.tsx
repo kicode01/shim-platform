@@ -14,11 +14,11 @@ import {
 import { useToast } from "@/components/ui/ToastProvider";
 import { Modal } from "@/components/ui/Modal";
 import { SpringSwitch } from "@/components/ui/SpringSwitch";
+import { CryptoMeshLoader } from "@/components/ui/CryptoMeshLoader";
 import {
   AnimatedCameraIcon,
   AnimatedCopyIcon,
   AnimatedDownloadIcon,
-  AnimatedLoaderIcon,
   AnimatedPrinterIcon,
   AnimatedUploadIcon,
 } from "@/components/ui/AnimatedIcons";
@@ -819,8 +819,8 @@ export default function ValidateSearchClient() {
               className="flex-1 flex flex-col justify-center items-center w-full"
             >
               <div className="flex flex-col items-center gap-5">
-                <div className="w-16 h-16 rounded-2xl bg-espresso-900/90 border border-white/10 flex items-center justify-center text-copper-400 shadow-xl">
-                  <AnimatedLoaderIcon size={36} />
+                <div className="w-20 h-20 rounded-[22px] bg-espresso-900/95 border border-white/12 flex items-center justify-center shim-overlay-dark">
+                  <CryptoMeshLoader size={52} theme="dark" variant="filled" />
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
                   <h2 className="text-xl font-bold tracking-tight text-parchment-50">Verifying Credential</h2>
@@ -850,8 +850,18 @@ export default function ValidateSearchClient() {
               <div className="w-full max-w-2xl">
                 <form
                   onSubmit={handleSearch}
-                  className="flex items-center bg-espresso-900/90 rounded-2xl overflow-hidden mb-4 h-14 shadow-2xl border border-copper-500/45 transition-[border-color,box-shadow] focus-within:border-copper-400 focus-within:ring-2 focus-within:ring-copper-500/25"
+                  className="relative flex items-center bg-espresso-900/95 rounded-2xl overflow-hidden mb-4 h-14 shim-overlay-dark border border-copper-500/45 transition-[border-color,box-shadow] focus-within:border-copper-400 focus-within:ring-2 focus-within:ring-copper-500/25"
                 >
+                  {loading && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-0 w-1/2 shim-field-shimmer"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, transparent, rgba(201, 106, 59, 0.22), transparent)",
+                      }}
+                    />
+                  )}
                   <div className="flex items-center justify-center pl-4 pr-2.5 shrink-0">
                     <Search className="text-parchment-300/60" size={18} aria-hidden="true" />
                   </div>
@@ -1131,7 +1141,7 @@ export default function ValidateSearchClient() {
                       
                       {ocrStatus === "loading" && (
                         <div className="flex flex-col items-center py-4 text-center">
-                          <Loader2 size={28} className="text-copper-400 animate-spin mb-3" />
+                          <CryptoMeshLoader size={42} theme="dark" variant="bordered" className="mb-3" />
                           <p className="text-sm font-medium text-parchment-200">{ocrMessage}</p>
                           <div className="w-full max-w-xs h-1.5 bg-white/10 mt-4 overflow-hidden rounded-full">
                             <div className="h-full bg-copper-500 transition-[width] duration-300" style={{ width: `${ocrProgress}%` }} />

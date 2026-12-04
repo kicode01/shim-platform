@@ -314,7 +314,7 @@ export default function DashboardClient({
       </div>
 
       {isAdmin && adminMetrics && (
-        <div className="mb-5 rounded-2xl border border-espresso-900/10 bg-white px-4 py-3 shrink-0 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div className="mb-5 rounded-2xl border border-espresso-900/10 bg-white px-4 py-3 shrink-0 flex flex-wrap items-center justify-between gap-3 shim-surface">
           <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-ink-600">
             <span className="inline-flex items-center gap-1.5 font-bold text-copper-700 uppercase tracking-wider text-[11px] bg-copper-50 border border-copper-100 px-2.5 py-1 rounded-lg">
               Admin Controls
@@ -421,7 +421,7 @@ export default function DashboardClient({
           slides — three pages, no reparenting of the originals. */}
       <div className="mob-panels" ref={panelsRef} onScroll={handlePanelsScroll}>
       {/* Key Metrics Ribbon */}
-      <div id="mob-panel-stats" className="mob-panel mob-stat-row bg-espresso-900/10 border border-espresso-900/10 rounded-2xl shadow-sm mb-6 shrink-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-[1px] overflow-hidden">
+      <div id="mob-panel-stats" className="mob-panel mob-stat-row bg-espresso-900/10 border border-espresso-900/10 rounded-2xl shim-surface mb-6 shrink-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-[1px] overflow-hidden">
         {[
           {
             label: "Total Issued",
@@ -521,7 +521,7 @@ export default function DashboardClient({
       <div className="mob-panels-grid grid grid-cols-1 xl:grid-cols-3 gap-6 flex-1 min-h-[420px] shrink-0">
         
         {/* Left Col: Analytics Chart */}
-        <div id="mob-panel-issuance" className="mob-panel xl:col-span-2 bg-white border border-espresso-900/10 rounded-2xl shadow-sm flex flex-col h-full min-h-[340px] overflow-hidden">
+        <div id="mob-panel-issuance" className="mob-panel xl:col-span-2 bg-white border border-espresso-900/10 rounded-2xl shim-surface flex flex-col h-full min-h-[340px] overflow-hidden">
           <div className="px-6 py-5 border-b border-espresso-900/10 flex justify-between items-center bg-white shrink-0">
             <div>
               <h3 className="text-lg font-bold text-ink-900">
@@ -584,7 +584,7 @@ export default function DashboardClient({
         </div>
 
         {/* Right Col: Recent Events */}
-        <div id="mob-panel-events" className="mob-panel xl:col-span-1 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shadow-sm flex flex-col h-full min-h-[320px]">
+        <div id="mob-panel-events" className="mob-panel xl:col-span-1 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shim-surface flex flex-col h-full min-h-[320px]">
           <div className="px-6 py-5 border-b border-espresso-900/10 flex justify-between items-center bg-white shrink-0">
             <h2 className="text-lg font-bold text-ink-900">Events</h2>
             {canEvents && (

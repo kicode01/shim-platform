@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { AnimatedLoaderIcon } from "@/components/ui/AnimatedIcons";
+import { CryptoMeshLoader } from "@/components/ui/CryptoMeshLoader";
 
 export default function ShimLoader({
   theme = "light",
@@ -21,20 +21,20 @@ export default function ShimLoader({
       }`}
     >
       <div
-        className={`flex items-center justify-center w-14 h-14 rounded-2xl border shadow-sm ${
+        className={`flex items-center justify-center w-16 h-16 rounded-2xl border ${
           isDark
-            ? "bg-espresso-900/90 border-white/10 text-copper-400"
-            : "bg-white border-espresso-900/10 text-copper-600"
+            ? "bg-espresso-900/95 border-white/12 shim-overlay-dark"
+            : "bg-white border-espresso-900/10 shim-surface"
         }`}
       >
-        <AnimatedLoaderIcon size={32} />
+        <CryptoMeshLoader size={42} theme={theme} variant="filled" />
       </div>
       <motion.p
         className={`text-[11px] font-semibold tracking-[0.18em] uppercase ${
           isDark ? "text-parchment-200/65" : "text-ink-500"
         }`}
         animate={{ opacity: [0.45, 1, 0.45] }}
-        transition={{ duration: 1.5, ease: "easeInOut", repeat: Infinity }}
+        transition={{ duration: 1.6, ease: "easeInOut", repeat: Infinity }}
       >
         {label}
       </motion.p>

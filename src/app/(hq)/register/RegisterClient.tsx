@@ -8,6 +8,7 @@ import {
   Mail, Key, User, ShieldAlert, ArrowLeft, Award, Check,
 } from "lucide-react";
 import { AnimatedEyeIcon, AnimatedLoaderIcon, AnimatedUserPlusIcon } from "@/components/ui/AnimatedIcons";
+import { SmartField } from "@/components/ui/SmartField";
 import {
   MIN_PASSWORD_LENGTH,
   MAX_PASSWORD_LENGTH,
@@ -283,7 +284,7 @@ export default function RegisterPage() {
               <ArrowLeft size={14} aria-hidden="true" /> Back to Home
             </Link>
 
-            <div className="rounded-2xl border border-espresso-900/10 bg-white p-6 shadow-sm sm:p-8">
+            <div className="rounded-[24px] border border-espresso-900/10 bg-white p-6 shim-surface sm:p-8">
               <div className="mb-6">
                 <h2 className="mb-1 text-2xl font-bold tracking-tight text-ink-900">
                   Create Account
@@ -333,43 +334,56 @@ export default function RegisterPage() {
               )}
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                <div>
-                  <label htmlFor="reg-name" className={LABEL}>
-                    Full Name or Organization
-                  </label>
-                  <div className="relative">
-                    <User size={16} className={FIELD_ICON} />
-                    <input
-                      id="reg-name"
-                      type="text"
-                      autoComplete="name"
-                      className={FIELD}
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Jane Doe / Tech Corp"
-                      required
-                    />
-                  </div>
-                </div>
+                <SmartField
+                  label="Full Name or Organization"
+                  htmlFor="reg-name"
+                  leadingIcon={<User size={16} />}
+                  status={
+                    loading
+                      ? "checking"
+                      : name.trim().length >= 2
+                        ? "valid"
+                        : "idle"
+                  }
+                >
+                  <input
+                    id="reg-name"
+                    type="text"
+                    autoComplete="name"
+                    className="w-full bg-transparent py-2.5 pr-2 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Jane Doe / Tech Corp"
+                    required
+                  />
+                </SmartField>
 
-                <div>
-                  <label htmlFor="reg-email" className={LABEL}>
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <Mail size={16} className={FIELD_ICON} />
-                    <input
-                      id="reg-email"
-                      type="email"
-                      autoComplete="email"
-                      className={FIELD}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="jane@shim.app"
-                      required
-                    />
-                  </div>
-                </div>
+                <SmartField
+                  label="Email Address"
+                  htmlFor="reg-email"
+                  leadingIcon={<Mail size={16} />}
+                  status={
+                    loading
+                      ? "checking"
+                      : alreadyRegistered
+                        ? "invalid"
+                        : email.trim().length > 0 && isValidEmail(email.trim())
+                          ? "valid"
+                          : "idle"
+                  }
+                >
+                  <input
+                    id="reg-email"
+                    type="email"
+                    autoComplete="email"
+                    spellCheck={false}
+                    className="w-full bg-transparent py-2.5 pr-2 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="jane@shim.app"
+                    required
+                  />
+                </SmartField>
 
                 <div>
                   <PasswordInputField

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useId } from "react";
+import React, { useId, useState } from "react";
 import { motion } from "framer-motion";
-import { SPRING_SNAPPY } from "@/lib/motion";
+import { SPRING_TACTILE } from "@/lib/motion";
 
 export interface SegmentedOption<T extends string = string> {
   value: T;
@@ -42,19 +42,26 @@ export function SegmentedControl<T extends string = string>({
 }: SegmentedControlProps<T>) {
   const autoId = useId();
   const pillId = `shim-seg-${layoutId || layoutGroupId || autoId}`;
+  const hoverPillId = `${pillId}-hover`;
+  const [hoveredValue, setHoveredValue] = useState<T | null>(null);
 
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
+      onMouseLeave={() => setHoveredValue(null)}
       className={[
-        "inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-parchment-100 border border-espresso-900/10",
+        "inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-parchment-100/95 border border-espresso-900/10",
         fullWidth ? "w-full flex-nowrap" : "w-fit",
         className,
       ].join(" ")}
+      style={{
+        boxShadow: "inset 0 1px 2px rgba(28, 22, 19, 0.05), 0 1px 0 rgba(255, 255, 255, 0.7)",
+      }}
     >
       {options.map((opt) => {
         const selected = opt.value === value;
+        const isHovered = hoveredValue === opt.value && !selected && !opt.disabled;
         const isCopper = variant === "copper";
 
         return (
@@ -65,11 +72,14 @@ export function SegmentedControl<T extends string = string>({
             data-compact
             aria-selected={selected}
             disabled={opt.disabled}
+            onMouseEnter={() => !opt.disabled && setHoveredValue(opt.value)}
+            onFocus={() => !opt.disabled && setHoveredValue(opt.value)}
+            onBlur={() => setHoveredValue(null)}
             onClick={() => onChange(opt.value)}
             className={[
               "relative z-0 inline-flex items-center justify-center gap-1.5 font-semibold rounded-lg select-none",
-              "transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/35",
-              "active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed",
+              "transition-[color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/35",
+              "active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed",
               fullWidth ? "flex-1" : "",
               size === "md" ? "px-4 py-2 text-xs sm:text-sm" : "px-3 py-1.5 text-xs",
               selected
@@ -79,18 +89,35 @@ export function SegmentedControl<T extends string = string>({
                 : "text-ink-600 hover:text-ink-900",
             ].join(" ")}
           >
+            {/* Magnetic hover puddle gliding beneath inactive tabs */}
+            {isHovered && (
+              <motion.span
+                layoutId={hoverPillId}
+                transition={SPRING_TACTILE}
+                aria-hidden="true"
+                className="absolute inset-0 -z-20 rounded-lg bg-espresso-900/[0.06]"
+              />
+            )}
+
+            {/* Active specular pill */}
             {selected && (
               <motion.span
                 layoutId={pillId}
-                transition={SPRING_SNAPPY}
+                transition={SPRING_TACTILE}
                 aria-hidden="true"
                 className={
                   isCopper
-                    ? "absolute inset-0 -z-10 rounded-lg bg-copper-600 shadow-sm [box-shadow:0_1px_2px_rgba(18,14,12,0.12),inset_0_1px_0_rgba(255,255,255,0.16)]"
-                    : "absolute inset-0 -z-10 rounded-lg bg-white shadow-sm border border-espresso-900/5"
+                    ? "absolute inset-0 -z-10 rounded-lg bg-copper-600"
+                    : "absolute inset-0 -z-10 rounded-lg bg-white border border-espresso-900/[0.06]"
                 }
+                style={{
+                  boxShadow: isCopper
+                    ? "var(--shim-rim-copper)"
+                    : "var(--shim-rim-light), 0 1px 3px rgba(28, 22, 19, 0.08), 0 4px 10px -2px rgba(28, 22, 19, 0.05)",
+                }}
               />
             )}
+
             {opt.icon && <span className="shrink-0">{opt.icon}</span>}
             <span>{opt.label}</span>
             {typeof opt.count === "number" && (

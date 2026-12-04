@@ -523,7 +523,7 @@ export default function EventDetailsClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-0 overflow-hidden">
         {/* Left: Attendees Viewer */}
         <div
-          className={`lg:col-span-8 flex-col min-h-0 bg-white border border-espresso-900/10 rounded-xl overflow-hidden shadow-sm relative ${
+          className={`lg:col-span-8 flex-col min-h-0 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shim-surface relative ${
             activeMobileTab === "roster" ? "flex flex-1" : "hidden lg:flex"
           }`}
         >
@@ -695,7 +695,7 @@ export default function EventDetailsClient({
 
         {/* Right: Administrative Settings */}
         <div
-          className={`lg:col-span-4 flex-col bg-white border border-espresso-900/10 rounded-xl overflow-hidden shadow-sm ${
+          className={`lg:col-span-4 flex-col bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shim-surface ${
             activeMobileTab === "settings" ? "flex flex-1 min-h-0" : "hidden lg:flex"
           }`}
         >

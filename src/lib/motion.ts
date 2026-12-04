@@ -15,6 +15,20 @@ export const SPRING_SNAPPY: Transition = {
   mass: 0.8,
 };
 
+export const SPRING_TACTILE: Transition = {
+  type: "spring",
+  stiffness: 520,
+  damping: 32,
+  mass: 0.72,
+};
+
+export const SPRING_ELASTIC: Transition = {
+  type: "spring",
+  stiffness: 540,
+  damping: 26,
+  mass: 0.7,
+};
+
 export const SPRING_MODAL: Transition = {
   type: "spring",
   stiffness: 420,

@@ -11,6 +11,8 @@ import { v4 as uuidv4 } from "uuid";
 import QRCode from "qrcode";
 import { QRCodeSVG } from "qrcode.react";
 import { Select } from "@/components/ui/Select";
+import { SpringSwitch } from "@/components/ui/SpringSwitch";
+import { TactileSlider } from "@/components/ui/TactileSlider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { PRESETS } from "@/lib/presets";
 import { validateMeaningfulTitle, validateTemplateDesignContent } from "@/lib/validation";
@@ -3308,29 +3310,25 @@ const duplicateElement = (id?: string) => {
                                 <ColorSelector value={selectedElement.titleColor || selectedElement.color || "#000000"} onChange={(val) => updateSelectedElement({ titleColor: val })} />
                               </div>
                               <div className="col-span-2">
-                                <label className="flex justify-between text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">
-                                  <span>Letter Spacing</span>
-                                  <span className="text-zinc-900">{selectedElement.titleLetterSpacing ?? 4}px</span>
-                                </label>
-                                <input 
-                                  type="range" 
-                                  min="0" max="20" step="1"
-                                  value={selectedElement.titleLetterSpacing ?? 4} 
-                                  onChange={(e) => updateSelectedElement({ titleLetterSpacing: parseInt(e.target.value) })}
-                                  className="w-full h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer" 
+                                <TactileSlider
+                                  label="Letter Spacing"
+                                  min={0}
+                                  max={20}
+                                  step={1}
+                                  unit="px"
+                                  value={selectedElement.titleLetterSpacing ?? 4}
+                                  onChange={(val) => updateSelectedElement({ titleLetterSpacing: val })}
                                 />
                               </div>
                               <div className="col-span-2">
-                                <label className="flex justify-between text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">
-                                  <span>Line Spacing</span>
-                                  <span className="text-zinc-900">{selectedElement.linePadding ?? 10}px</span>
-                                </label>
-                                <input 
-                                  type="range" 
-                                  min="0" max="80" step="1"
-                                  value={selectedElement.linePadding ?? 10} 
-                                  onChange={(e) => updateSelectedElement({ linePadding: parseInt(e.target.value) })}
-                                  className="w-full h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer" 
+                                <TactileSlider
+                                  label="Line Spacing"
+                                  min={0}
+                                  max={80}
+                                  step={1}
+                                  unit="px"
+                                  value={selectedElement.linePadding ?? 10}
+                                  onChange={(val) => updateSelectedElement({ linePadding: val })}
                                 />
                               </div>
                             </div>
@@ -3340,30 +3338,29 @@ const duplicateElement = (id?: string) => {
                         {/* ----------------- DIVIDER TAB ----------------- */}
                         {activePropTab === 'divider' && selectedElement.type === 'signature' && (
                           <div className="space-y-4">
-                            <div className="flex items-center justify-end border-b border-zinc-200 pb-1">
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-[10px] font-medium text-zinc-500 uppercase">Hide</span>
-                                <button 
-                                  onClick={() => updateSelectedElement({ hideLine: !selectedElement.hideLine })}
-                                  className={`w-7 h-4 rounded-full transition-colors relative ${selectedElement.hideLine ? 'bg-zinc-900' : 'bg-zinc-200'}`}
-                                >
-                                  <div className={`absolute top-0.5 w-3 h-3 rounded-full bg-white transition-transform ${selectedElement.hideLine ? 'left-[14px]' : 'left-[2px]'}`} />
-                                </button>
+                            <div className="flex items-center justify-end border-b border-espresso-900/10 pb-2">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[10px] font-bold text-ink-500 uppercase tracking-wider">Hide</span>
+                                <SpringSwitch
+                                  checked={Boolean(selectedElement.hideLine)}
+                                  onChange={(next) => updateSelectedElement({ hideLine: next })}
+                                  size="sm"
+                                  tone="copper"
+                                  ariaLabel="Hide signature divider line"
+                                />
                               </div>
                             </div>
                             {!selectedElement.hideLine && (
                               <div className="grid grid-cols-2 gap-4">
                                 <div className="col-span-2">
-                                  <label className="flex justify-between text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">
-                                    <span>Thickness</span>
-                                    <span className="text-zinc-900">{selectedElement.lineThickness ?? 4}px</span>
-                                  </label>
-                                  <input 
-                                    type="range" 
-                                    min="1" max="10" 
-                                    value={selectedElement.lineThickness ?? 4} 
-                                    onChange={(e) => updateSelectedElement({ lineThickness: parseInt(e.target.value) })}
-                                    className="w-full h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer" 
+                                  <TactileSlider
+                                    label="Thickness"
+                                    min={1}
+                                    max={10}
+                                    step={1}
+                                    unit="px"
+                                    value={selectedElement.lineThickness ?? 4}
+                                    onChange={(val) => updateSelectedElement({ lineThickness: val })}
                                   />
                                 </div>
                                 <div className="col-span-2">
@@ -3542,17 +3539,17 @@ const duplicateElement = (id?: string) => {
                                   <div className="space-y-4">
                                     <h5 className="text-[11px] font-bold uppercase tracking-widest text-zinc-800 border-b border-zinc-200 pb-1">Outline &amp; Appearance</h5>
                                     <div>
-                                      <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">Border Thickness (px)</label>
-                                      <div className="flex items-center gap-3">
-                                        <input
-                                          type="range"
-                                          min="0"
-                                          max="40"
-                                          step="1"
-                                          className="flex-1 h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-zinc-300 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm"
+                                      <label className="block text-[10px] font-bold uppercase tracking-wide text-ink-500 mb-1.5">Border Thickness (px)</label>
+                                      <div className="flex items-center gap-2.5">
+                                        <TactileSlider
+                                          ariaLabel="Border Thickness"
+                                          min={0}
+                                          max={40}
+                                          step={1}
+                                          unit="px"
+                                          className="flex-1"
                                           value={strokeW}
-                                          onChange={(e) => {
-                                            const nextW = Number(e.target.value);
+                                          onChange={(nextW) => {
                                             const updates: Partial<CanvasElement> = { strokeWidth: nextW };
                                             if (nextW > 0 && (!selectedElement.strokeColor || selectedElement.strokeColor === "transparent")) {
                                               updates.strokeColor = "#000000";
@@ -3564,7 +3561,7 @@ const duplicateElement = (id?: string) => {
                                           type="number"
                                           min="0"
                                           max="40"
-                                          className="input-field h-8 w-14 text-center text-xs font-mono"
+                                          className="input-field h-7 w-14 text-center text-xs font-mono"
                                           value={strokeW}
                                           onChange={(e) => {
                                             const nextW = Math.max(0, Math.min(40, Number(e.target.value) || 0));
@@ -3580,7 +3577,7 @@ const duplicateElement = (id?: string) => {
 
                                     {strokeW > 0 && (
                                       <div>
-                                        <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">Border Color</label>
+                                        <label className="block text-[10px] font-bold uppercase tracking-wide text-ink-500 mb-1.5">Border Color</label>
                                         <ColorSelector
                                           value={selectedElement.strokeColor && selectedElement.strokeColor !== "transparent" ? selectedElement.strokeColor : "#000000"}
                                           onChange={(val) => updateSelectedElement({ strokeColor: val })}
@@ -3590,22 +3587,23 @@ const duplicateElement = (id?: string) => {
 
                                     {(variant === "square" || variant === "divider") && (
                                       <div>
-                                        <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">Corner Radius (px)</label>
-                                        <div className="flex items-center gap-3">
-                                          <input
-                                            type="range"
-                                            min="0"
-                                            max="200"
-                                            step="2"
-                                            className="flex-1 h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-zinc-300 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm"
+                                        <label className="block text-[10px] font-bold uppercase tracking-wide text-ink-500 mb-1.5">Corner Radius (px)</label>
+                                        <div className="flex items-center gap-2.5">
+                                          <TactileSlider
+                                            ariaLabel="Corner Radius"
+                                            min={0}
+                                            max={200}
+                                            step={2}
+                                            unit="px"
+                                            className="flex-1"
                                             value={radius}
-                                            onChange={(e) => updateSelectedElement({ borderRadius: Number(e.target.value) })}
+                                            onChange={(val) => updateSelectedElement({ borderRadius: val })}
                                           />
                                           <input
                                             type="number"
                                             min="0"
                                             max="200"
-                                            className="input-field h-8 w-14 text-center text-xs font-mono"
+                                            className="input-field h-7 w-14 text-center text-xs font-mono"
                                             value={radius}
                                             onChange={(e) => updateSelectedElement({ borderRadius: Math.max(0, Math.min(200, Number(e.target.value) || 0)) })}
                                           />
@@ -3614,23 +3612,24 @@ const duplicateElement = (id?: string) => {
                                     )}
 
                                     <div>
-                                      <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">Opacity (%)</label>
-                                      <div className="flex items-center gap-3">
-                                        <input
-                                          type="range"
-                                          min="10"
-                                          max="100"
-                                          step="5"
-                                          className="flex-1 h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-zinc-300 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm"
+                                      <label className="block text-[10px] font-bold uppercase tracking-wide text-ink-500 mb-1.5">Opacity (%)</label>
+                                      <div className="flex items-center gap-2.5">
+                                        <TactileSlider
+                                          ariaLabel="Opacity"
+                                          min={10}
+                                          max={100}
+                                          step={5}
+                                          unit="%"
+                                          className="flex-1"
                                           value={opacityPct}
-                                          onChange={(e) => updateSelectedElement({ opacity: Number(e.target.value) / 100 })}
+                                          onChange={(val) => updateSelectedElement({ opacity: val / 100 })}
                                         />
                                         <input
                                           type="number"
                                           min="10"
                                           max="100"
                                           step="5"
-                                          className="input-field h-8 w-14 text-center text-xs font-mono"
+                                          className="input-field h-7 w-14 text-center text-xs font-mono"
                                           value={opacityPct}
                                           onChange={(e) => {
                                             const pct = Math.max(10, Math.min(100, Number(e.target.value) || 100));
@@ -3647,21 +3646,38 @@ const duplicateElement = (id?: string) => {
                             {/* Spacing & Details */}
                             {selectedElement.type.includes("Text") && (
                               <div className="space-y-4">
-                                <h5 className="text-[11px] font-bold uppercase tracking-widest text-zinc-800 border-b border-zinc-200 pb-1">Spacing</h5>
+                                <h5 className="text-[11px] font-bold uppercase tracking-widest text-ink-800 border-b border-espresso-900/10 pb-1">Spacing</h5>
                                 
                                 <div>
-                                  <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">Letter spacing</label>
-                                  <div className="flex items-center gap-3">
-                                    <input type="range" min="-10" max="50" step="1" className="flex-1 h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-zinc-300 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm" value={selectedElement.letterSpacing || 0} onChange={(e) => updateSelectedElement({ letterSpacing: Number(e.target.value) })} />
-                                    <input type="number" className="input-field h-8 w-14 text-center text-xs font-mono" value={selectedElement.letterSpacing || 0} onChange={(e) => updateSelectedElement({ letterSpacing: Number(e.target.value) })} />
+                                  <label className="block text-[10px] font-bold uppercase tracking-wide text-ink-500 mb-1.5">Letter spacing</label>
+                                  <div className="flex items-center gap-2.5">
+                                    <TactileSlider
+                                      ariaLabel="Letter spacing"
+                                      min={-10}
+                                      max={50}
+                                      step={1}
+                                      unit="px"
+                                      className="flex-1"
+                                      value={selectedElement.letterSpacing || 0}
+                                      onChange={(val) => updateSelectedElement({ letterSpacing: val })}
+                                    />
+                                    <input type="number" className="input-field h-7 w-14 text-center text-xs font-mono" value={selectedElement.letterSpacing || 0} onChange={(e) => updateSelectedElement({ letterSpacing: Number(e.target.value) })} />
                                   </div>
                                 </div>
 
                                 <div>
-                                  <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">Line spacing</label>
-                                  <div className="flex items-center gap-3">
-                                    <input type="range" min="0.5" max="3" step="0.1" className="flex-1 h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-zinc-300 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm" value={selectedElement.lineSpacing || 1.2} onChange={(e) => updateSelectedElement({ lineSpacing: Number(e.target.value) })} />
-                                    <input type="number" min="0.5" max="3" step="0.1" className="input-field h-8 w-14 text-center text-xs font-mono" value={selectedElement.lineSpacing || 1.2} onChange={(e) => updateSelectedElement({ lineSpacing: Number(e.target.value) })} />
+                                  <label className="block text-[10px] font-bold uppercase tracking-wide text-ink-500 mb-1.5">Line spacing</label>
+                                  <div className="flex items-center gap-2.5">
+                                    <TactileSlider
+                                      ariaLabel="Line spacing"
+                                      min={0.5}
+                                      max={3}
+                                      step={0.1}
+                                      className="flex-1"
+                                      value={selectedElement.lineSpacing || 1.2}
+                                      onChange={(val) => updateSelectedElement({ lineSpacing: val })}
+                                    />
+                                    <input type="number" min="0.5" max="3" step="0.1" className="input-field h-7 w-14 text-center text-xs font-mono" value={selectedElement.lineSpacing || 1.2} onChange={(e) => updateSelectedElement({ lineSpacing: Number(e.target.value) })} />
                                   </div>
                                 </div>
                               </div>
@@ -3670,17 +3686,26 @@ const duplicateElement = (id?: string) => {
                             {selectedElement.type === "signature" && (
                               <>
                                 <div className="space-y-4">
-                                  <h5 className="text-[11px] font-bold uppercase tracking-widest text-zinc-800 border-b border-zinc-200 pb-1">Divider Line</h5>
+                                  <h5 className="text-[11px] font-bold uppercase tracking-widest text-ink-800 border-b border-espresso-900/10 pb-1">Divider Line</h5>
                                   <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                      <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">Thickness (px)</label>
+                                      <label className="block text-[10px] font-bold uppercase tracking-wide text-ink-500 mb-1.5">Thickness (px)</label>
                                       <input type="number" min="0" max="20" className="input-field h-8 w-full text-xs font-mono" value={selectedElement.lineThickness ?? 4} onChange={(e) => updateSelectedElement({ lineThickness: Number(e.target.value) })} />
                                     </div>
                                     <div className="col-span-2">
-                                      <label className="block text-[10px] font-bold uppercase tracking-wide text-zinc-500 mb-1.5">Gap / Padding</label>
-                                      <div className="flex items-center gap-3">
-                                        <input type="range" min="0" max="50" className="flex-1 h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-zinc-300 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-sm" value={selectedElement.linePadding ?? 10} onChange={(e) => updateSelectedElement({ linePadding: Number(e.target.value) })} />
-                                        <input type="number" min="0" max="50" className="input-field h-8 w-14 text-center text-xs font-mono" value={selectedElement.linePadding ?? 10} onChange={(e) => updateSelectedElement({ linePadding: Number(e.target.value) })} />
+                                      <label className="block text-[10px] font-bold uppercase tracking-wide text-ink-500 mb-1.5">Gap / Padding</label>
+                                      <div className="flex items-center gap-2.5">
+                                        <TactileSlider
+                                          ariaLabel="Gap / Padding"
+                                          min={0}
+                                          max={50}
+                                          step={1}
+                                          unit="px"
+                                          className="flex-1"
+                                          value={selectedElement.linePadding ?? 10}
+                                          onChange={(val) => updateSelectedElement({ linePadding: val })}
+                                        />
+                                        <input type="number" min="0" max="50" className="input-field h-7 w-14 text-center text-xs font-mono" value={selectedElement.linePadding ?? 10} onChange={(e) => updateSelectedElement({ linePadding: Number(e.target.value) })} />
                                       </div>
                                     </div>
                                   </div>
@@ -5343,26 +5368,22 @@ const duplicateElement = (id?: string) => {
                                 </div>
                               </div>
 
-                              <div className="space-y-2 pt-2 border-t border-zinc-800">
-                                <div className="flex items-center justify-between">
-                                  <label className="text-xs text-zinc-400 font-semibold tracking-wide uppercase">Border Thickness</label>
-                                  <span className="text-xs font-mono text-zinc-300">{strokeW}px</span>
-                                </div>
-                                <input
-                                  type="range"
-                                  min="0"
-                                  max="40"
-                                  step="1"
+                              <div className="space-y-2 pt-2 border-t border-white/10">
+                                <TactileSlider
+                                  label="Border Thickness"
+                                  surface="dark"
+                                  min={0}
+                                  max={40}
+                                  step={1}
+                                  unit="px"
                                   value={strokeW}
-                                  onChange={(e) => {
-                                    const nextW = Number(e.target.value);
+                                  onChange={(nextW) => {
                                     const updates: Partial<CanvasElement> = { strokeWidth: nextW };
                                     if (nextW > 0 && (!selectedElement.strokeColor || selectedElement.strokeColor === "transparent")) {
                                       updates.strokeColor = "#000000";
                                     }
                                     updateSelectedElement(updates);
                                   }}
-                                  className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
                                 />
                                 {strokeW > 0 && (
                                   <div className="flex items-center gap-2 pt-1 overflow-x-auto no-scrollbar">
@@ -5385,36 +5406,30 @@ const duplicateElement = (id?: string) => {
                               </div>
 
                               {(variant === "square" || variant === "divider") && (
-                                <div className="space-y-2 pt-2 border-t border-zinc-800">
-                                  <div className="flex items-center justify-between">
-                                    <label className="text-xs text-zinc-400 font-semibold tracking-wide uppercase">Corner Radius</label>
-                                    <span className="text-xs font-mono text-zinc-300">{radius}px</span>
-                                  </div>
-                                  <input
-                                    type="range"
-                                    min="0"
-                                    max="200"
-                                    step="2"
+                                <div className="pt-2 border-t border-white/10">
+                                  <TactileSlider
+                                    label="Corner Radius"
+                                    surface="dark"
+                                    min={0}
+                                    max={200}
+                                    step={2}
+                                    unit="px"
                                     value={radius}
-                                    onChange={(e) => updateSelectedElement({ borderRadius: Number(e.target.value) })}
-                                    className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                                    onChange={(val) => updateSelectedElement({ borderRadius: val })}
                                   />
                                 </div>
                               )}
 
-                              <div className="space-y-2 pt-2 border-t border-zinc-800">
-                                <div className="flex items-center justify-between">
-                                  <label className="text-xs text-zinc-400 font-semibold tracking-wide uppercase">Opacity</label>
-                                  <span className="text-xs font-mono text-zinc-300">{opacityPct}%</span>
-                                </div>
-                                <input
-                                  type="range"
-                                  min="10"
-                                  max="100"
-                                  step="5"
+                              <div className="pt-2 border-t border-white/10">
+                                <TactileSlider
+                                  label="Opacity"
+                                  surface="dark"
+                                  min={10}
+                                  max={100}
+                                  step={5}
+                                  unit="%"
                                   value={opacityPct}
-                                  onChange={(e) => updateSelectedElement({ opacity: Number(e.target.value) / 100 })}
-                                  className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                                  onChange={(val) => updateSelectedElement({ opacity: val / 100 })}
                                 />
                               </div>
 
@@ -5648,20 +5663,16 @@ const duplicateElement = (id?: string) => {
 
                     {mobileElementAction === "rotate" && (
                       <div className="space-y-4">
-                        <div className="flex items-center justify-between text-xs text-zinc-400">
-                          <span>Rotation Angle</span>
-                          <span className="font-mono text-white font-bold text-sm">{Math.round(selectedElement.rotation || 0)}°</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <input
-                            type="range"
-                            min="0"
-                            max="360"
-                            value={selectedElement.rotation || 0}
-                            onChange={(e) => updateSelectedElement({ rotation: Number(e.target.value) })}
-                            className="flex-1 h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
-                          />
-                        </div>
+                        <TactileSlider
+                          label="Rotation Angle"
+                          surface="dark"
+                          min={0}
+                          max={360}
+                          step={1}
+                          unit="°"
+                          value={Math.round(selectedElement.rotation || 0)}
+                          onChange={(val) => updateSelectedElement({ rotation: val })}
+                        />
                         <div className="grid grid-cols-4 gap-2 pt-1">
                           {[0, 90, 180, 270].map((deg) => (
                             <button

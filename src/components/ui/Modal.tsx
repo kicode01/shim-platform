@@ -52,9 +52,9 @@ export function Modal({
   closeOnBackdrop,
   closeOnEscape,
   maxWidth,
-  panelClassName = "w-full max-w-lg rounded-2xl bg-white border border-espresso-900/15 shadow-2xl overflow-hidden",
+  panelClassName = "w-full max-w-lg rounded-[24px] bg-white border border-espresso-900/12 shim-overlay-panel overflow-hidden",
   zIndexClass = "z-[110]",
-  backdropClassName = "bg-espresso-950/70 backdrop-blur-sm",
+  backdropClassName = "bg-espresso-950/55 backdrop-blur-[6px]",
   initialFocusRef,
 }: ModalProps) {
   const isVisible = Boolean(open ?? isOpen);
@@ -146,7 +146,7 @@ export function BottomSheet({
   onClose,
   children,
   ariaLabel = "Menu",
-  panelClassName = "w-full rounded-t-2xl bg-espresso-900 border-t border-white/10 text-parchment-100 p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl",
+  panelClassName = "w-full rounded-t-[24px] bg-espresso-900 border-t border-white/12 text-parchment-100 p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shim-overlay-dark",
   zIndexClass = "z-[105]",
 }: BottomSheetProps) {
   const mounted = useSyncExternalStore(subscribeNoop, getClientMounted, getServerMounted);

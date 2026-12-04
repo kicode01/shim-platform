@@ -7,6 +7,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Mail, Key, ShieldAlert, ArrowLeft, Award, Check } from "lucide-react";
 import { AnimatedEyeIcon, AnimatedLoaderIcon, AnimatedLogInIcon } from "@/components/ui/AnimatedIcons";
+import { SmartField } from "@/components/ui/SmartField";
+import { isValidEmail } from "@/lib/validation";
 import {
   getHostSurface,
   getTargetSurfaceForRole,
@@ -248,7 +250,7 @@ export default function LoginPage() {
               <ArrowLeft size={14} aria-hidden="true" /> Back to Home
             </Link>
 
-            <div className="rounded-2xl border border-espresso-900/10 bg-white p-6 shadow-sm sm:p-8">
+            <div className="rounded-[24px] border border-espresso-900/10 bg-white p-6 shim-surface sm:p-8">
               <div className="mb-6">
                 <h2 className="mb-1 text-2xl font-bold tracking-tight text-ink-900">
                   Welcome Back
@@ -279,55 +281,66 @@ export default function LoginPage() {
               )}
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                <div>
-                  <label htmlFor="login-email" className={LABEL}>
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <Mail size={16} className={FIELD_ICON} aria-hidden="true" />
-                    <input
-                      id="login-email"
-                      type="email"
-                      autoComplete="email"
-                      spellCheck={false}
-                      className={FIELD}
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@example.com"
-                      required
-                    />
-                  </div>
-                </div>
+                <SmartField
+                  label="Email Address"
+                  htmlFor="login-email"
+                  leadingIcon={<Mail size={16} />}
+                  status={
+                    loading
+                      ? "checking"
+                      : email.trim().length > 0 && isValidEmail(email.trim())
+                        ? "valid"
+                        : "idle"
+                  }
+                >
+                  <input
+                    id="login-email"
+                    type="email"
+                    autoComplete="email"
+                    spellCheck={false}
+                    className="w-full bg-transparent py-2.5 pr-2 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    required
+                  />
+                </SmartField>
 
-                <div>
-                  <label htmlFor="login-password" className={LABEL}>
-                    Password
-                  </label>
-                  <div className="relative">
-                    <Key size={16} className={FIELD_ICON} aria-hidden="true" />
-                    <input
-                      id="login-password"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="current-password"
-                      className={`${FIELD} pr-10`}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      required
-                    />
+                <SmartField
+                  label="Password"
+                  htmlFor="login-password"
+                  leadingIcon={<Key size={16} />}
+                  status={loading ? "checking" : "idle"}
+                  trailingSlot={
                     <button
                       type="button"
                       data-compact
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-400 transition-colors hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30"
+                      className="rounded-md p-1 text-ink-400 transition-colors hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30"
                     >
                       <AnimatedEyeIcon visible={showPassword} size={16} />
                     </button>
-                  </div>
-                </div>
+                  }
+                >
+                  <input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    className="w-full bg-transparent py-2.5 pr-1 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    required
+                  />
+                </SmartField>
 
-                <button type="submit" className={SUBMIT} disabled={loading}>
+                <button
+                  type="submit"
+                  className={SUBMIT}
+                  style={{ boxShadow: "var(--shim-rim-copper)" }}
+                  disabled={loading}
+                >
                   {loading ? <AnimatedLoaderIcon size={18} /> : <AnimatedLogInIcon size={18} knockoutColor="#B55228" />}
                   <span>{loading ? "Signing in…" : "Sign In"}</span>
                 </button>

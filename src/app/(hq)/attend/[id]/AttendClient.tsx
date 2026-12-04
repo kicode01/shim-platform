@@ -5,7 +5,9 @@ import { Mail, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { SmartField } from "@/components/ui/SmartField";
 import { AnimatedCheckBadge } from "@/components/ui/AnimatedIcons";
+import { isValidEmail } from "@/lib/validation";
 
 const ATTENDEE_ROLE_OPTIONS = ["Speaker", "Participant", "Organizer", "Others"] as const;
 
@@ -273,13 +275,19 @@ export default function AttendClient({ event }: AttendClientProps) {
               )}
               
               <div className="space-y-5 bg-white p-6 sm:p-8 rounded-2xl border border-espresso-900/10 shadow-sm">
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="name"
-                    className="text-xs font-bold text-ink-600 uppercase tracking-wider"
-                  >
-                    Full Name *
-                  </label>
+                <SmartField
+                  label="Full Name *"
+                  htmlFor="name"
+                  hint="How it should appear on your certificate"
+                  status={
+                    isSubmitting
+                      ? "checking"
+                      : name.trim().length >= 2
+                        ? "valid"
+                        : "idle"
+                  }
+                  shellClassName="px-4"
+                >
                   <input
                     id="name"
                     type="text"
@@ -288,19 +296,23 @@ export default function AttendClient({ event }: AttendClientProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Jamie Cruz"
-                    className="w-full bg-parchment-50 border border-espresso-900/15 focus-visible:bg-white focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 rounded-xl text-ink-900 text-base px-4 py-3 focus:outline-none transition-colors placeholder:text-ink-400 disabled:opacity-50"
+                    className="w-full bg-transparent py-3 text-base text-ink-900 placeholder:text-ink-400 focus:outline-none disabled:opacity-50"
                     disabled={isSubmitting}
                   />
-                  <p className="text-xs text-ink-400 font-medium">How it should appear on your certificate</p>
-                </div>
+                </SmartField>
 
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="email"
-                    className="text-xs font-bold text-ink-600 uppercase tracking-wider"
-                  >
-                    Email Address *
-                  </label>
+                <SmartField
+                  label="Email Address *"
+                  htmlFor="email"
+                  status={
+                    isSubmitting
+                      ? "checking"
+                      : email.trim().length > 0 && isValidEmail(email.trim())
+                        ? "valid"
+                        : "idle"
+                  }
+                  shellClassName="px-4"
+                >
                   <input
                     id="email"
                     type="email"
@@ -310,10 +322,10 @@ export default function AttendClient({ event }: AttendClientProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full bg-parchment-50 border border-espresso-900/15 focus-visible:bg-white focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 rounded-xl text-ink-900 text-base px-4 py-3 focus:outline-none transition-colors placeholder:text-ink-400 disabled:opacity-50"
+                    className="w-full bg-transparent py-3 text-base text-ink-900 placeholder:text-ink-400 focus:outline-none disabled:opacity-50"
                     disabled={isSubmitting}
                   />
-                </div>
+                </SmartField>
 
                 <div className="flex flex-col gap-1.5">
                   <label

@@ -535,7 +535,7 @@ export default function CredentialsClient({
 
   return (
     <>
-      <div className="flex-1 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shadow-sm flex flex-col h-full min-h-0">
+      <div className="flex-1 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shim-surface flex flex-col h-full min-h-0">
         
         {/* Table Header & Controls */}
         <div className="p-4 sm:p-5 border-b border-espresso-900/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white">

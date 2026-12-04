@@ -154,10 +154,11 @@ export async function performFullLogoutRedirect(errorCode?: string): Promise<voi
   const currentSurface = getHostSurface(currentHost);
   const isCrossSubdomain =
     currentSurface === "studio" || currentSurface === "wallet";
-  const localLoginTarget = errorCode
-    ? `/login?error=${encodeURIComponent(errorCode)}`
-    : "/login";
+  const querySuffix = errorCode ? `?error=${encodeURIComponent(errorCode)}` : "";
+  const localLoginTarget = `/login${querySuffix}`;
   window.location.replace(
-    isCrossSubdomain ? `${getSurfaceOrigin("hq", currentHost)}/logout` : localLoginTarget
+    isCrossSubdomain
+      ? `${getSurfaceOrigin("hq", currentHost)}/logout${querySuffix}`
+      : localLoginTarget
   );
 }

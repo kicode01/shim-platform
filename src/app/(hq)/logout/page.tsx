@@ -13,7 +13,10 @@ export default function LogoutPage() {
         await signOutCurrentOrigin();
       } finally {
         if (active) {
-          window.location.replace("/login");
+          const errorCode = new URLSearchParams(window.location.search).get("error");
+          window.location.replace(
+            errorCode ? `/login?error=${encodeURIComponent(errorCode)}` : "/login"
+          );
         }
       }
     }

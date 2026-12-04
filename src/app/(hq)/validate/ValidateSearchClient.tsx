@@ -923,6 +923,7 @@ export default function ValidateSearchClient() {
                       checked={advancedMode}
                       onChange={setAdvancedMode}
                       tone="copper"
+                      surface="dark"
                       size="sm"
                       ariaLabel="Forensic Scan (OCR)"
                     />

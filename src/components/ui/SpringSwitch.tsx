@@ -11,6 +11,7 @@ export interface SpringSwitchProps {
   ariaLabel: string;
   size?: "sm" | "md";
   tone?: "emerald" | "copper";
+  surface?: "light" | "dark";
   className?: string;
 }
 
@@ -21,12 +22,17 @@ export function SpringSwitch({
   ariaLabel,
   size = "md",
   tone = "copper",
+  surface = "light",
   className = "",
 }: SpringSwitchProps) {
   const isSm = size === "sm";
   const trackClasses = isSm ? "h-5 w-9 p-0.5" : "h-6 w-11 p-0.5";
   const thumbClasses = isSm ? "h-4 w-4" : "h-5 w-5";
   const activeBg = tone === "emerald" ? "bg-emerald-500" : "bg-copper-600";
+  const inactiveBg =
+    surface === "dark"
+      ? "bg-white/15 ring-1 ring-inset ring-white/20"
+      : "bg-espresso-900/20";
 
   return (
     <button
@@ -42,7 +48,7 @@ export function SpringSwitch({
         "transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-500/50",
         "disabled:opacity-55 disabled:cursor-not-allowed",
         trackClasses,
-        checked ? activeBg : "bg-espresso-900/20",
+        checked ? activeBg : inactiveBg,
         checked ? "justify-end" : "justify-start",
         className,
       ].join(" ")}

@@ -13,7 +13,6 @@ import {
   History,
   Users,
   LifeBuoy,
-  Shield,
   MoreHorizontal,
   X,
 } from "lucide-react";
@@ -115,22 +114,7 @@ export default function Sidebar({
           }}
         />
 
-        <div className="relative z-10 p-3 py-4 lg:p-4 lg:py-6 flex-1 lg:flex-initial lg:sticky lg:top-0 min-w-[72px] lg:min-w-[216px]">
-          {/* Desktop Role Context Pill */}
-          <div className="hidden lg:flex items-center px-2 pb-4 mb-3 border-b border-white/10">
-            {userRole === "admin" ? (
-              <span className="w-full inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-parchment-50 bg-white/[0.06] border border-white/10 px-3 py-2 rounded-xl">
-                <Shield size={13} className="shrink-0 text-copper-400" aria-hidden="true" />
-                Admin Console
-              </span>
-            ) : (
-              <span className="w-full inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-parchment-200 bg-white/[0.06] border border-white/10 px-3 py-2 rounded-xl">
-                <Shield size={13} className="shrink-0 text-copper-400" aria-hidden="true" />
-                Organizer Studio
-              </span>
-            )}
-          </div>
-
+        <div className="relative z-10 p-3 py-4 lg:p-4 lg:py-5 flex-1 lg:flex-initial lg:sticky lg:top-0 min-w-[72px] lg:min-w-[216px]">
           {/* Desktop Navigation (all items) */}
           <nav className="hidden lg:flex space-y-1 flex-col">
             {navItems.map((item) => {

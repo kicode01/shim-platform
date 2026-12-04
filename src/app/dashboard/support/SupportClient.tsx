@@ -1,15 +1,13 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   X,
   Loader2,
   LifeBuoy,
   CheckCircle2,
-  RotateCcw,
   Calendar,
   UserCheck,
   UserX,
@@ -18,6 +16,10 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { Select } from "@/components/ui/Select";
+import { Modal } from "@/components/ui/Modal";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Button } from "@/components/ui/Button";
+import { AnimatedRefreshIcon } from "@/components/ui/AnimatedIcons";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   SUPPORT_ISSUE_TYPES,
@@ -39,9 +41,9 @@ const STATUS_DOT_CLASSES: Record<string, string> = {
 };
 
 const TYPE_BADGE_CLASSES: Record<string, string> = {
-  "Event Concern": "text-sky-700 bg-sky-50 border-sky-200/80",
-  "Account/Profile Typo": "text-indigo-700 bg-indigo-50 border-indigo-200/80",
-  Others: "text-zinc-700 bg-zinc-100 border-zinc-200/80",
+  "Event Concern": "text-amber-800 bg-amber-50 border-amber-200/80",
+  "Account/Profile Typo": "text-copper-700 bg-copper-50 border-copper-200/80",
+  Others: "text-ink-700 bg-parchment-100 border-espresso-900/10",
 };
 
 export default function SupportClient({
@@ -69,15 +71,6 @@ export default function SupportClient({
     if (type === "error") appToast.error(message);
     else appToast.success(message);
   };
-
-  useEffect(() => {
-    if (!editingNoteTicket) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !savingNote) setEditingNoteTicket(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [editingNoteTicket, savingNote]);
 
   const counts = useMemo(() => {
     let pending = 0;
@@ -288,9 +281,9 @@ export default function SupportClient({
         {isAdmin && ticket.issueType === "Account/Profile Typo" && (
           <Link
             href={`/dashboard/users?search=${encodeURIComponent(ticket.reporterEmail)}`}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-copper-50 hover:bg-copper-100 text-copper-700 border-copper-200 transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
           >
-            <ExternalLink size={12} />
+            <ExternalLink size={12} aria-hidden="true" />
             Edit User
           </Link>
         )}
@@ -301,13 +294,13 @@ export default function SupportClient({
             disabled={isUpdating}
             onClick={() => handleShareToggle(ticket)}
             title="Delegate ticket visibility to the event organizer even if attendee check-in is missing"
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap disabled:opacity-50 ${
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap disabled:opacity-50 ${
               ticket.sharedWithOrganizer
-                ? "bg-sky-50 hover:bg-sky-100 text-sky-700 border-sky-200"
-                : "bg-white hover:bg-zinc-100 text-zinc-600 border-zinc-200"
+                ? "bg-copper-50 hover:bg-copper-100 text-copper-700 border-copper-200"
+                : "bg-white hover:bg-parchment-100 text-ink-700 border-espresso-900/15"
             }`}
           >
-            <Share2 size={12} />
+            <Share2 size={12} aria-hidden="true" />
             <span>{ticket.sharedWithOrganizer ? "Shared" : "Share"}</span>
           </button>
         )}
@@ -315,9 +308,9 @@ export default function SupportClient({
         <button
           type="button"
           onClick={() => openNotesModal(ticket)}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-white hover:bg-zinc-100 text-zinc-600 border-zinc-200 transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-white hover:bg-parchment-100 text-ink-700 border-espresso-900/15 transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
         >
-          <MessageSquareText size={12} />
+          <MessageSquareText size={12} aria-hidden="true" />
           <span>{ticket.adminNotes ? "Edit Note" : "Note"}</span>
         </button>
 
@@ -327,18 +320,18 @@ export default function SupportClient({
           onClick={() =>
             handleStatusUpdate(ticket.id, isPending ? "Resolved" : "Pending")
           }
-          className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap disabled:opacity-50 ${
+          className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap disabled:opacity-50 shadow-sm ${
             isPending
-              ? "bg-zinc-900 hover:bg-zinc-800 text-white border-zinc-900"
-              : "bg-white hover:bg-zinc-100 text-zinc-700 border-zinc-200"
+              ? "bg-copper-600 hover:bg-copper-700 text-white border-copper-600"
+              : "bg-white hover:bg-parchment-100 text-ink-800 border-espresso-900/15"
           }`}
         >
           {isUpdating ? (
-            <Loader2 size={13} className="animate-spin" />
+            <Loader2 size={13} className="animate-spin" aria-hidden="true" />
           ) : isPending ? (
-            <CheckCircle2 size={13} />
+            <CheckCircle2 size={13} aria-hidden="true" />
           ) : (
-            <RotateCcw size={13} />
+            <AnimatedRefreshIcon size={13} />
           )}
           <span>{isPending ? "Resolve" : "Reopen"}</span>
         </button>
@@ -354,34 +347,21 @@ export default function SupportClient({
         <div className="px-4 sm:px-6 py-4 border-b border-espresso-900/10 bg-parchment-50 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             {/* Status Filter Pills */}
-            <div className="flex items-center gap-1 p-1 bg-parchment-100 border border-espresso-900/10 rounded-xl w-fit">
-              <button
-                type="button"
-                onClick={() => setStatusFilter("all")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all tabular-nums ${
-                  statusFilter === "all"
-                    ? "bg-white text-ink-900 shadow-sm"
-                    : "text-ink-600 hover:text-ink-900"
-                }`}
-              >
-                All ({counts.all})
-              </button>
-              {SUPPORT_STATUSES.map((statusOption) => (
-                <button
-                  key={statusOption}
-                  type="button"
-                  onClick={() => setStatusFilter(statusOption)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all tabular-nums ${
-                    statusFilter === statusOption
-                      ? "bg-white text-ink-900 shadow-sm"
-                      : "text-ink-600 hover:text-ink-900"
-                  }`}
-                >
-                  {statusOption} (
-                  {statusOption === "Pending" ? counts.pending : counts.resolved})
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              value={statusFilter}
+              onChange={setStatusFilter}
+              layoutId="support-status-filter"
+              variant="copper"
+              size="sm"
+              options={[
+                { value: "all", label: "All", count: counts.all },
+                ...SUPPORT_STATUSES.map((statusOption) => ({
+                  value: statusOption,
+                  label: statusOption,
+                  count: statusOption === "Pending" ? counts.pending : counts.resolved,
+                })),
+              ]}
+            />
 
             {isAdmin && (
               <div className="w-48">
@@ -548,14 +528,14 @@ export default function SupportClient({
                 {filteredTickets.map((ticket) => (
                   <div
                     key={ticket.id}
-                    className="border-b border-zinc-100 px-4 py-4 space-y-2.5"
+                    className="border-b border-espresso-900/10 px-4 py-4 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="font-semibold text-sm text-zinc-800 truncate">
+                        <div className="font-semibold text-sm text-ink-900 truncate">
                           {getDisplayUser(ticket)}
                         </div>
-                        <div className="text-xs text-zinc-500 truncate">
+                        <div className="text-xs text-ink-600 truncate">
                           {ticket.reporterEmail}
                         </div>
                       </div>
@@ -565,8 +545,8 @@ export default function SupportClient({
                     <div className="flex flex-wrap items-center gap-2">
                       {renderTypeBadge(ticket.issueType)}
                       {ticket.eventName && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-700 bg-zinc-100 border border-zinc-200/80 px-2 py-0.5 rounded max-w-full truncate">
-                          <Calendar size={11} className="shrink-0 text-zinc-500" />
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-700 bg-parchment-100 border border-espresso-900/10 px-2 py-0.5 rounded max-w-full truncate">
+                          <Calendar size={11} className="shrink-0 text-ink-500" aria-hidden="true" />
                           <span className="truncate">{ticket.eventName}</span>
                         </span>
                       )}
@@ -575,18 +555,18 @@ export default function SupportClient({
                     {renderVerificationBadges(ticket)}
 
                     {isAdmin && ticket.organizer && (
-                      <div className="text-[11px] font-medium text-zinc-500">
+                      <div className="text-[11px] font-medium text-ink-500">
                         Organizer: {ticket.organizer.name || ticket.organizer.email}
                       </div>
                     )}
 
-                    <p className="text-[13px] text-zinc-700 leading-relaxed whitespace-pre-wrap break-words">
+                    <p className="text-[13px] text-ink-800 leading-relaxed whitespace-pre-wrap break-words">
                       {ticket.description}
                     </p>
 
                     {ticket.adminNotes && (
-                      <div className="px-2.5 py-1.5 rounded-lg bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
-                        <span className="font-semibold text-zinc-700">Note: </span>
+                      <div className="px-2.5 py-1.5 rounded-lg bg-parchment-50 border border-espresso-900/10 text-xs text-ink-700">
+                        <span className="font-semibold text-ink-900">Note: </span>
                         {ticket.adminNotes}
                       </div>
                     )}
@@ -594,7 +574,7 @@ export default function SupportClient({
                     <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
                       <span
                         suppressHydrationWarning
-                        className="text-[11px] text-zinc-400 font-medium"
+                        className="text-[11px] text-ink-400 font-medium tabular-nums"
                       >
                         {formatTimestamp(ticket.createdAt)}
                       </span>
@@ -609,78 +589,74 @@ export default function SupportClient({
       </div>
 
       {/* Resolution Notes Modal */}
-      <AnimatePresence>
+      <Modal
+        isOpen={Boolean(editingNoteTicket)}
+        onClose={() => {
+          if (!savingNote) setEditingNoteTicket(null);
+        }}
+        closeOnBackdrop={!savingNote}
+        closeOnEscape={!savingNote}
+        maxWidth="max-w-md"
+        ariaLabelledBy="resolution-notes-modal-title"
+        panelClassName="bg-white rounded-2xl p-6 shadow-2xl border border-espresso-900/15"
+      >
         {editingNoteTicket && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso-950/60 backdrop-blur-sm overscroll-contain"
-            onClick={() => {
-              if (!savingNote) setEditingNoteTicket(null);
-            }}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="resolution-notes-modal-title"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl border border-espresso-900/15"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <h2 id="resolution-notes-modal-title" className="text-base font-bold text-ink-900">
-                  Resolution Notes
-                </h2>
-                <button
+          <>
+            <div className="flex items-center justify-between mb-3">
+              <h2 id="resolution-notes-modal-title" className="text-base font-bold text-ink-900">
+                Resolution Notes
+              </h2>
+              <button
+                type="button"
+                data-compact
+                aria-label="Close resolution notes dialog"
+                onClick={() => !savingNote && setEditingNoteTicket(null)}
+                className="p-1 text-ink-400 hover:text-ink-900 rounded-lg hover:bg-parchment-100 transition-colors"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <p className="text-xs text-ink-600 mb-3">
+              Add internal resolution notes for{" "}
+              <strong className="text-ink-900">
+                {editingNoteTicket.reporterEmail}
+              </strong>
+              .
+            </p>
+
+            <form onSubmit={handleSaveNotes} className="space-y-4">
+              <textarea
+                rows={4}
+                maxLength={2000}
+                value={noteDraft}
+                onChange={(e) => setNoteDraft(e.target.value)}
+                placeholder="Document how this concern was checked or resolved…"
+                className="w-full px-3 py-2 bg-parchment-50 border border-espresso-900/15 rounded-xl text-sm text-ink-900 focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 resize-none transition-colors"
+              />
+
+              <div className="flex justify-end gap-2">
+                <Button
                   type="button"
-                  data-compact
-                  aria-label="Close resolution notes dialog"
+                  variant="subtle"
+                  size="sm"
+                  disabled={savingNote}
                   onClick={() => setEditingNoteTicket(null)}
-                  className="p-1 text-ink-400 hover:text-ink-900 rounded-lg hover:bg-parchment-100"
                 >
-                  <X size={18} aria-hidden="true" />
-                </button>
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  loading={savingNote}
+                >
+                  Save Note
+                </Button>
               </div>
-              <p className="text-xs text-ink-600 mb-3">
-                Add internal resolution notes for{" "}
-                <strong className="text-ink-900">
-                  {editingNoteTicket.reporterEmail}
-                </strong>
-                .
-              </p>
-
-              <form onSubmit={handleSaveNotes} className="space-y-4">
-                <textarea
-                  rows={4}
-                  maxLength={2000}
-                  value={noteDraft}
-                  onChange={(e) => setNoteDraft(e.target.value)}
-                  placeholder="Document how this concern was checked or resolved…"
-                  className="w-full px-3 py-2 bg-white border border-espresso-900/15 rounded-xl text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 resize-none"
-                />
-
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditingNoteTicket(null)}
-                    className="px-4 py-2 text-xs font-semibold text-ink-700 bg-parchment-100 hover:bg-parchment-200 rounded-xl"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={savingNote}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-copper-600 hover:bg-copper-700 rounded-xl disabled:opacity-50 shadow-sm"
-                  >
-                    {savingNote && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
-                    Save Note
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </div>
+            </form>
+          </>
         )}
-      </AnimatePresence>
+      </Modal>
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import ShimLoader from "@/components/ShimLoader";
+import { DashboardOverviewSkeleton } from "@/components/ui/Skeleton";
 
 export default function DashboardLoading() {
-  return <ShimLoader />;
+  return <DashboardOverviewSkeleton />;
 }

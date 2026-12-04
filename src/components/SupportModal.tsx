@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useEffect, FormEvent } from "react";
-import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
-import { X, CheckCircle2, AlertCircle, Loader2, LifeBuoy, Send } from "lucide-react";
+import { X, AlertCircle, LifeBuoy } from "lucide-react";
 import { SUPPORT_ISSUE_TYPES, SupportIssueType } from "@/lib/support";
 import { Select } from "@/components/ui/Select";
+import { Modal } from "@/components/ui/Modal";
+import { Button } from "@/components/ui/Button";
+import { AnimatedCheckBadge, AnimatedSendIcon } from "@/components/ui/AnimatedIcons";
 
 export interface SupportEventOption {
   id: string;
@@ -44,19 +46,6 @@ export default function SupportModal({
       setReporterEmail((prev) => prev || session.user?.email || "");
     }
   }, [isOpen, session]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !submitting) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, submitting, onClose]);
-
-  if (!isOpen || typeof document === "undefined") return null;
 
   const resetForm = () => {
     setReporterName(session?.user?.name || "");
@@ -147,86 +136,76 @@ export default function SupportModal({
     return `${ev.name} (${formatted})`;
   };
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-espresso-950/75 backdrop-blur-sm overscroll-contain"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="support-modal-title"
-      onClick={handleClose}
+  return (
+    <Modal
+      open={isOpen}
+      onClose={handleClose}
+      locked={submitting}
+      ariaLabelledBy="support-modal-title"
+      zIndexClass="z-[200]"
+      backdropClassName="bg-espresso-950/75 backdrop-blur-sm"
+      panelClassName="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white text-ink-900 rounded-2xl border border-espresso-900/15 shadow-2xl p-6"
     >
-      <div
-        className="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white text-ink-900 rounded-2xl border border-espresso-900/15 shadow-2xl p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4 mb-5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-copper-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <LifeBuoy size={18} aria-hidden="true" />
-            </div>
-            <div>
-              <h2
-                id="support-modal-title"
-                className="text-lg font-bold text-ink-900 leading-snug"
-              >
-                Help &amp; Support
-              </h2>
-              <p className="text-xs text-ink-600 mt-0.5">
-                Report an account typo, raise an event concern, or send another inquiry.
-              </p>
-            </div>
+      <div className="flex items-start justify-between gap-4 mb-5">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-copper-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <LifeBuoy size={18} aria-hidden="true" />
           </div>
-
-          <button
-            type="button"
-            data-compact
-            onClick={handleClose}
-            disabled={submitting}
-            aria-label="Close support dialog"
-            className="p-1.5 rounded-lg text-ink-400 hover:text-ink-900 hover:bg-parchment-100 transition-colors"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
+          <div>
+            <h2
+              id="support-modal-title"
+              className="text-lg font-bold text-ink-900 leading-snug"
+            >
+              Help &amp; Support
+            </h2>
+            <p className="text-xs text-ink-600 mt-0.5">
+              Report an account typo, raise an event concern, or send another inquiry.
+            </p>
+          </div>
         </div>
 
-        {submittedId ? (
-          <div className="py-6 text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
-              <CheckCircle2 size={24} aria-hidden="true" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-ink-900">
-                Support Ticket Submitted
-              </h3>
-              <p className="text-sm text-ink-600 max-w-sm mx-auto">
-                Your concern has been queued for our administrators with status{" "}
-                <span className="font-semibold text-amber-700">Pending</span>.
-              </p>
-              {submittedId !== "submitted" && (
-                <p className="text-[11px] font-mono text-ink-500 pt-1">
-                  Ticket ID: {submittedId}
-                </p>
-              )}
-            </div>
+        <button
+          type="button"
+          data-compact
+          onClick={handleClose}
+          disabled={submitting}
+          aria-label="Close support dialog"
+          className="p-1.5 rounded-lg text-ink-400 hover:text-ink-900 hover:bg-parchment-100 transition-colors"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
 
-            <div className="flex items-center justify-center gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={resetForm}
-                className="px-4 py-2 rounded-xl border border-espresso-900/15 bg-white hover:bg-parchment-50 text-xs font-semibold text-ink-700 transition-colors"
-              >
-                Submit Another
-              </button>
-              <button
-                type="button"
-                onClick={handleClose}
-                className="px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-700 text-xs font-semibold text-white transition-colors"
-              >
-                Done
-              </button>
-            </div>
+      {submittedId ? (
+        <div className="py-6 text-center space-y-4">
+          <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
+            <AnimatedCheckBadge size={26} />
           </div>
-        ) : (
+          <div className="space-y-1">
+            <h3 className="text-base font-bold text-ink-900">
+              Support Ticket Submitted
+            </h3>
+            <p className="text-sm text-ink-600 max-w-sm mx-auto">
+              Your concern has been queued for our administrators with status{" "}
+              <span className="font-semibold text-amber-700">Pending</span>.
+            </p>
+            {submittedId !== "submitted" && (
+              <p className="text-[11px] font-mono text-ink-500 pt-1">
+                Ticket ID: {submittedId}
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center justify-center gap-2.5 pt-2">
+            <Button variant="secondary" size="sm" onClick={resetForm}>
+              Submit Another
+            </Button>
+            <Button variant="primary" size="sm" onClick={handleClose}>
+              Done
+            </Button>
+          </div>
+        </div>
+      ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
@@ -379,37 +358,28 @@ export default function SupportModal({
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-espresso-900/10">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={handleClose}
                 disabled={submitting}
-                className="px-4 py-2 rounded-xl border border-espresso-900/15 bg-white hover:bg-parchment-50 text-xs font-semibold text-ink-700 transition-colors"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 id="submitSupportBtn"
                 type="submit"
-                disabled={submitting}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-700 disabled:opacity-60 text-xs font-semibold text-white transition-colors shadow-sm"
+                variant="primary"
+                size="sm"
+                loading={submitting}
+                className="group"
               >
-                {submitting ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                    <span>Submitting…</span>
-                  </>
-                ) : (
-                  <>
-                    <Send size={14} aria-hidden="true" />
-                    <span>Submit Concern</span>
-                  </>
-                )}
-              </button>
+                {!submitting && <AnimatedSendIcon size={13} />}
+                <span>{submitting ? "Submitting…" : "Submit Concern"}</span>
+              </Button>
             </div>
           </form>
         )}
-      </div>
-    </div>,
-    document.body
+    </Modal>
   );
 }

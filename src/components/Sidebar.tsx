@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   LayoutDashboard,
   Stamp,
@@ -17,6 +17,8 @@ import {
   X,
 } from "lucide-react";
 import { canAccessDashboardPage, DashboardGateKey } from "@/lib/permissions";
+import { BottomSheet } from "@/components/ui/Modal";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
 interface NavItemConfig {
   gate: DashboardGateKey;
@@ -47,24 +49,10 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     setMoreOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMoreOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [moreOpen]);
 
   const navItems = ALL_NAV_ITEMS.filter((item) =>
     canAccessDashboardPage(userRole, allowedPages, item.gate)
@@ -98,7 +86,7 @@ export default function Sidebar({
     <>
       <aside
         aria-label="Workspace navigation"
-        className={`mob-tabbar relative flex-shrink-0 border-white/10 bg-espresso-900 text-parchment-100 flex flex-col self-stretch z-40 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] overflow-hidden ${
+        className={`mob-tabbar relative flex-shrink-0 border-white/10 bg-espresso-900 text-parchment-100 flex flex-col self-stretch z-40 transition-[width,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] overflow-hidden ${
           isStudioMode
             ? "mob-tabbar-off w-0 border-r-0 opacity-0"
             : "w-[72px] lg:w-[216px] border-r opacity-100"
@@ -115,7 +103,7 @@ export default function Sidebar({
         />
 
         <div className="relative z-10 p-3 py-4 lg:p-4 lg:py-5 flex-1 lg:flex-initial lg:sticky lg:top-0 min-w-[72px] lg:min-w-[216px]">
-          {/* Desktop Navigation (all items) */}
+          {/* Desktop Navigation (spring active indicator) */}
           <nav className="hidden lg:flex space-y-1 flex-col">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -126,17 +114,25 @@ export default function Sidebar({
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400 ${
+                  className={`relative z-0 flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400 active:scale-[0.98] ${
                     isActive
-                      ? "bg-gradient-to-r from-copper-600 to-copper-500 text-white font-semibold shadow-sm"
+                      ? "text-white font-semibold"
                       : "text-parchment-200/75 hover:text-white hover:bg-white/[0.06]"
                   }`}
                   title={item.label}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="shim-sidebar-active"
+                      transition={SPRING_SNAPPY}
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-r from-copper-600 to-copper-500 shadow-sm [box-shadow:0_2px_8px_rgba(181,82,40,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]"
+                    />
+                  )}
                   <Icon
                     size={17}
                     aria-hidden="true"
-                    className={`shrink-0 transition-colors duration-200 ${
+                    className={`shrink-0 transition-colors duration-150 ${
                       isActive
                         ? "text-white"
                         : "text-parchment-300/60 group-hover:text-parchment-50"
@@ -162,13 +158,21 @@ export default function Sidebar({
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative flex items-center justify-center rounded-xl transition-colors duration-150 ${
+                  className={`relative z-0 flex items-center justify-center rounded-xl transition-colors duration-150 ${
                     isActive
-                      ? "bg-copper-600/20 text-copper-400 font-semibold"
+                      ? "text-copper-400 font-semibold"
                       : "text-parchment-200/70 hover:text-white"
                   }`}
                   title={item.label}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="shim-mobile-tab-active"
+                      transition={SPRING_SNAPPY}
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 rounded-xl bg-copper-600/20"
+                    />
+                  )}
                   <Icon
                     size={18}
                     aria-hidden="true"
@@ -205,63 +209,53 @@ export default function Sidebar({
         </div>
       </aside>
 
-      {/* Mobile Overflow Bottom Sheet Drawer */}
-      {mounted &&
-        moreOpen &&
-        needsMoreDrawer &&
-        createPortal(
-          <div
-            className="lg:hidden fixed inset-0 z-[105] bg-espresso-950/60 backdrop-blur-sm flex items-end overscroll-contain"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setMoreOpen(false);
-            }}
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label="More navigation sections"
-              className="w-full rounded-t-2xl bg-espresso-900 text-parchment-50 border-t border-white/10 p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl animate-in fade-in"
+      {/* Mobile Overflow Bottom Sheet Drawer (Smooth Spring Slide-Up/Down) */}
+      {needsMoreDrawer && (
+        <BottomSheet
+          open={moreOpen}
+          onClose={() => setMoreOpen(false)}
+          ariaLabel="More navigation sections"
+          panelClassName="lg:hidden w-full rounded-t-2xl bg-espresso-900 text-parchment-50 border-t border-white/10 p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl"
+        >
+          <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3" aria-hidden="true" />
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+            <span className="text-xs font-bold uppercase tracking-wider text-parchment-200/80">
+              {userRole === "admin" ? "Admin Console" : "Organizer Studio"}
+            </span>
+            <button
+              type="button"
+              data-compact
+              onClick={() => setMoreOpen(false)}
+              aria-label="Close navigation menu"
+              className="p-1.5 rounded-lg text-parchment-200/70 hover:text-white hover:bg-white/10 transition-colors"
             >
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
-                <span className="text-xs font-bold uppercase tracking-wider text-parchment-200/80">
-                  {userRole === "admin" ? "Admin Console" : "Organizer Studio"}
-                </span>
-                <button
-                  type="button"
-                  data-compact
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {mobileOverflowItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = isItemActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
                   onClick={() => setMoreOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="p-1.5 rounded-lg text-parchment-200/70 hover:text-white hover:bg-white/10 transition-colors"
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-colors active:scale-[0.98] ${
+                    isActive
+                      ? "bg-copper-600 text-white font-semibold"
+                      : "bg-white/[0.05] text-parchment-100 hover:bg-white/10"
+                  }`}
                 >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {mobileOverflowItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = isItemActive(item);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMoreOpen(false)}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-colors ${
-                        isActive
-                          ? "bg-copper-600 text-white font-semibold"
-                          : "bg-white/[0.05] text-parchment-100 hover:bg-white/10"
-                      }`}
-                    >
-                      <Icon size={18} aria-hidden="true" className="shrink-0" />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+                  <Icon size={18} aria-hidden="true" className="shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </BottomSheet>
+      )}
     </>
   );
 }

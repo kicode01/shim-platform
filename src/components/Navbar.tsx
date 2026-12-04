@@ -172,7 +172,8 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
           : surface === "studio"
             ? ".studio"
             : null;
-  const isDarkHeader = isLandingMode || isValidateMode;
+  const isDarkHeader =
+    isLandingMode || isValidateMode || (!isDashboardMode && !isPortalMode);
   const workspaceHref = getWorkspaceHref(userRole, host);
   const workspaceLabel =
     userRole === "member"
@@ -231,9 +232,9 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
         aria-expanded={accountMenuOpen}
         aria-label="Account menu"
         title={displayEmail || displayName}
-        className={`mob-avatar w-8 h-8 flex items-center justify-center font-bold text-xs shrink-0 rounded-xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40 ${
+        className={`mob-avatar w-8 h-8 flex items-center justify-center font-bold text-xs shrink-0 rounded-xl transition-[transform,background-color,box-shadow] duration-150 active:scale-[0.95] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40 ${
           accountMenuOpen
-            ? "bg-espresso-900 text-parchment-50 ring-2 ring-copper-600/30"
+            ? "bg-espresso-900 text-parchment-50 ring-2 ring-copper-600/35"
             : "bg-espresso-900 text-parchment-50 hover:bg-espresso-800"
         }`}
       >
@@ -248,14 +249,14 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
         {accountMenuOpen && (
           <motion.div
             role="menu"
-            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+            initial={{ opacity: 0, y: 6, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.97 }}
-            transition={{ duration: 0.14 }}
-            className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl z-50 text-left"
+            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+            className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-espresso-900/15 bg-white p-2 shadow-xl z-50 text-left origin-top-right"
           >
-            <div className="px-2.5 py-2 border-b border-zinc-100 mb-1.5 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-zinc-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="px-2.5 py-2 border-b border-espresso-900/10 mb-1.5 flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-espresso-900 text-parchment-50 flex items-center justify-center font-bold text-xs shrink-0">
                 <ProfileAvatarGlyph
                   avatarIcon={effectiveAvatarIcon}
                   name={effectiveName}
@@ -264,15 +265,15 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-zinc-900 truncate">
+                  <span className="text-xs font-semibold text-ink-900 truncate">
                     {displayName}
                   </span>
-                  <span className="shrink-0 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-700">
+                  <span className="shrink-0 rounded-md border border-espresso-900/10 bg-parchment-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-700">
                     {roleLabel}
                   </span>
                 </div>
                 {displayEmail && (
-                  <p className="mt-0.5 text-[11px] text-zinc-500 truncate">
+                  <p className="mt-0.5 text-[11px] text-ink-500 truncate">
                     {displayEmail}
                   </p>
                 )}
@@ -288,13 +289,13 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                   setAccountMenuOpen(false);
                   setProfileEditOpen(true);
                 }}
-                className="w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition-colors cursor-pointer disabled:opacity-60"
+                className="w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-ink-700 hover:bg-parchment-100 hover:text-ink-900 transition-colors cursor-pointer disabled:opacity-60"
               >
                 <span className="flex items-center gap-2.5">
-                  <SlidersHorizontal size={14} className="shrink-0 text-zinc-500" />
+                  <SlidersHorizontal size={14} className="shrink-0 text-copper-700" aria-hidden="true" />
                   <span>Edit profile</span>
                 </span>
-                <span className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">
+                <span className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-copper-50 text-copper-700 border border-copper-200">
                   Beta
                 </span>
               </button>
@@ -305,9 +306,9 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
               role="menuitem"
               disabled={signingOut}
               onClick={() => performSignOut()}
-              className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-red-700 hover:bg-red-50 transition-colors cursor-pointer disabled:opacity-60"
             >
-              <LogOut size={14} className="shrink-0" />
+              <LogOut size={14} className="shrink-0" aria-hidden="true" />
               <span>
                 {signingOut ? "Signing out..." : "Sign out"}
               </span>

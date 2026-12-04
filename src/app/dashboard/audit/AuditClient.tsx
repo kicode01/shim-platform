@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search, X, ExternalLink } from "lucide-react";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { formatAuditActor } from "@/lib/security";
 
 type AuditLogType = {
@@ -136,26 +137,15 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
     <div className="flex-1 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shadow-sm flex flex-col h-full min-h-0">
       {/* Table Header & Controls */}
       <div className="p-4 sm:p-5 border-b border-espresso-900/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white">
-        <div className="mob-filter-row flex bg-parchment-100 rounded-xl p-1 w-full sm:w-auto overflow-x-auto scrollbar-hide">
-          {filters.map((f) => {
-            const isActive = filter === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                data-compact
-                className={`relative px-3.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap rounded-lg transition-colors duration-150 ${
-                  isActive
-                    ? "bg-copper-600 text-white shadow-sm font-semibold"
-                    : "text-ink-600 hover:text-ink-900 hover:bg-white/60"
-                }`}
-                onClick={() => handleFilterChange(f)}
-              >
-                {f}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          value={filter}
+          onChange={handleFilterChange}
+          layoutId="audit-filter-tabs"
+          variant="copper"
+          size="sm"
+          className="mob-filter-row max-w-full overflow-x-auto scrollbar-hide"
+          options={filters.map((f) => ({ value: f, label: f }))}
+        />
 
         {/* Search with clear button */}
         <div className="relative w-full sm:w-64 lg:w-72">

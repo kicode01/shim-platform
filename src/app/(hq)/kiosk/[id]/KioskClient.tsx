@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Maximize2, Minimize2, ArrowLeft, Copy, Check, WifiOff } from "lucide-react";
+import { Maximize2, Minimize2, ArrowLeft, WifiOff } from "lucide-react";
 import Link from "next/link";
+import { AnimatedCopyIcon } from "@/components/ui/AnimatedIcons";
 
 interface KioskClientProps {
   eventId: string;
@@ -123,7 +124,7 @@ export default function KioskClient({ eventId, eventName, initialCount }: KioskC
       <div className="w-full px-4 sm:px-8 pt-5 pb-2 flex items-center justify-between gap-3 relative z-10">
         <Link
           href={`/dashboard/events/${eventId}`}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-parchment-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-parchment-100 transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
         >
           <ArrowLeft size={14} aria-hidden="true" />
           <span>Back to Event</span>
@@ -134,19 +135,10 @@ export default function KioskClient({ eventId, eventName, initialCount }: KioskC
             type="button"
             data-compact
             onClick={handleCopyLink}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-parchment-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-parchment-100 transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
           >
-            {copied ? (
-              <>
-                <Check size={14} className="text-emerald-400" aria-hidden="true" />
-                <span>Link Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy size={14} aria-hidden="true" />
-                <span>Copy Check-In Link</span>
-              </>
-            )}
+            <AnimatedCopyIcon copied={copied} size={14} className={copied ? "text-emerald-400" : ""} />
+            <span>{copied ? "Link Copied" : "Copy Check-In Link"}</span>
           </button>
 
           <button
@@ -154,7 +146,7 @@ export default function KioskClient({ eventId, eventName, initialCount }: KioskC
             data-compact
             onClick={toggleFullscreen}
             aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-xs font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-xs font-semibold text-white transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
           >
             {isFullscreen ? (
               <Minimize2 size={14} aria-hidden="true" />

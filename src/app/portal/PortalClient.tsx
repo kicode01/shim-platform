@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -12,19 +12,18 @@ import {
   Building2,
   ShieldCheck,
   Search,
-  Download,
-  Link2,
-  Loader2,
   LifeBuoy,
-  Copy,
   Ban,
   Clock,
 } from "lucide-react";
-import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import QRCode from "qrcode";
 import { useToast } from "@/components/ui/ToastProvider";
+import { Modal } from "@/components/ui/Modal";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Button } from "@/components/ui/Button";
+import { AnimatedCopyIcon, AnimatedDownloadIcon } from "@/components/ui/AnimatedIcons";
 import { downloadCertificatePdf } from "@/lib/pdf-export";
 import SupportModal, { type SupportEventOption } from "@/components/SupportModal";
 
@@ -144,21 +143,6 @@ export default function PortalClient({
   const [downloadingPass, setDownloadingPass] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-
-  const isMounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  );
-
-  useEffect(() => {
-    if (!showQR) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowQR(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showQR]);
 
   const marks = useMemo(() => {
     const map = new Map<string, number>();
@@ -392,11 +376,11 @@ export default function PortalClient({
                     <span className="font-mono text-xs font-semibold tracking-[0.12em] uppercase">
                       {user.membershipId}
                     </span>
-                    {copied === "id" ? (
-                      <Check size={12} className="text-emerald-600" aria-hidden="true" />
-                    ) : (
-                      <Copy size={12} className="text-ink-400 group-hover:text-copper-700" aria-hidden="true" />
-                    )}
+                    <AnimatedCopyIcon
+                      copied={copied === "id"}
+                      size={12}
+                      className={copied === "id" ? "text-emerald-600" : "text-ink-400 group-hover:text-copper-700"}
+                    />
                   </button>
                   <span className="text-ink-400" aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
@@ -408,30 +392,32 @@ export default function PortalClient({
             </div>
 
             <div className="shrink-0 flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-              <button
+              <Button
                 type="button"
+                variant="primary"
                 onClick={() => setShowQR(true)}
-                className="inline-flex items-center justify-center gap-2 bg-copper-600 hover:bg-copper-700 text-white rounded-xl px-4 h-10 active:translate-y-px transition-all shadow-sm text-sm font-semibold"
+                className="px-4 h-10"
               >
                 <QRGlyph size={14} />
                 <span>Check-In Pass</span>
-              </button>
+              </Button>
               <Link
                 href="/validate"
-                className="group inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-ink-800 hover:text-ink-900 border border-espresso-900/15 bg-white rounded-xl px-4 h-10 hover:bg-parchment-50 transition-colors shadow-sm"
+                className="group inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-ink-800 hover:text-ink-900 border border-espresso-900/15 bg-white rounded-xl px-4 h-10 hover:bg-parchment-100 transition-[background-color,color,transform] duration-150 active:scale-[0.97] shadow-sm"
               >
                 <span>Verify</span>
                 <ArrowUpRight size={14} strokeWidth={2} className="text-ink-400 group-hover:text-copper-700 transition-colors" aria-hidden="true" />
               </Link>
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 onClick={() => setShowSupport(true)}
-                className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-ink-600 hover:text-ink-900 border border-espresso-900/15 bg-parchment-50 hover:bg-parchment-100 rounded-xl px-3.5 h-10 transition-colors"
+                className="px-3.5 h-10"
                 title="Contact Help & Support"
               >
-                <LifeBuoy size={15} aria-hidden="true" />
+                <LifeBuoy size={15} className="text-copper-600" aria-hidden="true" />
                 <span>Help</span>
-              </button>
+              </Button>
             </div>
           </div>
         </motion.section>
@@ -487,30 +473,19 @@ export default function PortalClient({
 
             {certificates.length > 0 && (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-1 p-1 bg-parchment-100 border border-espresso-900/10 rounded-xl w-fit">
-                  {(
-                    [
-                      { key: "all", label: `All (${statusCounts.all})` },
-                      { key: "valid", label: `Valid (${statusCounts.valid})` },
-                      { key: "expired", label: `Expired (${statusCounts.expired})` },
-                      { key: "revoked", label: `Revoked (${statusCounts.revoked})` },
-                    ] as const
-                  ).map((pill) => (
-                    <button
-                      key={pill.key}
-                      type="button"
-                      data-compact
-                      onClick={() => setStatusFilter(pill.key)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors tabular-nums ${
-                        statusFilter === pill.key
-                          ? "bg-white text-ink-900 shadow-sm"
-                          : "text-ink-600 hover:text-ink-900"
-                      }`}
-                    >
-                      {pill.label}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  layoutId="portal-status-filter"
+                  variant="copper"
+                  size="sm"
+                  options={[
+                    { value: "all", label: "All", count: statusCounts.all },
+                    { value: "valid", label: "Valid", count: statusCounts.valid },
+                    { value: "expired", label: "Expired", count: statusCounts.expired },
+                    { value: "revoked", label: "Revoked", count: statusCounts.revoked },
+                  ]}
+                />
 
                 <div className="relative w-full sm:w-64">
                   <Search
@@ -657,14 +632,10 @@ export default function PortalClient({
                         data-compact
                         onClick={() => handleDownloadPdf(cert)}
                         disabled={isDownloading}
-                        className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-parchment-100 hover:bg-parchment-200 text-ink-900 border border-espresso-900/10 transition-colors disabled:opacity-60"
+                        className="group/dl inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-parchment-100 text-ink-800 border border-espresso-900/15 shadow-sm transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-60"
                         title="Download PDF certificate"
                       >
-                        {isDownloading ? (
-                          <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Download size={13} aria-hidden="true" />
-                        )}
+                        <AnimatedDownloadIcon loading={isDownloading} size={13} />
                         <span>{isDownloading ? "Exporting…" : "PDF"}</span>
                       </button>
 
@@ -675,20 +646,20 @@ export default function PortalClient({
                           const verifyUrl = `${window.location.origin}/validate?id=${encodeURIComponent(cert.id)}`;
                           void copyText(verifyUrl, `link-${cert.id}`, "Verification link copied.");
                         }}
-                        className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-parchment-50 text-ink-700 border border-espresso-900/15 transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-parchment-100 text-ink-800 border border-espresso-900/15 shadow-sm transition-[background-color,transform] duration-150 active:scale-[0.97]"
                         title="Copy public verification link"
                       >
-                        {copied === `link-${cert.id}` ? (
-                          <Check size={13} className="text-emerald-600" aria-hidden="true" />
-                        ) : (
-                          <Link2 size={13} aria-hidden="true" />
-                        )}
+                        <AnimatedCopyIcon
+                          copied={copied === `link-${cert.id}`}
+                          size={13}
+                          className={copied === `link-${cert.id}` ? "text-emerald-600" : ""}
+                        />
                         <span>{copied === `link-${cert.id}` ? "Copied" : "Copy Link"}</span>
                       </button>
 
                       <Link
                         href={`/validate?id=${encodeURIComponent(cert.id)}`}
-                        className="inline-flex items-center justify-center gap-1 h-9 px-3 rounded-xl text-xs font-semibold bg-copper-600 hover:bg-copper-700 text-white transition-colors shadow-sm"
+                        className="inline-flex items-center justify-center gap-1 h-9 px-3.5 rounded-xl text-xs font-semibold bg-copper-600 hover:bg-copper-700 text-white transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm"
                       >
                         <span>Open</span>
                         <ArrowUpRight size={13} aria-hidden="true" />
@@ -749,135 +720,108 @@ export default function PortalClient({
           )}
       </div>
 
-      {/* Check-In Pass Modal (AnimatePresence properly wraps conditional mount) */}
-      {isMounted
-        ? createPortal(
-            <AnimatePresence>
-              {showQR && (
-                <motion.div
-                  key="checkin-pass-backdrop"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-espresso-950/75 backdrop-blur-sm overscroll-contain"
-                  onClick={() => setShowQR(false)}
-                >
-                  <motion.div
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="checkin-pass-title"
-                    initial={{ opacity: 0, scale: 0.96, y: 10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96, y: 10 }}
-                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                    onClick={(e) => e.stopPropagation()}
-                    className="w-full max-w-[420px] max-h-[calc(100vh-2rem)] overflow-y-auto"
-                  >
-                    <div className="bg-white border border-espresso-900/15 rounded-2xl shadow-2xl overflow-hidden">
-                      <div className="flex items-center justify-between px-5 py-3.5 border-b border-espresso-900/10 bg-parchment-50">
-                        <div className="flex items-center gap-2">
-                          <IsometricMark size={13} className="text-copper-700" />
-                          <h2
-                            id="checkin-pass-title"
-                            className="text-xs font-bold tracking-widest uppercase text-ink-700"
-                          >
-                            Check-In Pass
-                          </h2>
-                        </div>
-                        <button
-                          type="button"
-                          data-compact
-                          onClick={() => setShowQR(false)}
-                          className="p-1 rounded-lg text-ink-500 hover:text-ink-900 hover:bg-parchment-200/70 transition-colors"
-                          aria-label="Close check-in pass"
-                        >
-                          <X size={16} aria-hidden="true" />
-                        </button>
-                      </div>
+      {/* Check-In Pass Modal */}
+      <Modal
+        isOpen={showQR}
+        onClose={() => setShowQR(false)}
+        maxWidth="max-w-[420px]"
+        ariaLabelledBy="checkin-pass-title"
+        panelClassName="bg-white border border-espresso-900/15 rounded-2xl shadow-2xl overflow-hidden max-h-[calc(100vh-2rem)] overflow-y-auto"
+      >
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-espresso-900/10 bg-parchment-50">
+          <div className="flex items-center gap-2">
+            <IsometricMark size={13} className="text-copper-700" />
+            <h2
+              id="checkin-pass-title"
+              className="text-xs font-bold tracking-widest uppercase text-ink-700"
+            >
+              Check-In Pass
+            </h2>
+          </div>
+          <button
+            type="button"
+            data-compact
+            onClick={() => setShowQR(false)}
+            className="p-1 rounded-lg text-ink-500 hover:text-ink-900 hover:bg-parchment-200/70 transition-colors"
+            aria-label="Close check-in pass"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
 
-                      <div className="bg-espresso-950 relative overflow-hidden">
-                        <div
-                          className="absolute inset-0 opacity-[0.06] pointer-events-none"
-                          style={{
-                            backgroundImage:
-                              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-                            backgroundSize: "24px 24px",
-                          }}
-                        />
-                        <span className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-copper-500/60" aria-hidden="true" />
-                        <span className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-copper-500/60" aria-hidden="true" />
+        <div className="bg-espresso-950 relative overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-[0.06] pointer-events-none"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+            }}
+          />
+          <span className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-copper-500/60" aria-hidden="true" />
+          <span className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-copper-500/60" aria-hidden="true" />
 
-                        <div className="relative z-10 p-6 flex flex-col items-center">
-                          {/* High-contrast 208px QR code on crisp white plate for reliable door scanning */}
-                          <div className="bg-white p-4 rounded-2xl shadow-lg">
-                            <QRCodeSVG
-                              value={user.membershipId}
-                              size={208}
-                              level="H"
-                              includeMargin={false}
-                              fgColor="#120E0C"
-                              bgColor="#FFFFFF"
-                            />
-                          </div>
+          <div className="relative z-10 p-6 flex flex-col items-center">
+            {/* High-contrast 208px QR code on crisp white plate for reliable door scanning */}
+            <div className="bg-white p-4 rounded-2xl shadow-lg">
+              <QRCodeSVG
+                value={user.membershipId}
+                size={208}
+                level="H"
+                includeMargin={false}
+                fgColor="#120E0C"
+                bgColor="#FFFFFF"
+              />
+            </div>
 
-                          <div className="mt-5 w-full">
-                            <div className="text-[10px] font-bold tracking-widest uppercase text-parchment-300/80 mb-0.5">
-                              Holder
-                            </div>
-                            <div className="text-white text-base font-bold tracking-tight truncate">
-                              {user.name}
-                            </div>
-                          </div>
+            <div className="mt-5 w-full">
+              <div className="text-[10px] font-bold tracking-widest uppercase text-parchment-300/80 mb-0.5">
+                Holder
+              </div>
+              <div className="text-white text-base font-bold tracking-tight truncate">
+                {user.name}
+              </div>
+            </div>
 
-                          <button
-                            type="button"
-                            data-compact
-                            onClick={() =>
-                              copyText(user.membershipId, "modal", "Membership ID copied.")
-                            }
-                            className="mt-4 w-full flex items-center justify-between border-t border-white/15 pt-3.5 group"
-                          >
-                            <span className="font-mono text-xs tracking-[0.16em] text-parchment-100 group-hover:text-white transition-colors break-all pr-3">
-                              {user.membershipId}
-                            </span>
-                            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-copper-300 group-hover:text-copper-200 transition-colors shrink-0">
-                              {copied === "modal" ? "Copied" : "Copy"}
-                            </span>
-                          </button>
-                        </div>
-                      </div>
+            <button
+              type="button"
+              data-compact
+              onClick={() =>
+                copyText(user.membershipId, "modal", "Membership ID copied.")
+              }
+              className="mt-4 w-full flex items-center justify-between border-t border-white/15 pt-3.5 group"
+            >
+              <span className="font-mono text-xs tracking-[0.16em] text-parchment-100 group-hover:text-white transition-colors break-all pr-3">
+                {user.membershipId}
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-copper-300 group-hover:text-copper-200 transition-colors shrink-0">
+                <AnimatedCopyIcon copied={copied === "modal"} size={12} className={copied === "modal" ? "text-emerald-400" : ""} />
+                {copied === "modal" ? "Copied" : "Copy"}
+              </span>
+            </button>
+          </div>
+        </div>
 
-                      <div className="px-5 py-4 space-y-3 bg-white">
-                        <p className="text-xs leading-relaxed text-ink-600">
-                          Present this pass at event check-in. Every credential issued to{" "}
-                          <span className="text-ink-900 font-semibold font-mono">
-                            {user.membershipId}
-                          </span>{" "}
-                          appears in your wallet automatically.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={handleDownloadPassPng}
-                          disabled={downloadingPass}
-                          className="w-full h-10 rounded-xl bg-copper-600 hover:bg-copper-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60"
-                        >
-                          {downloadingPass ? (
-                            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-                          ) : (
-                            <Download size={14} aria-hidden="true" />
-                          )}
-                          <span>{downloadingPass ? "Generating PNG…" : "Download Pass (PNG)"}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                </motion.div>
-              )}
-            </AnimatePresence>,
-            document.body
-          )
-        : null}
+        <div className="px-5 py-4 space-y-3 bg-white">
+          <p className="text-xs leading-relaxed text-ink-600">
+            Present this pass at event check-in. Every credential issued to{" "}
+            <span className="text-ink-900 font-semibold font-mono">
+              {user.membershipId}
+            </span>{" "}
+            appears in your wallet automatically.
+          </p>
+          <Button
+            type="button"
+            variant="primary"
+            onClick={handleDownloadPassPng}
+            disabled={downloadingPass}
+            className="w-full h-10 text-xs"
+          >
+            <AnimatedDownloadIcon loading={downloadingPass} size={14} />
+            <span>{downloadingPass ? "Generating PNG…" : "Download Pass (PNG)"}</span>
+          </Button>
+        </div>
+      </Modal>
 
       <SupportModal
         isOpen={showSupport}

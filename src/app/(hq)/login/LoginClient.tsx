@@ -5,7 +5,8 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { LogIn, Mail, Key, ShieldAlert, ArrowLeft, Eye, EyeOff, Loader2, Award, Check } from "lucide-react";
+import { LogIn, Mail, Key, ShieldAlert, ArrowLeft, Loader2, Award, Check } from "lucide-react";
+import { AnimatedEyeIcon } from "@/components/ui/AnimatedIcons";
 import {
   getHostSurface,
   getTargetSurfaceForRole,
@@ -38,7 +39,7 @@ const LABEL = "mb-1.5 block text-sm font-medium text-ink-700";
 
 const SUBMIT =
   "mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-copper-600 py-2.5 text-sm font-semibold " +
-  "text-white transition-colors hover:bg-copper-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm " +
+  "text-white transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-copper-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40";
 
 const LINK = "font-semibold text-copper-600 hover:text-copper-700 hover:underline";
@@ -321,7 +322,7 @@ export default function LoginPage() {
                       aria-label={showPassword ? "Hide password" : "Show password"}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-ink-400 transition-colors hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30"
                     >
-                      {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                      <AnimatedEyeIcon visible={showPassword} size={16} />
                     </button>
                   </div>
                 </div>
@@ -351,7 +352,7 @@ export default function LoginPage() {
                           type="button"
                           data-compact
                           onClick={() => handleDemoFill(acct)}
-                          className={`rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30 ${
+                          className={`rounded-xl border px-2.5 py-2 text-xs font-semibold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30 ${
                             isFilled
                               ? "border-copper-600 bg-copper-50 text-copper-700"
                               : "border-espresso-900/10 bg-parchment-50 text-ink-700 hover:border-copper-500/40 hover:bg-copper-50/50"

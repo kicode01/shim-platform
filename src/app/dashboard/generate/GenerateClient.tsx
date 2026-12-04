@@ -3,6 +3,9 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Select } from "@/components/ui/Select";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { IssuePageSkeleton } from "@/components/ui/Skeleton";
+import { AnimatedDownloadIcon } from "@/components/ui/AnimatedIcons";
 import { useToast } from "@/components/ui/ToastProvider";
 import Papa from "papaparse";
 import { 
@@ -493,13 +496,13 @@ function GenerateCertificatesContent() {
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full">
         <Link href="/dashboard/templates/new" className="flex-1 btn-secondary">
-          <Plus size={16} /> New
+          <Plus size={15} aria-hidden="true" /> New
         </Link>
         {selectedTemplate && (
-          <Link href={`/dashboard/templates/${selectedTemplate.id}`} className="flex-1 btn-primary">
-            Edit
+          <Link href={`/dashboard/templates/${selectedTemplate.id}`} className="flex-1 btn-secondary">
+            Edit Template
           </Link>
         )}
       </div>
@@ -529,17 +532,17 @@ function GenerateCertificatesContent() {
 
   const livePreviewBlock = (
     <div className={`flex-col h-full min-h-0 ${mobileViewTab === "preview" ? "flex" : "hidden xl:flex"}`}>
-      <div className="bg-white border border-zinc-200 rounded-xl p-4 sm:p-6 flex-1 flex flex-col relative min-h-0 overflow-hidden shadow-sm">
-        <div className="flex justify-between items-center mb-4 pb-4 border-b border-zinc-100 shrink-0">
+      <div className="bg-white border border-espresso-900/10 rounded-2xl p-4 sm:p-6 flex-1 flex flex-col relative min-h-0 overflow-hidden shadow-sm">
+        <div className="flex justify-between items-center mb-4 pb-4 border-b border-espresso-900/10 shrink-0">
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-semibold text-zinc-700">
+            <h3 className="text-lg font-semibold text-ink-900">
               Preview
             </h3>
-            <span className="text-[11px] font-mono font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-0.5 rounded-md border border-zinc-200/70">
+            <span className="text-[11px] font-mono font-semibold text-ink-600 bg-parchment-100 px-2.5 py-0.5 rounded-md border border-espresso-900/10">
               ID: {singleSuccess?.id || "PENDING-ISSUE"}
             </span>
           </div>
-          <span className="text-xs font-medium text-zinc-600 bg-zinc-100 px-3 py-1 rounded-full hidden sm:inline-block">
+          <span className="text-xs font-medium text-ink-700 bg-parchment-100 border border-espresso-900/10 px-3 py-1 rounded-full hidden sm:inline-block">
             {(parsedPreviewDesign as any)?.orientation === "portrait" ? "A4 Portrait" : "A4 Landscape"}
           </span>
         </div>
@@ -587,26 +590,28 @@ function GenerateCertificatesContent() {
           </div>
         </div>
 
-        <div className="flex justify-between items-center mt-4 pt-4 border-t border-zinc-100 shrink-0 min-h-[32px]">
-          <div className="text-xs font-medium text-zinc-500">
+        <div className="flex justify-between items-center mt-4 pt-4 border-t border-espresso-900/10 shrink-0 min-h-[32px]">
+          <div className="text-xs font-medium text-ink-500">
             Note: Certificates receive a unique ledger ID and cryptographic hash upon issuance.
           </div>
           {mode === "bulk" && csvData.length > 0 && (
-            <div className="flex items-center border border-zinc-200 rounded-md bg-white h-8 ml-4 shadow-sm overflow-hidden shrink-0">
+            <div className="flex items-center border border-espresso-900/15 rounded-xl bg-white h-8 ml-4 shadow-sm overflow-hidden shrink-0">
               <button 
+                type="button"
                 onClick={() => setPreviewIndex(p => Math.max(0, p - 1))}
                 disabled={previewIndex === 0}
-                className="px-2 h-full hover:bg-zinc-50 text-zinc-600 disabled:opacity-50 flex items-center justify-center border-r border-zinc-200 transition-colors"
+                className="px-2 h-full hover:bg-parchment-100 text-ink-600 disabled:opacity-40 flex items-center justify-center border-r border-espresso-900/10 transition-colors"
               >
                 <ChevronLeft size={16} />
               </button>
-              <span className="text-xs font-medium px-4 whitespace-nowrap min-w-[80px] text-center text-zinc-700">
+              <span className="text-xs font-semibold px-3.5 whitespace-nowrap min-w-[76px] text-center text-ink-800 tabular-nums">
                 ROW {previewIndex + 1}
               </span>
               <button 
+                type="button"
                 onClick={() => setPreviewIndex(p => Math.min(csvData.length - 1, p + 1))}
                 disabled={previewIndex === csvData.length - 1}
-                className="px-2 h-full hover:bg-zinc-50 text-zinc-600 disabled:opacity-50 flex items-center justify-center border-l border-zinc-200 transition-colors"
+                className="px-2 h-full hover:bg-parchment-100 text-ink-600 disabled:opacity-40 flex items-center justify-center border-l border-espresso-900/10 transition-colors"
               >
                 <ChevronRight size={16} />
               </button>
@@ -615,11 +620,11 @@ function GenerateCertificatesContent() {
         </div>
 
         {/* Mobile Quick Action Bar inside Preview Tab */}
-        <div className="xl:hidden flex items-center gap-2 mt-4 pt-3 border-t border-zinc-100 shrink-0">
+        <div className="xl:hidden flex items-center gap-2 mt-4 pt-3 border-t border-espresso-900/10 shrink-0">
           <button
             type="button"
             onClick={() => setMobileViewTab("form")}
-            className="flex-1 py-3 px-3 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold rounded-xl transition-colors text-center"
+            className="flex-1 py-3 px-3 bg-parchment-100 hover:bg-parchment-200 text-ink-800 text-xs font-semibold rounded-xl transition-[background-color,transform] duration-150 active:scale-[0.98] text-center"
           >
             ← Edit Details
           </button>
@@ -628,7 +633,7 @@ function GenerateCertificatesContent() {
               type="button"
               onClick={() => handleSingleIssue(null, false)}
               disabled={singleIssuing}
-              className="flex-1 py-3 px-3 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 text-center flex items-center justify-center gap-1.5"
+              className="flex-1 py-3 px-3 bg-copper-600 hover:bg-copper-700 text-white text-xs font-semibold rounded-xl transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-50 text-center flex items-center justify-center gap-1.5 shadow-sm"
             >
               {singleIssuing && <Loader2 size={14} className="animate-spin" />}
               <span>Issue Credential</span>
@@ -638,7 +643,7 @@ function GenerateCertificatesContent() {
               type="button"
               onClick={handleBulkIssue}
               disabled={bulkIssuing || csvData.length === 0}
-              className="flex-1 py-3 px-3 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 text-center flex items-center justify-center gap-1.5"
+              className="flex-1 py-3 px-3 bg-copper-600 hover:bg-copper-700 text-white text-xs font-semibold rounded-xl transition-[background-color,transform] duration-150 active:scale-[0.98] disabled:opacity-50 text-center flex items-center justify-center gap-1.5 shadow-sm"
             >
               {bulkIssuing && <Loader2 size={14} className="animate-spin" />}
               <span>Issue Batch ({csvData.length})</span>
@@ -663,58 +668,41 @@ function GenerateCertificatesContent() {
             </p>
           </div>
 
-          <div className="flex p-1 bg-parchment-100 rounded-xl shrink-0 w-full xl:w-auto border border-espresso-900/10">
-            <button 
-              type="button" 
-              onClick={() => setMode("single")}
-              className={`flex-1 xl:flex-initial flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
-                mode === "single" 
-                  ? "bg-white text-ink-900 shadow-sm" 
-                  : "text-ink-600 hover:text-ink-900 hover:bg-parchment-200/50"
-              }`}
-            >
-              <UserCheck size={15} aria-hidden="true" /> <span>Single</span>
-            </button>
-            <button 
-              type="button" 
-              onClick={() => setMode("bulk")}
-              className={`flex-1 xl:flex-initial flex items-center justify-center gap-2 px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-lg transition-all ${
-                mode === "bulk" 
-                  ? "bg-white text-ink-900 shadow-sm" 
-                  : "text-ink-600 hover:text-ink-900 hover:bg-parchment-200/50"
-              }`}
-            >
-              <FileSpreadsheet size={15} aria-hidden="true" /> <span>Batch</span>
-            </button>
-          </div>
+          <SegmentedControl
+            value={mode}
+            onChange={setMode}
+            layoutId="issue-mode-tabs"
+            variant="surface"
+            className="w-full xl:w-auto"
+            fullWidth
+            options={[
+              { value: "single", label: "Single", icon: <UserCheck size={15} aria-hidden="true" /> },
+              { value: "bulk", label: "Batch", icon: <FileSpreadsheet size={15} aria-hidden="true" /> },
+            ]}
+          />
         </div>
 
         {/* Mobile App Segmented Switcher (Hidden on desktop xl) */}
-        <div className="xl:hidden flex p-1 bg-parchment-100 rounded-xl mb-4 border border-espresso-900/10 shrink-0">
-          <button
-            type="button"
-            onClick={() => setMobileViewTab("form")}
-            className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              mobileViewTab === "form"
-                ? "bg-white text-ink-900 shadow-sm"
-                : "text-ink-600 hover:text-ink-900"
-            }`}
-          >
-            <UserCheck size={14} aria-hidden="true" />
-            <span>{mode === "single" ? "Recipient" : `Batch (${bulkStep === 1 ? "Upload" : "Review"})`}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileViewTab("preview")}
-            className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-              mobileViewTab === "preview"
-                ? "bg-white text-ink-900 shadow-sm"
-                : "text-ink-600 hover:text-ink-900"
-            }`}
-          >
-            <Eye size={14} aria-hidden="true" />
-            <span>Preview</span>
-          </button>
+        <div className="xl:hidden mb-4 shrink-0">
+          <SegmentedControl
+            value={mobileViewTab}
+            onChange={setMobileViewTab}
+            layoutId="issue-mobile-view-tabs"
+            variant="surface"
+            fullWidth
+            options={[
+              {
+                value: "form",
+                label: mode === "single" ? "Recipient" : `Batch (${bulkStep === 1 ? "Upload" : "Review"})`,
+                icon: <UserCheck size={14} aria-hidden="true" />,
+              },
+              {
+                value: "preview",
+                label: "Preview",
+                icon: <Eye size={14} aria-hidden="true" />,
+              },
+            ]}
+          />
         </div>
 
         {/* Main Content Area.
@@ -734,11 +722,11 @@ function GenerateCertificatesContent() {
               }`}>
                 {templateSelectorBlock}
 
-                <div className="mob-flow bg-white border border-zinc-200 rounded-xl flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
-                  <div className="border-b border-zinc-100 shrink-0 flex justify-between items-start px-6 sm:px-8 py-5 sm:py-6">
+                <div className="mob-flow bg-white border border-espresso-900/10 rounded-2xl flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
+                  <div className="border-b border-espresso-900/10 shrink-0 flex justify-between items-start px-6 py-4">
                     <div>
-                      <h3 className="text-xl font-semibold text-zinc-700">Recipient</h3>
-                      <p className="text-sm font-medium text-zinc-500 mt-1">
+                      <h3 className="text-lg font-bold text-ink-900">Recipient</h3>
+                      <p className="text-xs sm:text-sm font-medium text-ink-500 mt-0.5">
                         Enter recipient details to issue credential.
                       </p>
                     </div>
@@ -754,7 +742,7 @@ function GenerateCertificatesContent() {
                         setSingleValidityDate("");
                         setSingleSuccess(null);
                       }}
-                      className="text-xs font-medium text-zinc-500 hover:text-zinc-700 bg-zinc-100 hover:bg-zinc-200 px-3 py-1.5 rounded-md transition-colors"
+                      className="text-xs font-semibold text-ink-600 hover:text-ink-900 bg-parchment-100 hover:bg-parchment-200 px-3 py-1.5 rounded-lg transition-colors"
                     >
                       Clear
                     </button>
@@ -762,23 +750,23 @@ function GenerateCertificatesContent() {
 
                   {/* Mobile-only Preview Trigger Banner */}
                   <div className="xl:hidden px-6 pt-4">
-                    <div className="flex items-center justify-between p-3 bg-zinc-50 border border-zinc-200/80 rounded-xl">
+                    <div className="flex items-center justify-between p-3 bg-parchment-50 border border-espresso-900/10 rounded-xl">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-medium text-zinc-700">Live preview active</span>
+                        <span className="text-xs font-semibold text-ink-800">Live preview active</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setMobileViewTab("preview")}
                         title="Inspect Live Certificate"
                         aria-label="Inspect Live Certificate"
-                        className="h-8 w-8 text-zinc-700 bg-white border border-zinc-200 rounded-lg shadow-xs hover:bg-zinc-100 hover:text-zinc-900 flex items-center justify-center transition-colors active:scale-95 shrink-0"
+                        className="h-8 w-8 text-ink-700 bg-white border border-espresso-900/15 rounded-lg shadow-sm hover:bg-parchment-100 hover:text-ink-900 flex items-center justify-center transition-colors active:scale-95 shrink-0"
                       >
                         <Eye size={16} />
                       </button>
                     </div>
                   </div>
 
-                  <div className="px-8 pb-8 pt-6 flex flex-col flex-1 overflow-y-auto custom-scrollbar min-h-0">
+                  <div className="px-6 pb-6 pt-5 flex flex-col flex-1 overflow-y-auto custom-scrollbar min-h-0">
                     {singleSuccess && (
                     <div className="mb-8 p-5 bg-emerald-50 border border-emerald-100 rounded-lg flex flex-col gap-3">
                       <div className="flex items-center gap-2 font-semibold text-emerald-800">
@@ -870,10 +858,10 @@ function GenerateCertificatesContent() {
                     )}
 
                     <div>
-                      <label className="text-sm font-medium text-zinc-700 mb-1.5 block">Full Name *</label>
+                      <label className="text-xs font-semibold text-ink-700 mb-1.5 block">Full Name *</label>
                       <input 
                         type="text" 
-                        className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-md text-sm font-medium text-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-700 focus:border-transparent placeholder:text-zinc-400 shadow-sm" 
+                        className="input-field py-2.5" 
                         value={singleName}
                         onChange={e => setSingleName(e.target.value)}
                         placeholder="e.g. Jane Doe"
@@ -881,10 +869,10 @@ function GenerateCertificatesContent() {
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-zinc-700 mb-1.5 block">Email Address (Optional)</label>
+                      <label className="text-xs font-semibold text-ink-700 mb-1.5 block">Email Address (Optional)</label>
                       <input 
                         type="email" 
-                        className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-md text-sm font-medium text-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-700 focus:border-transparent placeholder:text-zinc-400 shadow-sm" 
+                        className="input-field py-2.5" 
                         value={singleEmail}
                         onChange={e => {
                           const nextEmail = e.target.value;
@@ -900,10 +888,10 @@ function GenerateCertificatesContent() {
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-zinc-700 mb-1.5 block">Role / Participation</label>
+                      <label className="text-xs font-semibold text-ink-700 mb-1.5 block">Role / Participation</label>
                       <input 
                         type="text" 
-                        className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-md text-sm font-medium text-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-700 focus:border-transparent placeholder:text-zinc-400 shadow-sm" 
+                        className="input-field py-2.5" 
                         value={singleRole}
                         onChange={e => {
                           setSingleRole(e.target.value);
@@ -919,7 +907,7 @@ function GenerateCertificatesContent() {
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium text-zinc-700 mb-1.5 block">Select Event</label>
+                      <label className="text-xs font-semibold text-ink-700 mb-1.5 block">Select Event</label>
                       <div className="relative">
                         <Select
                           value={singleEventId}
@@ -942,26 +930,26 @@ function GenerateCertificatesContent() {
                     </div>
 
                     <div>
-                      <label htmlFor="singleValidityDate" className="text-sm font-medium text-zinc-700 mb-1.5 block">
+                      <label htmlFor="singleValidityDate" className="text-xs font-semibold text-ink-700 mb-1.5 block">
                         Validity Date (Optional)
                       </label>
                       <input
                         id="singleValidityDate"
                         type="date"
-                        className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-md text-sm font-medium text-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-700 focus:border-transparent shadow-sm"
+                        className="input-field py-2.5"
                         value={singleValidityDate}
                         onChange={e => setSingleValidityDate(e.target.value)}
                       />
-                      <p className="text-xs text-zinc-500 mt-1">
+                      <p className="text-xs text-ink-500 mt-1">
                         Leave blank for lifetime validity. Auto-expires after this date.
                       </p>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-3 mt-4">
+                    <div className="flex flex-col sm:flex-row gap-3 mt-2">
                       <button 
                         type="button"
                         onClick={() => handleSingleIssue(null, false)}
-                        className="sm:w-1/2 bg-white hover:bg-parchment-50 border border-espresso-900/15 text-ink-800 py-3 rounded-xl text-sm font-semibold flex justify-center items-center gap-2 transition-colors shadow-sm disabled:opacity-50"
+                        className="sm:w-1/2 bg-white hover:bg-parchment-100 border border-espresso-900/15 text-ink-800 py-3 rounded-xl text-sm font-semibold flex justify-center items-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] shadow-sm disabled:opacity-50"
                         disabled={singleIssuing}
                       >
                         {singleIssuing && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
@@ -969,11 +957,11 @@ function GenerateCertificatesContent() {
                       </button>
                       <button 
                         type="submit" 
-                        className="sm:w-1/2 bg-copper-600 hover:bg-copper-700 text-white py-3 rounded-xl text-sm font-semibold flex justify-center items-center gap-2 transition-colors shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
+                        className="sm:w-1/2 bg-copper-600 hover:bg-copper-700 text-white py-3 rounded-xl text-sm font-semibold flex justify-center items-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                         disabled={singleIssuing}
                       >
                         {singleIssuing && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
-                        <span>Issue & Download</span>
+                        <span>Issue &amp; Download</span>
                       </button>
                     </div>
                   </form>
@@ -996,68 +984,73 @@ function GenerateCertificatesContent() {
                 {templateSelectorBlock}
                 
                 {bulkStep === 1 && (
-                <div className="mob-flow bg-white border border-espresso-900/10 rounded-xl max-w-4xl mx-auto w-full flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-100 shrink-0 px-8 py-6">
-                    <div>
-                      <h3 className="text-xl font-semibold text-zinc-700">Upload CSV / JSON Roster</h3>
-                      <p className="text-sm font-medium text-zinc-500 mt-1">
-                        Batch process thousands of certificates from a CSV or JSON file.
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button 
-                        type="button" 
-                        onClick={downloadSampleCsv} 
-                        className="flex items-center gap-2 px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-md text-sm font-medium transition-colors shadow-sm shrink-0 whitespace-nowrap"
-                      >
-                        <Download size={16} /> Sample CSV
-                      </button>
-                      <button 
-                        type="button" 
-                        onClick={downloadSampleJson} 
-                        className="flex items-center gap-2 px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-md text-sm font-medium transition-colors shadow-sm shrink-0 whitespace-nowrap"
-                      >
-                        <Download size={16} /> Sample JSON
-                      </button>
+                <div className="mob-flow bg-white border border-espresso-900/10 rounded-2xl max-w-4xl mx-auto w-full flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
+                  <div className="flex flex-col gap-3 border-b border-espresso-900/10 shrink-0 px-6 py-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-lg font-bold text-ink-900">Upload CSV / JSON Roster</h3>
+                        <p className="text-xs text-ink-500 mt-0.5">
+                          Batch mint verifiable credentials from a roster file.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button 
+                          type="button" 
+                          data-compact
+                          onClick={downloadSampleCsv} 
+                          className="group flex items-center gap-1.5 px-3 py-1.5 bg-white border border-espresso-900/15 text-ink-800 hover:bg-parchment-100 rounded-xl text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm whitespace-nowrap"
+                        >
+                          <AnimatedDownloadIcon size={13} /> Sample CSV
+                        </button>
+                        <button 
+                          type="button" 
+                          data-compact
+                          onClick={downloadSampleJson} 
+                          className="group flex items-center gap-1.5 px-3 py-1.5 bg-white border border-espresso-900/15 text-ink-800 hover:bg-parchment-100 rounded-xl text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm whitespace-nowrap"
+                        >
+                          <AnimatedDownloadIcon size={13} /> Sample JSON
+                        </button>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="px-8 pb-8 pt-6 flex flex-col flex-1 overflow-y-auto custom-scrollbar min-h-0">
-                    <div className="mb-6 shrink-0">
-                      <label className="text-sm font-medium text-zinc-700 mb-1.5 block">Select Default Event (Optional)</label>
-                      <p className="text-xs text-zinc-500 mb-2">If your CSV doesn't specify an event for a row, this event will be used.</p>
-                      <div className="relative">
-                        <Select
-                          value={bulkEventId}
-                          onChange={(val) => {
-                            setBulkEventId(val);
-                            applyEventDefaults(val, false);
-                          }}
-                          options={[
-                            { value: "", label: "-- No Default Event --" },
-                            ...events.map(ev => ({
-                              value: ev.id,
-                              label: ev.name
-                            }))
-                          ]}
-                          placeholder="-- No Default Event --"
-                          className="w-full"
-                          dropdownClassName="w-full"
+                  <div className="px-6 pb-6 pt-4 flex flex-col flex-1 overflow-y-auto custom-scrollbar min-h-0 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
+                      <div>
+                        <label className="text-xs font-semibold text-ink-700 mb-1 block">Default Event (Optional)</label>
+                        <div className="relative">
+                          <Select
+                            value={bulkEventId}
+                            onChange={(val) => {
+                              setBulkEventId(val);
+                              applyEventDefaults(val, false);
+                            }}
+                            options={[
+                              { value: "", label: "-- No Default Event --" },
+                              ...events.map(ev => ({
+                                value: ev.id,
+                                label: ev.name
+                              }))
+                            ]}
+                            placeholder="-- No Default Event --"
+                            className="w-full"
+                            dropdownClassName="w-full"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="bulkValidityDate" className="text-xs font-semibold text-ink-700 mb-1 block">
+                          Default Validity Date (Optional)
+                        </label>
+                        <input
+                          id="bulkValidityDate"
+                          type="date"
+                          className="input-field py-1.5 h-9"
+                          value={bulkValidityDate}
+                          onChange={e => setBulkValidityDate(e.target.value)}
                         />
                       </div>
-                    </div>
-
-                    <div className="mb-6 shrink-0">
-                      <label htmlFor="bulkValidityDate" className="text-sm font-medium text-zinc-700 mb-1.5 block">
-                        Default Validity Date (Optional)
-                      </label>
-                      <input
-                        id="bulkValidityDate"
-                        type="date"
-                        className="w-full px-4 py-2.5 bg-white border border-zinc-300 rounded-md text-sm font-medium text-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-700 focus:border-transparent shadow-sm"
-                        value={bulkValidityDate}
-                        onChange={e => setBulkValidityDate(e.target.value)}
-                      />
                     </div>
 
                     <div 
@@ -1070,24 +1063,24 @@ function GenerateCertificatesContent() {
                           document.getElementById("csv-file-input")?.click();
                         }
                       }}
-                      className={`border-2 border-dashed rounded-xl p-10 text-center transition-all cursor-pointer flex flex-col items-center justify-center relative mb-8 hover:bg-parchment-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/35 ${isDragging ? "border-copper-600 bg-copper-50/40" : "border-espresso-900/20 bg-white hover:border-copper-600/60"}`}
+                      className={`border-2 border-dashed rounded-2xl p-6 sm:p-7 text-center transition-[background-color,border-color] cursor-pointer flex flex-col items-center justify-center relative hover:bg-parchment-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/35 ${isDragging ? "border-copper-600 bg-copper-50/40" : "border-espresso-900/20 bg-white hover:border-copper-600/60"}`}
                       onClick={() => document.getElementById("csv-file-input")?.click()}
                       onDragOver={handleDragOver}
                       onDragLeave={handleDragLeave}
                       onDrop={handleDrop}
                     >
-                      <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-5 transition-colors ${isDragging ? "bg-zinc-700 text-white shadow-md" : "bg-zinc-100 text-zinc-500 shadow-sm"}`}>
-                        <Upload size={24} />
+                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3.5 transition-colors ${isDragging ? "bg-copper-600 text-white shadow-md" : "bg-copper-50 border border-copper-100 text-copper-700"}`}>
+                        <Upload size={20} aria-hidden="true" />
                       </div>
-                      <h4 className="text-lg font-semibold text-zinc-700 mb-2">
-                        {isDragging ? "Drop CSV or JSON Here" : "Click or Drag CSV or JSON to upload"}
+                      <h4 className="text-base font-bold text-ink-900 mb-1.5">
+                        {isDragging ? "Drop CSV or JSON Here" : "Click or Drag CSV / JSON to upload"}
                       </h4>
-                      <p className="text-sm font-medium text-zinc-500 max-w-sm mx-auto leading-relaxed">
-                        Required: <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5">name</code> <br/>
-                        Optional: <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">email</code>, <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">role</code>, <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">event</code>, <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5 mt-1 inline-block">validityDate</code>
+                      <p className="text-xs font-medium text-ink-600 max-w-sm mx-auto leading-relaxed">
+                        Required: <code className="bg-parchment-100 text-ink-900 px-1.5 py-0.5 rounded font-mono mx-0.5">name</code> ·
+                        Optional: <code className="bg-parchment-100 text-ink-900 px-1.5 py-0.5 rounded font-mono mx-0.5">email</code>, <code className="bg-parchment-100 text-ink-900 px-1.5 py-0.5 rounded font-mono mx-0.5">role</code>, <code className="bg-parchment-100 text-ink-900 px-1.5 py-0.5 rounded font-mono mx-0.5">event</code>, <code className="bg-parchment-100 text-ink-900 px-1.5 py-0.5 rounded font-mono mx-0.5">validityDate</code>
                       </p>
                       {uploadError && (
-                        <div className="mt-6 text-sm font-medium text-red-700 bg-red-50 border border-red-200 px-4 py-2 rounded-md">
+                        <div className="mt-4 text-xs font-medium text-red-700 bg-red-50 border border-red-200 px-3.5 py-2 rounded-xl">
                           {uploadError}
                         </div>
                       )}
@@ -1100,9 +1093,9 @@ function GenerateCertificatesContent() {
                       />
                     </div>
 
-                    <div className="p-4 bg-zinc-50 border border-zinc-200 rounded-lg shrink-0">
-                      <div className="text-sm font-medium text-zinc-700 leading-relaxed">
-                        <strong className="mr-1">Pro Tip:</strong> Download the sample CSV and upload it immediately to test the batch generation pipeline without writing any real data.
+                    <div className="p-3.5 bg-parchment-50 border border-espresso-900/10 rounded-xl shrink-0">
+                      <div className="text-xs font-medium text-ink-600 leading-relaxed">
+                        <strong className="text-ink-900 mr-1">Pro Tip:</strong> Download Sample CSV or Sample JSON above and drop it in to test batch minting immediately.
                       </div>
                     </div>
                   </div>
@@ -1110,13 +1103,13 @@ function GenerateCertificatesContent() {
               )}
 
               {bulkStep === 2 && (
-                <div className="bg-white border border-zinc-200 rounded-xl max-w-5xl mx-auto w-full flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-zinc-100 shrink-0 px-8 py-6">
+                <div className="bg-white border border-espresso-900/10 rounded-2xl max-w-5xl mx-auto w-full flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
+                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-espresso-900/10 shrink-0 px-6 py-4">
                     <div>
-                      <h3 className="text-xl font-semibold text-zinc-700 flex items-center gap-2">
+                      <h3 className="text-lg font-bold text-ink-900 flex items-center gap-2">
                         Validation: {csvData.length} Records
                       </h3>
-                      <p className="text-sm font-medium text-zinc-500 mt-1">
+                      <p className="text-xs text-ink-500 mt-0.5">
                         Review the roster before initiating batch generation.
                       </p>
                     </div>
@@ -1124,54 +1117,54 @@ function GenerateCertificatesContent() {
                     <button 
                       type="button" 
                       onClick={() => { setBulkStep(1); setCsvData([]); setPreviewIndex(0); }} 
-                      className="px-4 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-md text-sm font-medium transition-colors shadow-sm"
+                      className="px-3.5 py-1.5 bg-white border border-espresso-900/15 text-ink-800 hover:bg-parchment-100 rounded-xl text-xs font-semibold transition-colors shadow-sm"
                     >
                       Change File
                     </button>
                   </div>
 
-                  <div className="px-6 sm:px-8 pb-8 pt-6 flex flex-col flex-1 overflow-y-auto custom-scrollbar min-h-0">
+                  <div className="px-6 pb-6 pt-4 flex flex-col flex-1 overflow-y-auto custom-scrollbar min-h-0">
                     {/* Mobile-only Preview Trigger Banner */}
                     <div className="xl:hidden mb-4">
-                      <div className="flex items-center justify-between p-3 bg-zinc-50 border border-zinc-200/80 rounded-xl">
+                      <div className="flex items-center justify-between p-3 bg-parchment-50 border border-espresso-900/10 rounded-xl">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium text-zinc-700">Previewing row {previewIndex + 1} of {csvData.length}</span>
+                          <span className="text-xs font-semibold text-ink-800">Previewing row {previewIndex + 1} of {csvData.length}</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => setMobileViewTab("preview")}
                           title="View Specimen Preview"
                           aria-label="View Specimen Preview"
-                          className="h-8 w-8 text-zinc-700 bg-white border border-zinc-200 rounded-lg shadow-xs hover:bg-zinc-100 hover:text-zinc-900 flex items-center justify-center transition-colors active:scale-95 shrink-0"
+                          className="h-8 w-8 text-ink-700 bg-white border border-espresso-900/15 rounded-lg shadow-sm hover:bg-parchment-100 hover:text-ink-900 flex items-center justify-center transition-colors active:scale-95 shrink-0"
                         >
                           <Eye size={16} />
                         </button>
                       </div>
                     </div>
 
-                    <div className="border border-zinc-200 rounded-lg overflow-x-auto mb-8 max-h-[400px] overflow-y-auto shadow-sm">
+                    <div className="border border-espresso-900/10 rounded-xl overflow-x-auto mb-6 max-h-[400px] overflow-y-auto shadow-sm">
                       <table className="w-full text-left border-collapse">
-                        <thead className="bg-zinc-50 sticky top-0 z-10 border-b border-zinc-200">
-                          <tr className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
-                            <th className="px-6 py-3">#</th>
-                            <th className="px-6 py-3">Name</th>
-                            <th className="px-6 py-3">Email</th>
-                            <th className="px-6 py-3">Role</th>
-                            <th className="px-6 py-3">Validity Date</th>
+                        <thead className="bg-parchment-50 sticky top-0 z-10 border-b border-espresso-900/10">
+                          <tr className="text-xs font-semibold text-ink-600 uppercase tracking-wider">
+                            <th className="px-5 py-3">#</th>
+                            <th className="px-5 py-3">Name</th>
+                            <th className="px-5 py-3">Email</th>
+                            <th className="px-5 py-3">Role</th>
+                            <th className="px-5 py-3">Validity Date</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-zinc-200 bg-white">
+                        <tbody className="divide-y divide-espresso-900/10 bg-white">
                           {csvData.map((row: any, i: number) => (
                             <tr 
                               key={i} 
                               onClick={() => setPreviewIndex(i)}
-                              className={`transition-colors cursor-pointer ${previewIndex === i ? 'bg-zinc-100' : 'hover:bg-zinc-50'}`}
+                              className={`transition-colors cursor-pointer ${previewIndex === i ? 'bg-copper-50/60' : 'hover:bg-parchment-50'}`}
                             >
-                              <td className="px-6 py-3 text-sm font-medium text-zinc-500">{i + 1}</td>
-                              <td className="px-6 py-3 text-sm font-semibold text-zinc-700">{row.name}</td>
-                              <td className="px-6 py-3 text-sm font-medium text-zinc-600">{row.email || "—"}</td>
-                              <td className="px-6 py-3 text-sm font-medium text-zinc-600">{row.role || selectedTemplate?.name || "Default"}</td>
-                              <td className="px-6 py-3 text-sm font-medium text-zinc-500 whitespace-nowrap">{row.validityDate || bulkValidityDate || "Lifetime"}</td>
+                              <td className="px-5 py-3 text-sm font-medium text-ink-500 tabular-nums">{i + 1}</td>
+                              <td className="px-5 py-3 text-sm font-semibold text-ink-900">{row.name}</td>
+                              <td className="px-5 py-3 text-sm font-medium text-ink-600">{row.email || "—"}</td>
+                              <td className="px-5 py-3 text-sm font-medium text-ink-600">{row.role || selectedTemplate?.name || "Default"}</td>
+                              <td className="px-5 py-3 text-sm font-medium text-ink-500 whitespace-nowrap tabular-nums">{row.validityDate || bulkValidityDate || "Lifetime"}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1182,7 +1175,7 @@ function GenerateCertificatesContent() {
                       <button 
                         type="button"
                         onClick={handleBulkIssue} 
-                        className="bg-copper-600 hover:bg-copper-700 text-white py-3 px-8 rounded-xl text-sm font-semibold flex items-center gap-2 transition-colors shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
+                        className="bg-copper-600 hover:bg-copper-700 text-white py-3 px-8 rounded-xl text-sm font-semibold flex items-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                         disabled={bulkIssuing}
                       >
                         {bulkIssuing ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <FileText size={18} aria-hidden="true" />}
@@ -1257,12 +1250,7 @@ function GenerateCertificatesContent() {
 
 export default function GenerateCertificatesPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-transparent flex flex-col items-center justify-center">
-        <Loader2 size={40} className="animate-spin mb-4 text-zinc-700" />
-        <p className="font-bold text-lg text-zinc-600">Loading Generation Studio...</p>
-      </div>
-    }>
+    <Suspense fallback={<IssuePageSkeleton />}>
       <GenerateCertificatesContent />
     </Suspense>
   );

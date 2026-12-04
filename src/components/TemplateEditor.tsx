@@ -15,6 +15,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { PRESETS } from "@/lib/presets";
 import { validateMeaningfulTitle, validateTemplateDesignContent } from "@/lib/validation";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
+import { SPRING_SNAPPY } from "@/lib/motion";
 
 interface TemplateEditorProps {
   initialId?: string;
@@ -2451,16 +2452,16 @@ const duplicateElement = (id?: string) => {
   }, [design.orientation]);
 
   return (
-    <div className="template-editor flex-1 flex flex-col w-full h-full min-h-0 overflow-hidden bg-[#141416] lg:bg-transparent lg:px-8 lg:py-6" data-template-editor="true">
+    <div className="template-editor flex-1 flex flex-col w-full h-full min-h-0 overflow-hidden bg-espresso-950 lg:bg-transparent lg:px-8 lg:py-6" data-template-editor="true">
 
       {googleFontsUrl && <link href={googleFontsUrl} rel="stylesheet" />}
 
-      {/* Canva Mobile Top Bar */}
-      <div className="lg:hidden h-13 min-h-[52px] bg-[#18181b] text-white border-b border-zinc-800 px-2.5 sm:px-3 flex items-center justify-between gap-2 shrink-0 z-30">
+      {/* Mobile Top Bar */}
+      <div className="lg:hidden h-13 min-h-[52px] bg-espresso-900 text-parchment-50 border-b border-white/10 px-2.5 sm:px-3 flex items-center justify-between gap-2 shrink-0 z-30">
         <div className="flex-1 min-w-0 flex items-center gap-1">
           <Link
             href="/dashboard/templates"
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 active:scale-95 transition-all shrink-0"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-parchment-300 hover:text-white hover:bg-white/10 active:scale-95 transition-[background-color,color,transform] duration-150 shrink-0"
             title="Templates"
           >
             <ArrowLeft size={18} />
@@ -2478,44 +2479,48 @@ const duplicateElement = (id?: string) => {
                 }
               }}
               placeholder="Template name..."
-              className="w-full min-w-0 max-w-[200px] bg-transparent text-sm font-semibold text-white focus:outline-none focus:border-b border-zinc-400 px-1 py-0.5 truncate"
+              className="w-full min-w-0 max-w-[200px] bg-transparent text-sm font-semibold text-parchment-50 focus:outline-none focus:border-b border-copper-400 px-1 py-0.5 truncate"
             />
           </div>
         </div>
 
         <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
           <button
+            type="button"
             onClick={handleUndo}
             disabled={historyIndex <= 0}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white disabled:opacity-30 disabled:hover:text-zinc-400 active:scale-95 transition-all"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-parchment-300 hover:text-white disabled:opacity-30 active:scale-95 transition-[color,transform] duration-150"
             title="Undo"
           >
             <Undo size={16} />
           </button>
           <button
+            type="button"
             onClick={handleRedo}
             disabled={historyIndex >= history.length - 1}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white disabled:opacity-30 disabled:hover:text-zinc-400 active:scale-95 transition-all"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-parchment-300 hover:text-white disabled:opacity-30 active:scale-95 transition-[color,transform] duration-150"
             title="Redo"
           >
             <Redo size={16} />
           </button>
           <button
+            type="button"
             onClick={() => setShowMobileMoreMenu(true)}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 active:scale-95 transition-all"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-parchment-300 hover:text-white hover:bg-white/10 active:scale-95 transition-[background-color,color,transform] duration-150"
             title="More Options"
           >
             <MoreHorizontal size={18} />
           </button>
           <button
+            type="button"
             onClick={handleSave}
             disabled={saving}
-            className="bg-white hover:bg-zinc-200 active:scale-95 text-zinc-950 font-semibold text-xs px-3 sm:px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-xs transition-all ml-1 shrink-0"
+            className="bg-copper-600 hover:bg-copper-500 active:scale-[0.97] text-white font-semibold text-xs px-3 sm:px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-[background-color,transform] duration-150 ml-1 shrink-0"
           >
             {saving ? (
-              <Loader2 size={13} className="animate-spin text-zinc-950" />
+              <Loader2 size={13} className="animate-spin text-white" />
             ) : savedSuccess ? (
-              <CheckCircle2 size={13} className="text-emerald-600" />
+              <CheckCircle2 size={13} className="text-emerald-200" />
             ) : (
               <Save size={13} />
             )}
@@ -2527,17 +2532,17 @@ const duplicateElement = (id?: string) => {
       {/* Desktop Header */}
       <div className="hidden lg:flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 sm:gap-6 mb-4 sm:mb-6 shrink-0">
         <div>
-          <Link href="/dashboard/templates" className="inline-flex items-center gap-2 text-sm font-medium text-zinc-500 hover:text-zinc-700 transition-colors mb-4">
-            <ArrowLeft size={16} /> Templates
+          <Link href="/dashboard/templates" className="inline-flex items-center gap-2 text-sm font-medium text-ink-600 hover:text-ink-900 transition-colors mb-3">
+            <ArrowLeft size={16} aria-hidden="true" /> Templates
           </Link>
           <div className="flex items-start gap-3 w-full max-w-xl">
-            <div className="p-2 bg-zinc-100 rounded-lg text-zinc-600 shrink-0 mt-1">
-              <LayoutTemplate size={22} />
+            <div className="p-2 bg-copper-50 border border-copper-100 rounded-xl text-copper-700 shrink-0 mt-1">
+              <LayoutTemplate size={22} aria-hidden="true" />
             </div>
             <div className="flex flex-col w-full min-w-0 gap-0.5">
               <input
                 type="text"
-                className={`text-xl font-bold text-zinc-900 bg-transparent border-b border-transparent hover:border-zinc-200 focus:border-zinc-900 focus:outline-none transition-colors px-1 py-0.5 w-full truncate ${error ? 'border-red-500 placeholder-red-300 text-red-600' : ''}`}
+                className={`text-xl font-bold text-ink-900 bg-transparent border-b border-transparent hover:border-espresso-900/20 focus:border-copper-600 focus:outline-none transition-colors px-1 py-0.5 w-full truncate ${error ? 'border-red-500 placeholder-red-300 text-red-600' : ''}`}
                 value={name}
                 maxLength={100}
                 onChange={e => {
@@ -2551,7 +2556,7 @@ const duplicateElement = (id?: string) => {
               />
               <input
                 type="text"
-                className="text-zinc-500 text-xs font-medium bg-transparent border-b border-transparent hover:border-zinc-200 focus:border-zinc-900 focus:outline-none transition-colors px-1 py-0.5 w-full truncate"
+                className="text-ink-500 text-xs font-medium bg-transparent border-b border-transparent hover:border-espresso-900/20 focus:border-copper-600 focus:outline-none transition-colors px-1 py-0.5 w-full truncate"
                 value={description}
                 maxLength={200}
                 onChange={e => setDescription(e.target.value)}
@@ -2563,19 +2568,21 @@ const duplicateElement = (id?: string) => {
 
         <div className="flex items-center justify-between xl:justify-end gap-2 sm:gap-3 w-full xl:w-auto shrink-0">
 
-          <div className="flex items-center rounded-xl overflow-hidden border border-zinc-200 shrink-0 h-[38px]">
+          <div className="flex items-center rounded-xl overflow-hidden border border-espresso-900/15 bg-white shadow-sm shrink-0 h-[38px]">
             <button
+              type="button"
               onClick={handleUndo}
               disabled={historyIndex <= 0}
-              className="bg-white hover:bg-zinc-50 text-zinc-700 w-9 sm:w-10 h-full border-r border-zinc-200 flex items-center justify-center disabled:opacity-50 transition-colors"
+              className="bg-white hover:bg-parchment-100 text-ink-700 w-9 sm:w-10 h-full border-r border-espresso-900/10 flex items-center justify-center disabled:opacity-40 transition-colors"
               title="Undo"
             >
               <Undo size={15} />
             </button>
             <button
+              type="button"
               onClick={handleRedo}
               disabled={historyIndex >= history.length - 1}
-              className="bg-white hover:bg-zinc-50 text-zinc-700 w-9 sm:w-10 h-full flex items-center justify-center disabled:opacity-50 transition-colors"
+              className="bg-white hover:bg-parchment-100 text-ink-700 w-9 sm:w-10 h-full flex items-center justify-center disabled:opacity-40 transition-colors"
               title="Redo"
             >
               <Redo size={15} />
@@ -2583,6 +2590,7 @@ const duplicateElement = (id?: string) => {
           </div>
 
           <button
+            type="button"
             title="Reset to Default"
             onClick={() => {
               if (!showResetConfirm) {
@@ -2593,10 +2601,10 @@ const duplicateElement = (id?: string) => {
               }
             }}
             onMouseLeave={() => setShowResetConfirm(false)}
-            className={`flex items-center justify-center h-[38px] text-sm font-medium rounded-xl transition-all duration-200 overflow-hidden border shrink-0 ${
+            className={`flex items-center justify-center h-[38px] text-sm font-medium rounded-xl transition-[width,background-color,border-color,color] duration-200 overflow-hidden border shrink-0 shadow-sm ${
               showResetConfirm 
-                ? "w-[90px] bg-[#dc2626] border-red-700 text-white hover:bg-red-700" 
-                : "w-[38px] bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                ? "w-[90px] bg-red-600 border-red-700 text-white hover:bg-red-700" 
+                : "w-[38px] bg-white border-espresso-900/15 text-ink-700 hover:bg-parchment-100"
             }`}
           >
             <AnimatePresence mode="wait">
@@ -2611,8 +2619,13 @@ const duplicateElement = (id?: string) => {
               )}
             </AnimatePresence>
           </button>
-          <button onClick={handleSave} className="btn-primary font-medium flex-1 sm:flex-initial sm:min-w-[120px] justify-center text-xs sm:text-sm py-2 px-3 sm:px-4" disabled={saving}>
-            {saving ? <><Loader2 size={15} className="animate-spin mr-1.5" /> Saving...</> : savedSuccess ? <><CheckCircle2 size={15} className="mr-1.5" /> Saved</> : <><Save size={15} className="mr-1.5" /> {isEdit ? "Save" : "Create"}</>}
+          <button
+            type="button"
+            onClick={handleSave}
+            className="btn-primary font-semibold flex-1 sm:flex-initial sm:min-w-[120px] justify-center text-xs sm:text-sm py-2 px-4 h-[38px]"
+            disabled={saving}
+          >
+            {saving ? <><Loader2 size={15} className="animate-spin mr-1.5" /> Saving…</> : savedSuccess ? <><CheckCircle2 size={15} className="mr-1.5" /> Saved</> : <><Save size={15} className="mr-1.5" /> {isEdit ? "Save" : "Create"}</>}
           </button>
         </div>
       </div>
@@ -2620,38 +2633,46 @@ const duplicateElement = (id?: string) => {
       {/* Main Layout */}
       <div className="flex-1 flex gap-0 lg:gap-6 min-h-0 overflow-hidden w-full max-w-none px-0">
 
-        {/* Canva-Style Far Left Toolbar (Tab Switcher) */}
-        <div className="hidden lg:flex flex-col gap-2 w-20 shrink-0 bg-zinc-900 rounded-xl overflow-hidden shadow-sm py-4 items-center">
-
-          <button onClick={() => setActiveTab("components")} className={`flex flex-col items-center justify-center gap-1.5 w-16 h-16 rounded-xl transition-colors ${activeTab === 'components' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'}`}>
-            <Shapes size={20} />
-            <span className="text-[10px] font-medium">Elements</span>
-          </button>
-
-          <button onClick={() => setActiveTab("background")} className={`flex flex-col items-center justify-center gap-1.5 w-16 h-16 rounded-xl transition-colors ${activeTab === 'background' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'}`}>
-            <ImageIcon size={20} />
-            <span className="text-[10px] font-medium">BG</span>
-          </button>
-
-          <button onClick={() => setActiveTab("builder")} className={`flex flex-col items-center justify-center gap-1.5 w-16 h-16 rounded-xl transition-colors ${activeTab === 'builder' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'}`}>
-            <Sliders size={20} />
-            <span className="text-[10px] font-medium">Settings</span>
-          </button>
-
-          <button onClick={() => setActiveTab("presets")} className={`flex flex-col items-center justify-center gap-1.5 w-16 h-16 rounded-xl transition-colors ${activeTab === 'presets' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'}`}>
-            <LayoutTemplate size={20} />
-            <span className="text-[10px] font-medium">Templates</span>
-          </button>
-
-          <button onClick={() => setActiveTab("json")} className={`flex flex-col items-center justify-center gap-1.5 w-16 h-16 rounded-xl transition-colors ${activeTab === 'json' ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:bg-zinc-800 hover:text-white'}`}>
-            <Code2 size={20} />
-            <span className="text-[10px] font-medium">JSON</span>
-          </button>
-
+        {/* Far Left Toolbar (Tab Switcher) */}
+        <div className="hidden lg:flex flex-col gap-1.5 w-20 shrink-0 bg-espresso-950 border border-white/10 rounded-2xl overflow-hidden shadow-sm py-3.5 items-center">
+          {(
+            [
+              { id: "components", label: "Elements", Icon: Shapes },
+              { id: "background", label: "BG", Icon: ImageIcon },
+              { id: "builder", label: "Settings", Icon: Sliders },
+              { id: "presets", label: "Templates", Icon: LayoutTemplate },
+              { id: "json", label: "JSON", Icon: Code2 },
+            ] as const
+          ).map(({ id, label, Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={`relative flex flex-col items-center justify-center gap-1.5 w-16 h-16 rounded-xl transition-colors ${
+                  isActive
+                    ? "text-white"
+                    : "text-parchment-300/65 hover:bg-white/[0.06] hover:text-parchment-50"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="editor-rail-active"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-xl bg-copper-600 shadow-sm"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon size={19} className="relative z-10" aria-hidden="true" />
+                <span className="relative z-10 text-[10px] font-semibold">{label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Left: Administrative Controls (Desktop only) */}
-        <div className="hidden lg:flex w-[340px] shrink-0 flex-col bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm">
+        <div className="hidden lg:flex w-[340px] shrink-0 flex-col bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shadow-sm">
 
           {/* Mobile Horizontal Tool Strip (Phone only: provides access to all tabs) */}
           <div className="lg:hidden flex items-center gap-1 p-2 bg-zinc-900 text-white overflow-x-auto no-scrollbar shrink-0 border-b border-zinc-800">
@@ -3007,34 +3028,34 @@ const duplicateElement = (id?: string) => {
                         {/* Global Tabs Navigation */}
                         <div className="flex gap-4 relative overflow-x-auto no-scrollbar">
                           {selectedElement.type !== 'qrCode' && selectedElement.type !== 'shape' && (
-                            <button onClick={() => setActivePropTab('content')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'content' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-700'}`}>
-                            Content
-                            {activePropTab === 'content' && <motion.div className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-zinc-900 z-10" />}
-                          </button>
+                            <button type="button" onClick={() => setActivePropTab('content')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'content' ? 'text-copper-700' : 'text-ink-500 hover:text-ink-900'}`}>
+                              Content
+                              {activePropTab === 'content' && <motion.div layoutId="editor-prop-tab-underline" transition={SPRING_SNAPPY} className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-copper-600 z-10" />}
+                            </button>
                           )}
                           
                           {selectedElement.type === 'signature' ? (
                             <>
-                              <button onClick={() => setActivePropTab('signature')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'signature' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-700'}`}>
+                              <button type="button" onClick={() => setActivePropTab('signature')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'signature' ? 'text-copper-700' : 'text-ink-500 hover:text-ink-900'}`}>
                                 Fonts
-                                {activePropTab === 'signature' && <motion.div className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-zinc-900 z-10" />}
+                                {activePropTab === 'signature' && <motion.div layoutId="editor-prop-tab-underline" transition={SPRING_SNAPPY} className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-copper-600 z-10" />}
                               </button>
-                              <button onClick={() => setActivePropTab('divider')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'divider' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-700'}`}>
+                              <button type="button" onClick={() => setActivePropTab('divider')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'divider' ? 'text-copper-700' : 'text-ink-500 hover:text-ink-900'}`}>
                                 Divider Line
-                                {activePropTab === 'divider' && <motion.div className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-zinc-900 z-10" />}
+                                {activePropTab === 'divider' && <motion.div layoutId="editor-prop-tab-underline" transition={SPRING_SNAPPY} className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-copper-600 z-10" />}
                               </button>
                               
                             </>
                           ) : selectedElement.type !== 'image' && selectedElement.type !== 'badge' ? (
-                            <button onClick={() => setActivePropTab('style')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'style' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-700'}`}>
+                            <button type="button" onClick={() => setActivePropTab('style')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'style' ? 'text-copper-700' : 'text-ink-500 hover:text-ink-900'}`}>
                               Style
-                              {activePropTab === 'style' && <motion.div className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-zinc-900 z-10" />}
+                              {activePropTab === 'style' && <motion.div layoutId="editor-prop-tab-underline" transition={SPRING_SNAPPY} className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-copper-600 z-10" />}
                             </button>
                           ) : null}
                           
-                          <button onClick={() => setActivePropTab('layout')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'layout' ? 'text-zinc-900' : 'text-zinc-500 hover:text-zinc-700'}`}>
+                          <button type="button" onClick={() => setActivePropTab('layout')} className={`pb-3 text-xs font-semibold whitespace-nowrap transition-colors relative ${activePropTab === 'layout' ? 'text-copper-700' : 'text-ink-500 hover:text-ink-900'}`}>
                             Layout
-                            {activePropTab === 'layout' && <motion.div className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-zinc-900 z-10" />}
+                            {activePropTab === 'layout' && <motion.div layoutId="editor-prop-tab-underline" transition={SPRING_SNAPPY} className="absolute -bottom-[1px] left-0 right-0 h-[2px] bg-copper-600 z-10" />}
                           </button>
                         </div>
                       </div>
@@ -3997,7 +4018,7 @@ const duplicateElement = (id?: string) => {
           {/* Canvas Viewport */}
           <div
             ref={containerRef}
-            className={`flex-1 min-h-0 relative flex items-center justify-center bg-[#141416] lg:bg-zinc-200/50 overflow-hidden touch-none select-none ${isRightPanningActive ? 'cursor-grabbing' : isPanMode ? 'cursor-grab active:cursor-grabbing' : ''}`}
+            className={`flex-1 min-h-0 relative flex items-center justify-center bg-espresso-950 lg:bg-parchment-200/70 overflow-hidden touch-none select-none ${isRightPanningActive ? 'cursor-grabbing' : isPanMode ? 'cursor-grab active:cursor-grabbing' : ''}`}
             style={{ touchAction: 'none', overscrollBehavior: 'none' }}
             onContextMenu={(e) => e.preventDefault()}
             onMouseDownCapture={(e) => {
@@ -4511,23 +4532,27 @@ const duplicateElement = (id?: string) => {
             </AnimatePresence>
           </div>
 
-          {/* Canva Mobile Bottom Sheet Modal (Image 3) */}
+          {/* Mobile Bottom Sheet Modal */}
           <AnimatePresence>
             {mobileOpenTab && (
-              <>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
+              <motion.div
+                key="mobile-editor-sheet"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="fixed inset-0 z-40 lg:hidden"
+              >
+                <div
                   onClick={() => setMobileOpenTab(null)}
-                  className="fixed inset-0 bg-black/60 backdrop-blur-xs z-35 lg:hidden"
+                  className="absolute inset-0 bg-espresso-950/65 backdrop-blur-sm"
                 />
 
                 <motion.div
                   initial={{ y: "100%" }}
                   animate={{ y: 0 }}
                   exit={{ y: "100%" }}
-                  transition={{ type: "spring", damping: 28, stiffness: 320 }}
+                  transition={{ type: "spring", damping: 32, stiffness: 380 }}
                   drag="y"
                   dragListener={false}
                   dragControls={mainDrawerDragControls}
@@ -4538,7 +4563,7 @@ const duplicateElement = (id?: string) => {
                       setMobileOpenTab(null);
                     }
                   }}
-                  className="fixed inset-x-0 bottom-0 z-40 max-h-[75vh] flex flex-col bg-[#18181b] text-white rounded-t-3xl shadow-2xl border-t border-zinc-800 pb-[calc(56px+env(safe-area-inset-bottom,0px))] lg:hidden overflow-hidden"
+                  className="fixed inset-x-0 bottom-0 z-40 max-h-[75vh] flex flex-col bg-espresso-900 text-parchment-50 rounded-t-3xl shadow-2xl border-t border-white/10 pb-[calc(56px+env(safe-area-inset-bottom,0px))] lg:hidden overflow-hidden"
                 >
                   {/* Drag Handle (Tappable & Draggable to close) */}
                   <div
@@ -5009,26 +5034,30 @@ const duplicateElement = (id?: string) => {
                     )}
                   </div>
                 </motion.div>
-              </>
+              </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Canva Mobile Contextual Element Action Sub-sheet */}
+          {/* Mobile Contextual Element Action Sub-sheet */}
           <AnimatePresence>
             {mobileElementAction && selectedElement && (
-              <>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
+              <motion.div
+                key="mobile-element-action-sheet"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="fixed inset-0 z-50 lg:hidden"
+              >
+                <div
                   onClick={() => setMobileElementAction(null)}
-                  className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+                  className="absolute inset-0 bg-espresso-950/50 backdrop-blur-[2px]"
                 />
                 <motion.div
                   initial={{ y: "100%" }}
                   animate={{ y: 0 }}
                   exit={{ y: "100%" }}
-                  transition={{ type: "spring", damping: 28, stiffness: 320 }}
+                  transition={{ type: "spring", damping: 32, stiffness: 380 }}
                   drag="y"
                   dragListener={false}
                   dragControls={actionDrawerDragControls}
@@ -5039,7 +5068,7 @@ const duplicateElement = (id?: string) => {
                       setMobileElementAction(null);
                     }
                   }}
-                  className="fixed inset-x-0 bottom-0 z-50 max-h-[50vh] flex flex-col bg-[#18181b] text-white rounded-t-2xl shadow-2xl border-t border-zinc-800 pb-safe lg:hidden overflow-hidden"
+                  className="fixed inset-x-0 bottom-0 z-50 max-h-[50vh] flex flex-col bg-espresso-900 text-parchment-50 rounded-t-2xl shadow-2xl border-t border-white/10 pb-safe lg:hidden overflow-hidden"
                 >
                   <div
                     onPointerDown={(e) => actionDrawerDragControls.start(e)}
@@ -5647,26 +5676,30 @@ const duplicateElement = (id?: string) => {
                     )}
                   </div>
                 </motion.div>
-              </>
+              </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Canva Mobile More Menu Modal */}
+          {/* Mobile More Menu Modal */}
           <AnimatePresence>
             {showMobileMoreMenu && (
-              <>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
+              <motion.div
+                key="mobile-more-menu-sheet"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="fixed inset-0 z-50 lg:hidden"
+              >
+                <div
                   onClick={() => setShowMobileMoreMenu(false)}
-                  className="fixed inset-0 bg-black/60 z-50 lg:hidden"
+                  className="absolute inset-0 bg-espresso-950/65 backdrop-blur-sm"
                 />
                 <motion.div
                   initial={{ y: "100%" }}
                   animate={{ y: 0 }}
                   exit={{ y: "100%" }}
-                  transition={{ type: "spring", damping: 28, stiffness: 320 }}
+                  transition={{ type: "spring", damping: 32, stiffness: 380 }}
                   drag="y"
                   dragListener={false}
                   dragControls={moreMenuDragControls}
@@ -5677,7 +5710,7 @@ const duplicateElement = (id?: string) => {
                       setShowMobileMoreMenu(false);
                     }
                   }}
-                  className="fixed inset-x-0 bottom-0 z-50 flex flex-col bg-[#18181b] text-white rounded-t-3xl shadow-2xl border-t border-zinc-800 p-5 space-y-4 lg:hidden pb-safe"
+                  className="fixed inset-x-0 bottom-0 z-50 flex flex-col bg-espresso-900 text-parchment-50 rounded-t-3xl shadow-2xl border-t border-white/10 p-5 space-y-4 lg:hidden pb-safe"
                 >
                   <div
                     onPointerDown={(e) => moreMenuDragControls.start(e)}
@@ -5762,7 +5795,7 @@ const duplicateElement = (id?: string) => {
                     </div>
                   </div>
                 </motion.div>
-              </>
+              </motion.div>
             )}
           </AnimatePresence>
         </div>

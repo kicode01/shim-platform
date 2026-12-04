@@ -5,8 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  UserPlus, Mail, Key, User, ShieldAlert, ArrowLeft, Eye, EyeOff, Loader2, Award, Check,
+  UserPlus, Mail, Key, User, ShieldAlert, ArrowLeft, Loader2, Award, Check,
 } from "lucide-react";
+import { AnimatedEyeIcon } from "@/components/ui/AnimatedIcons";
 import {
   MIN_PASSWORD_LENGTH,
   MAX_PASSWORD_LENGTH,
@@ -87,7 +88,7 @@ function PasswordInputField({
           aria-label={toggleLabel}
           className="absolute right-2.5 top-1/2 z-10 -translate-y-1/2 rounded-md p-1 text-ink-400 transition-colors hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30"
         >
-          {show ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+          <AnimatedEyeIcon visible={show} size={16} />
         </button>
       </div>
     </div>
@@ -96,7 +97,7 @@ function PasswordInputField({
 
 const SUBMIT =
   "mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-copper-600 py-2.5 text-sm font-semibold " +
-  "text-white transition-colors hover:bg-copper-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm " +
+  "text-white transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-copper-700 disabled:cursor-not-allowed disabled:opacity-60 shadow-sm " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/40";
 
 const LINK = "font-semibold text-copper-600 hover:text-copper-700 hover:underline";
@@ -388,21 +389,21 @@ export default function RegisterPage() {
                   {passwordInvalid ? (
                     <p
                       id="reg-password-feedback"
-                      className="mt-1.5 text-xs text-red-600 dark:text-red-400"
+                      className="mt-1.5 text-xs text-red-600"
                     >
                       {passwordStrengthError}
                     </p>
                   ) : passwordValid ? (
                     <p
                       id="reg-password-feedback"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400"
+                      className="mt-1.5 flex items-center gap-1 text-xs text-emerald-600"
                     >
                       <Check size={12} strokeWidth={3} /> Password meets requirements
                     </p>
                   ) : (
                     <p
                       id="reg-password-feedback"
-                      className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400"
+                      className="mt-1.5 text-xs text-ink-500"
                     >
                       At least {MIN_PASSWORD_LENGTH} characters with a letter and a number.
                     </p>
@@ -425,7 +426,7 @@ export default function RegisterPage() {
                   {passwordsMismatch && (
                     <p
                       id="reg-confirm-password-feedback"
-                      className="mt-1.5 text-xs text-red-600 dark:text-red-400"
+                      className="mt-1.5 text-xs text-red-600"
                     >
                       Passwords do not match.
                     </p>
@@ -433,7 +434,7 @@ export default function RegisterPage() {
                   {passwordsMatch && (
                     <p
                       id="reg-confirm-password-feedback"
-                      className="mt-1.5 flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400"
+                      className="mt-1.5 flex items-center gap-1 text-xs text-emerald-600"
                     >
                       <Check size={12} strokeWidth={3} /> Passwords match
                     </p>
@@ -450,7 +451,7 @@ export default function RegisterPage() {
                       return (
                         <label
                           key={option.value}
-                          className={`relative flex cursor-pointer flex-col rounded-xl border p-3 transition-all focus-within:ring-2 focus-within:ring-copper-600/35 focus-within:border-copper-600 ${
+                          className={`relative flex cursor-pointer flex-col rounded-xl border p-3 transition-[background-color,border-color,box-shadow] focus-within:ring-2 focus-within:ring-copper-600/35 focus-within:border-copper-600 ${
                             selected
                               ? "border-copper-600 bg-copper-50/70"
                               : "border-espresso-900/15 bg-parchment-50 hover:border-copper-500/40"

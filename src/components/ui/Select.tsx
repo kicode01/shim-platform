@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useId, useSyncExternalStore } from 
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Check, Loader2 } from "lucide-react";
+import { EASE_OUT } from "@/lib/motion";
 
 export type Option = {
   value: string;
@@ -18,6 +19,7 @@ interface SelectProps {
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
+  triggerClassName?: string;
   dropdownClassName?: string;
   isLoading?: boolean;
   disabled?: boolean;
@@ -32,6 +34,7 @@ export function Select({
   onChange,
   placeholder = "Select an option",
   className = "",
+  triggerClassName = "",
   dropdownClassName = "min-w-[200px]",
   isLoading = false,
   disabled = false,
@@ -166,7 +169,7 @@ export function Select({
         }}
         onKeyDown={handleKeyDown}
         disabled={isLoading || disabled}
-        className="w-full flex items-center justify-between gap-3 px-3 py-2 bg-white border border-espresso-900/15 text-ink-900 hover:bg-parchment-50 rounded-xl font-medium text-sm transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30 focus-visible:border-copper-600 h-9 disabled:bg-parchment-100 disabled:opacity-65 disabled:cursor-not-allowed"
+        className={`w-full flex items-center justify-between gap-3 px-3 py-2 bg-white border border-espresso-900/15 text-ink-900 hover:bg-parchment-50 rounded-xl font-medium text-sm transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/30 focus-visible:border-copper-600 h-9 disabled:bg-parchment-100 disabled:opacity-65 disabled:cursor-not-allowed ${triggerClassName}`}
       >
         <span className={`flex items-center gap-2 truncate ${selectedOption ? "text-ink-900" : "text-ink-400"}`}>
           {selectedOption?.icon}
@@ -194,7 +197,7 @@ export function Select({
                 initial={{ opacity: 0, y: dropdownStyle.bottom !== "auto" ? 4 : -4, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: dropdownStyle.bottom !== "auto" ? 4 : -4, scale: 0.98 }}
-                transition={{ duration: 0.14, ease: "easeOut" }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
                 className={`bg-white border border-espresso-900/15 rounded-xl overflow-hidden py-1 overscroll-contain ${dropdownClassName}`}
                 style={{
                   ...dropdownStyle,

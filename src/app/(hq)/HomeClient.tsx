@@ -66,7 +66,7 @@ export default function HomeClient({
                 <Link
                   href="/register"
                   prefetch={false}
-                  className="bg-copper-600 hover:bg-copper-500 text-white font-semibold rounded-xl py-3 px-7 transition-colors inline-flex items-center justify-center gap-2 shadow-lg shadow-espresso-950/40 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                  className="bg-copper-600 hover:bg-copper-500 text-white font-semibold rounded-xl py-3 px-7 transition-[background-color,transform] duration-150 active:scale-[0.97] inline-flex items-center justify-center gap-2 shadow-lg shadow-espresso-950/40 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                 >
                   <span>Get Started</span>
                   <ArrowRight size={17} aria-hidden="true" className="group-hover:translate-x-0.5 transition-transform" />
@@ -74,7 +74,7 @@ export default function HomeClient({
                 <Link
                   href="/validate"
                   prefetch={false}
-                  className="bg-white/[0.04] hover:bg-white/[0.09] text-parchment-50 border border-copper-500/45 font-medium rounded-xl py-3 px-6 transition-colors inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                  className="bg-white/[0.04] hover:bg-white/[0.09] text-parchment-50 border border-copper-500/45 font-medium rounded-xl py-3 px-6 transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                 >
                   <ShieldCheck size={17} aria-hidden="true" className="text-copper-400" />
                   <span>Verify a Credential</span>
@@ -203,14 +203,14 @@ export default function HomeClient({
               <Link
                 href="/register"
                 prefetch={false}
-                className="bg-copper-600 hover:bg-copper-500 text-white text-sm font-semibold py-3 px-8 rounded-xl transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                className="bg-copper-600 hover:bg-copper-500 text-white text-sm font-semibold py-3 px-8 rounded-xl transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
               >
                 Create an account
               </Link>
               <Link
                 href="/login"
                 prefetch={false}
-                className="bg-white/[0.05] hover:bg-white/10 text-parchment-100 border border-white/15 text-sm font-medium py-3 px-7 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                className="bg-white/[0.05] hover:bg-white/10 text-parchment-100 border border-white/15 text-sm font-medium py-3 px-7 rounded-xl transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
               >
                 Sign In
               </Link>
@@ -251,15 +251,15 @@ export default function HomeClient({
         </footer>
       </div>
 
-      {/* Desktop-only subtle Help pill (mobile uses footer link so content is never obstructed) */}
+      {/* Desktop-only subtle Help pill positioned cleanly above the footer bar */}
       <button
         id="landingHelpBtn"
         type="button"
         onClick={() => setSupportOpen(true)}
         aria-label="Open Help and Support Form"
-        className="hidden sm:inline-flex fixed bottom-5 right-5 z-40 items-center gap-2 rounded-full bg-parchment-50 hover:bg-white text-ink-900 px-4 py-2.5 text-sm font-semibold shadow-2xl border border-espresso-900/15 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-500"
+        className="hidden sm:inline-flex fixed bottom-20 right-6 z-40 items-center gap-2 rounded-full bg-espresso-900/95 hover:bg-espresso-800 text-parchment-50 px-4 py-2.5 text-sm font-semibold shadow-2xl border border-copper-500/35 backdrop-blur-md transition-[background-color,border-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
       >
-        <LifeBuoy size={16} className="shrink-0 text-copper-600" aria-hidden="true" />
+        <LifeBuoy size={16} className="shrink-0 text-copper-400" aria-hidden="true" />
         <span>Help</span>
       </button>
 

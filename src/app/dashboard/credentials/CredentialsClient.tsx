@@ -10,16 +10,12 @@ import {
 import { 
   Search, 
   ExternalLink, 
-  Copy, 
   Check, 
   CheckCircle2,
   Ban,
-  Trash2,
-  RotateCcw,
   X,
   Loader2,
   BookOpen,
-  Send,
   Calendar,
   Plus,
   ChevronLeft,
@@ -27,6 +23,13 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import {
+  AnimatedCopyIcon,
+  AnimatedTrashIcon,
+  AnimatedSendIcon,
+  AnimatedRefreshIcon,
+} from "@/components/ui/AnimatedIcons";
 
 interface CertificateItem {
   id: string;
@@ -272,14 +275,14 @@ export default function CredentialsClient({
     }
     if (cert.status === "valid") {
       return (
-        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-zinc-600 bg-zinc-100 border border-zinc-200/50 shrink-0">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] shrink-0" />
+        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-emerald-800 bg-emerald-50 border border-emerald-200/70 shrink-0">
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.45)] shrink-0" />
           <span className="-translate-y-[1px]">VALID</span>
         </div>
       );
     }
     return (
-      <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-zinc-400 bg-zinc-50 border border-zinc-200/50 shrink-0">
+      <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-red-700 bg-red-50 border border-red-200/70 shrink-0">
         <div className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
         <span className="-translate-y-[1px]">REVOKED</span>
       </div>
@@ -292,7 +295,7 @@ export default function CredentialsClient({
 
     if (cert.deletedAt) {
       return (
-        <span suppressHydrationWarning className="text-[12px] text-zinc-400 font-medium">
+        <span suppressHydrationWarning className="text-[12px] text-ink-400 font-medium">
           {formattedDate || "Lifetime"}
         </span>
       );
@@ -307,14 +310,14 @@ export default function CredentialsClient({
             value={validityDraft}
             onChange={(e) => setValidityDraft(e.target.value)}
             disabled={updatingId === cert.id}
-            className="w-full max-w-[138px] px-2 py-1 text-xs font-medium text-zinc-700 bg-white border border-zinc-300 rounded-md focus:outline-none focus:ring-1 focus:ring-zinc-700"
+            className="w-full max-w-[138px] px-2 py-1 text-xs font-medium text-ink-900 bg-parchment-50 border border-espresso-900/20 rounded-lg focus:outline-none focus:bg-white focus:border-copper-600 focus:ring-2 focus:ring-copper-600/20"
           />
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => handleSaveValidity(cert.id, validityDraft || null)}
               disabled={updatingId === cert.id}
-              className="w-6 h-6 bg-zinc-800 hover:bg-zinc-900 text-white rounded flex items-center justify-center transition-colors disabled:opacity-50"
+              className="w-6 h-6 bg-copper-600 hover:bg-copper-700 text-white rounded-md flex items-center justify-center transition-colors disabled:opacity-50"
               title="Save validity date"
             >
               {updatingId === cert.id ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} strokeWidth={2.5} />}
@@ -324,7 +327,7 @@ export default function CredentialsClient({
                 type="button"
                 onClick={() => handleSaveValidity(cert.id, null)}
                 disabled={updatingId === cert.id}
-                className="h-6 px-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded text-[10px] font-semibold transition-colors disabled:opacity-50"
+                className="h-6 px-1.5 bg-parchment-100 hover:bg-parchment-200 text-ink-800 rounded-md text-[10px] font-semibold transition-colors disabled:opacity-50"
                 title="Clear expiration (Lifetime)"
               >
                 Lifetime
@@ -334,7 +337,7 @@ export default function CredentialsClient({
               type="button"
               onClick={() => setEditingValidityId(null)}
               disabled={updatingId === cert.id}
-              className="w-6 h-6 bg-white hover:bg-zinc-100 text-zinc-500 rounded border border-zinc-200 flex items-center justify-center transition-colors"
+              className="w-6 h-6 bg-white hover:bg-parchment-100 text-ink-500 rounded-md border border-espresso-900/15 flex items-center justify-center transition-colors"
               title="Cancel"
             >
               <X size={12} strokeWidth={2.5} />
@@ -356,19 +359,19 @@ export default function CredentialsClient({
       <button
         type="button"
         onClick={() => startEditValidity(cert)}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-md transition-colors ${
-          mobile ? "px-1.5 py-0.5 text-[12px] -ml-1.5 hover:bg-zinc-100" : "px-2 py-1 text-[13px] hover:bg-zinc-100"
+        className={`inline-flex items-center justify-center gap-1.5 rounded-lg transition-colors ${
+          mobile ? "px-1.5 py-0.5 text-[12px] -ml-1.5 hover:bg-parchment-100" : "px-2 py-1 text-[13px] hover:bg-parchment-100"
         } ${
           formattedDate
             ? expired
-              ? "text-orange-600 font-semibold hover:bg-orange-50"
-              : "text-zinc-600 font-medium"
-            : "text-zinc-400 font-medium hover:text-zinc-600"
+              ? "text-amber-700 font-semibold hover:bg-amber-50"
+              : "text-ink-700 font-medium"
+            : "text-ink-400 font-medium hover:text-ink-700"
         }`}
         title="Click to edit validity date"
       >
         <span suppressHydrationWarning>{label}</span>
-        <Calendar size={12} className="opacity-60 shrink-0" />
+        <Calendar size={12} className="opacity-60 shrink-0" aria-hidden="true" />
       </button>
     );
   };
@@ -536,34 +539,19 @@ export default function CredentialsClient({
         <div className="p-4 sm:p-5 border-b border-espresso-900/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white">
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
             {/* Filter */}
-            <div className="mob-filter-row flex flex-wrap bg-parchment-100 rounded-xl p-1 w-full sm:w-auto">
-              {(["all", "valid", "expired", "revoked", "trash"] as const).map((filter) => {
-                const isActive = statusFilter === filter;
-                const count = statusCounts[filter];
-                return (
-                  <button 
-                    key={filter}
-                    type="button"
-                    data-compact
-                    className={`relative px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium capitalize rounded-lg transition-colors duration-150 z-10 flex items-center justify-center gap-1.5 ${
-                      isActive 
-                        ? "bg-copper-600 text-white shadow-sm font-semibold" 
-                        : "text-ink-600 hover:text-ink-900 hover:bg-white/60"
-                    }`}
-                    onClick={() => setStatusFilter(filter)}
-                  >
-                    <span>{filter}</span>
-                    <span
-                      className={`text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full leading-none ${
-                        isActive ? "bg-white/20 text-white" : "bg-parchment-200/80 text-ink-700"
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <SegmentedControl
+              value={statusFilter}
+              onChange={setStatusFilter}
+              layoutId="credentials-status-filter"
+              variant="copper"
+              size="sm"
+              className="mob-filter-row"
+              options={(["all", "valid", "expired", "revoked", "trash"] as const).map((filter) => ({
+                value: filter,
+                label: filter.charAt(0).toUpperCase() + filter.slice(1),
+                count: statusCounts[filter],
+              }))}
+            />
           </div>
 
           {/* Search */}
@@ -651,38 +639,42 @@ export default function CredentialsClient({
                           </div>
                           {!cert.deletedAt && (
                             <div className="flex items-center gap-0.5 shrink-0">
-                              <button
-                                type="button"
-                                data-compact
-                                aria-label={`Copy credential ID for ${cert.recipientName}`}
-                                onClick={() => handleCopyRef(cert.id)}
-                                className="w-7 h-7 rounded-lg text-ink-400 hover:text-ink-900 hover:bg-parchment-100 transition-colors flex items-center justify-center"
-                                title="Copy credential ID"
-                              >
-                                {copiedId === cert.id ? <Check size={14} strokeWidth={2.5} className="text-emerald-600" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                              </button>
-                              <Link
-                                href={`/validate?id=${cert.id}`}
-                                target="_blank"
-                                aria-label={`Open public verification for ${cert.recipientName}`}
-                                className="w-7 h-7 rounded-lg text-ink-400 hover:text-copper-600 hover:bg-copper-50 transition-colors flex items-center justify-center"
-                                title="Open public view"
-                              >
-                                <ExternalLink size={14} aria-hidden="true" />
-                              </Link>
-                              {cert.recipientEmail && (
                                 <button
                                   type="button"
                                   data-compact
-                                  aria-label={`Resend certificate email to ${cert.recipientName}`}
-                                  onClick={() => handleResendEmail(cert.id)}
-                                  disabled={resendingId === cert.id}
-                                  className="w-7 h-7 rounded-lg text-ink-400 hover:text-ink-900 hover:bg-parchment-100 transition-colors flex items-center justify-center disabled:opacity-50"
-                                  title="Resend certificate email"
+                                  aria-label={`Copy credential ID for ${cert.recipientName}`}
+                                  onClick={() => handleCopyRef(cert.id)}
+                                  className="w-7 h-7 rounded-lg text-ink-400 hover:text-ink-900 hover:bg-parchment-100 transition-colors flex items-center justify-center"
+                                  title="Copy credential ID"
                                 >
-                                  {resendingId === cert.id ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
+                                  <AnimatedCopyIcon
+                                    copied={copiedId === cert.id}
+                                    size={14}
+                                    className={copiedId === cert.id ? "text-emerald-600" : ""}
+                                  />
                                 </button>
-                              )}
+                                <Link
+                                  href={`/validate?id=${cert.id}`}
+                                  target="_blank"
+                                  aria-label={`Open public verification for ${cert.recipientName}`}
+                                  className="w-7 h-7 rounded-lg text-ink-400 hover:text-copper-600 hover:bg-copper-50 transition-colors flex items-center justify-center"
+                                  title="Open public view"
+                                >
+                                  <ExternalLink size={14} aria-hidden="true" />
+                                </Link>
+                                {cert.recipientEmail && (
+                                  <button
+                                    type="button"
+                                    data-compact
+                                    aria-label={`Resend certificate email to ${cert.recipientName}`}
+                                    onClick={() => handleResendEmail(cert.id)}
+                                    disabled={resendingId === cert.id}
+                                    className="group/send w-7 h-7 rounded-lg text-ink-400 hover:text-ink-900 hover:bg-parchment-100 transition-colors flex items-center justify-center disabled:opacity-50"
+                                    title="Resend certificate email"
+                                  >
+                                    <AnimatedSendIcon sending={resendingId === cert.id} size={14} />
+                                  </button>
+                                )}
                             </div>
                           )}
                         </div>
@@ -732,10 +724,10 @@ export default function CredentialsClient({
                                   data-compact
                                   onClick={() => handleRestoreCertificate(cert.id)}
                                   disabled={updatingId === cert.id}
-                                  className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition-colors disabled:opacity-50"
+                                  className="group/restore inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50"
                                   title="Restore from Trash"
                                 >
-                                  {updatingId === cert.id ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <RotateCcw size={14} aria-hidden="true" />}
+                                  {updatingId === cert.id ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <AnimatedRefreshIcon size={14} />}
                                   <span>Restore</span>
                                 </button>
                                 <button
@@ -743,10 +735,10 @@ export default function CredentialsClient({
                                   data-compact
                                   onClick={() => setPendingDialog({ kind: "purge", cert })}
                                   disabled={updatingId === cert.id}
-                                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/80 transition-colors disabled:opacity-50"
+                                  className="group/trash inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/80 transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50"
                                   title="Permanently Delete"
                                 >
-                                  <Trash2 size={13} aria-hidden="true" />
+                                  <AnimatedTrashIcon size={13} />
                                   <span>Purge</span>
                                 </button>
                               </div>
@@ -785,10 +777,10 @@ export default function CredentialsClient({
                                   onClick={() => handleDeleteCertificate(cert.id)}
                                   disabled={updatingId === cert.id}
                                   aria-label={`Move ${cert.recipientName}'s credential to trash`}
-                                  className="w-8 h-8 rounded-lg text-ink-400 hover:text-red-600 hover:bg-red-50 transition-colors flex items-center justify-center disabled:opacity-50"
+                                  className="group/trash w-8 h-8 rounded-lg text-ink-400 hover:text-red-600 hover:bg-red-50 transition-colors flex items-center justify-center disabled:opacity-50"
                                   title="Move to Trash (with Undo)"
                                 >
-                                  {updatingId === cert.id ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Trash2 size={15} aria-hidden="true" />}
+                                  {updatingId === cert.id ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <AnimatedTrashIcon size={15} />}
                                 </button>
                               </div>
                             )}
@@ -805,8 +797,8 @@ export default function CredentialsClient({
               <div className="lg:hidden flex-1 overflow-y-auto overflow-x-hidden bg-white">
                 {isTabLoading ? (
                   <div className="flex flex-col items-center justify-center h-full py-20">
-                    <Loader2 className="h-8 w-8 text-zinc-400 animate-spin mb-4" />
-                    <p className="text-zinc-500 font-medium">Loading credentials...</p>
+                    <Loader2 className="h-8 w-8 text-copper-600 animate-spin mb-4" aria-hidden="true" />
+                    <p className="text-ink-600 font-medium">Loading credentials…</p>
                   </div>
                 ) : (
                   paginatedCertificates.map((cert) => (
@@ -851,7 +843,7 @@ export default function CredentialsClient({
                               className="mob-card-action inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition-colors shrink-0 disabled:opacity-50"
                               title="Restore from Trash"
                             >
-                              {updatingId === cert.id ? <Loader2 size={16} className="animate-spin" /> : <RotateCcw size={16} />}
+                              {updatingId === cert.id ? <Loader2 size={16} className="animate-spin" /> : <AnimatedRefreshIcon size={16} />}
                               <span>Restore</span>
                             </button>
                             <button
@@ -860,14 +852,14 @@ export default function CredentialsClient({
                               disabled={updatingId === cert.id}
                               className="mob-card-action inline-flex items-center justify-center gap-1.5 h-11 px-3 rounded-xl text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/80 transition-colors shrink-0"
                             >
-                              <Trash2 size={15} />
+                              <AnimatedTrashIcon size={15} />
                               <span>Purge</span>
                             </button>
                           </>
                         ) : (
                           <>
                             <button type="button" onClick={() => handleCopyRef(cert.id)} aria-label="Copy credential ID" className="mob-card-action w-11 h-11 rounded-xl text-ink-600 hover:text-ink-900 hover:bg-parchment-100 transition-colors flex items-center justify-center shrink-0" title="Copy cryptographic ref">
-                              {copiedId === cert.id ? <Check size={16} strokeWidth={2.5} /> : <Copy size={16} />}
+                              <AnimatedCopyIcon copied={copiedId === cert.id} size={16} className={copiedId === cert.id ? "text-emerald-600" : ""} />
                             </button>
                             <Link href={`/validate?id=${cert.id}`} target="_blank" aria-label="Open public verification" className="mob-card-action w-11 h-11 rounded-xl text-ink-600 hover:text-ink-900 hover:bg-parchment-100 transition-colors flex items-center justify-center shrink-0" title="Open public view">
                               <ExternalLink size={16} />
@@ -881,7 +873,7 @@ export default function CredentialsClient({
                                 className="mob-card-action w-11 h-11 rounded-xl text-ink-600 hover:text-ink-900 hover:bg-parchment-100 transition-colors flex items-center justify-center shrink-0 disabled:opacity-50"
                                 title="Resend certificate email"
                               >
-                                {resendingId === cert.id ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+                                <AnimatedSendIcon sending={resendingId === cert.id} size={16} />
                               </button>
                             )}
                             <div className="flex-1 min-w-[8px]" />
@@ -909,7 +901,7 @@ export default function CredentialsClient({
                                 className="mob-card-action w-11 h-11 rounded-xl text-ink-600 hover:text-red-700 hover:bg-red-50 transition-colors flex items-center justify-center shrink-0"
                                 title="Move to Trash"
                               >
-                                {updatingId === cert.id ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+                                {updatingId === cert.id ? <Loader2 size={16} className="animate-spin" /> : <AnimatedTrashIcon size={16} />}
                               </button>
                             </div>
                           </>

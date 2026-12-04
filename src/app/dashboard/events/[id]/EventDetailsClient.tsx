@@ -4,11 +4,13 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Select } from "@/components/ui/Select";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Button } from "@/components/ui/Button";
+import { AnimatedTrashIcon, AnimatedDownloadIcon } from "@/components/ui/AnimatedIcons";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   ArrowLeft,
-  Download,
   CheckCircle2,
   CircleDashed,
   Users,
@@ -18,7 +20,6 @@ import {
   Save,
   Loader2,
   LayoutTemplate,
-  Trash2,
   ShieldAlert,
   QrCode,
   Mail,
@@ -358,7 +359,7 @@ export default function EventDetailsClient({
             href={`/kiosk/${event.id}`}
             target="_blank"
             title="Open full-screen Kiosk QR display for projector or tablet"
-            className="h-9 sm:h-10 px-3 sm:px-4 bg-white border border-espresso-900/15 text-ink-800 text-xs sm:text-sm font-semibold rounded-xl hover:bg-parchment-50 hover:border-espresso-900/25 transition-colors shadow-sm flex items-center gap-1.5"
+            className="h-9 sm:h-10 px-3 sm:px-4 bg-white border border-espresso-900/15 text-ink-800 text-xs sm:text-sm font-semibold rounded-xl hover:bg-parchment-100 hover:border-espresso-900/25 transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] shadow-sm flex items-center gap-1.5"
           >
             <LayoutTemplate size={15} aria-hidden="true" />
             <span>Kiosk QR</span>
@@ -366,7 +367,7 @@ export default function EventDetailsClient({
           <Link
             href={`/scanner/${event.id}`}
             title="Open staff door scanner to scan attendee passes"
-            className="h-9 sm:h-10 px-3 sm:px-4 bg-copper-600 hover:bg-copper-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors shadow-sm flex items-center gap-1.5"
+            className="h-9 sm:h-10 px-3 sm:px-4 bg-copper-600 hover:bg-copper-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm flex items-center gap-1.5"
           >
             <QrCode size={15} aria-hidden="true" />
             <span>Door Scanner</span>
@@ -375,41 +376,36 @@ export default function EventDetailsClient({
             type="button"
             onClick={handleExportCsv}
             disabled={attendances.length === 0}
-            className="h-9 sm:h-10 px-3 sm:px-4 bg-white border border-espresso-900/15 text-ink-700 hover:bg-parchment-50 text-xs sm:text-sm font-medium rounded-xl transition-colors shadow-sm flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="group h-9 sm:h-10 px-3 sm:px-4 bg-white border border-espresso-900/15 text-ink-800 hover:bg-parchment-100 text-xs sm:text-sm font-semibold rounded-xl transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Download size={15} aria-hidden="true" />
+            <AnimatedDownloadIcon size={15} />
             <span className="hidden sm:inline">Export CSV</span>
           </button>
         </div>
       </div>
 
       {/* Mobile App Segmented Control */}
-      <div className="lg:hidden flex p-1 bg-parchment-100 rounded-xl mb-3 sm:mb-6 border border-espresso-900/10 shrink-0">
-        <button
-          type="button"
-          onClick={() => setActiveMobileTab("roster")}
-          className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-            activeMobileTab === "roster"
-              ? "bg-white text-ink-900 shadow-sm"
-              : "text-ink-600 hover:text-ink-900"
-          }`}
-        >
-          <Users size={14} aria-hidden="true" />
-          <span className="tabular-nums">Attendees ({attendances.length})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveMobileTab("settings")}
-          className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-            activeMobileTab === "settings"
-              ? "bg-white text-ink-900 shadow-sm"
-              : "text-ink-600 hover:text-ink-900"
-          }`}
-        >
-          <Settings2 size={14} aria-hidden="true" />
-          <span>Settings</span>
-          {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-copper-600" aria-hidden="true" />}
-        </button>
+      <div className="lg:hidden mb-3 sm:mb-6 shrink-0">
+        <SegmentedControl
+          value={activeMobileTab}
+          onChange={setActiveMobileTab}
+          layoutId="event-details-mobile-tabs"
+          variant="surface"
+          fullWidth
+          options={[
+            {
+              value: "roster",
+              label: "Attendees",
+              count: attendances.length,
+              icon: <Users size={14} aria-hidden="true" />,
+            },
+            {
+              value: "settings",
+              label: isDirty ? "Settings •" : "Settings",
+              icon: <Settings2 size={14} aria-hidden="true" />,
+            },
+          ]}
+        />
       </div>
 
       {/* Split Layout: Attendees (Left) & Settings (Right) */}
@@ -444,7 +440,7 @@ export default function EventDetailsClient({
                 aria-label="Search attendees"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-8 py-2 sm:py-1.5 bg-white border border-espresso-900/15 text-ink-900 rounded-xl focus-visible:outline-none focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 transition-all placeholder:text-ink-400 text-xs sm:text-sm shadow-sm"
+                className="w-full pl-8 pr-8 py-2 sm:py-1.5 bg-white border border-espresso-900/15 text-ink-900 rounded-xl focus-visible:outline-none focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 transition-colors placeholder:text-ink-400 text-xs sm:text-sm shadow-sm"
               />
               {searchTerm && (
                 <button
@@ -728,16 +724,16 @@ export default function EventDetailsClient({
               aria-label="Delete Event"
               onClick={() => setShowDeleteDialog(true)}
               disabled={isDeleting}
-              className="inline-flex items-center justify-center h-8 px-2.5 gap-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
+              className="group inline-flex items-center justify-center h-8 px-2.5 gap-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
             >
-              {isDeleting ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Trash2 size={14} aria-hidden="true" />}
+              {isDeleting ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <AnimatedTrashIcon size={14} />}
               <span>Delete</span>
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
             <div>
-              <label htmlFor="evt-edit-name" className="block text-sm font-medium text-ink-800 mb-1">
+              <label htmlFor="evt-edit-name" className="block text-xs font-semibold text-ink-700 mb-1">
                 Event Name *
               </label>
               <input
@@ -751,7 +747,7 @@ export default function EventDetailsClient({
             </div>
 
             <div>
-              <label htmlFor="evt-edit-date" className="block text-sm font-medium text-ink-800 mb-1">
+              <label htmlFor="evt-edit-date" className="block text-xs font-semibold text-ink-700 mb-1">
                 Event Date
               </label>
               <input
@@ -769,7 +765,7 @@ export default function EventDetailsClient({
             </div>
 
             <div>
-              <label htmlFor="evt-edit-desc" className="block text-sm font-medium text-ink-800 mb-1">
+              <label htmlFor="evt-edit-desc" className="block text-xs font-semibold text-ink-700 mb-1">
                 Description
               </label>
               <textarea
@@ -782,13 +778,13 @@ export default function EventDetailsClient({
               />
             </div>
 
-            <div className="h-px bg-espresso-900/10 my-2" />
+            <div className="h-px bg-espresso-900/10" />
 
             <div>
-              <label htmlFor="evt-edit-role" className="block text-sm font-medium text-ink-800 mb-1">
+              <label htmlFor="evt-edit-role" className="block text-xs font-semibold text-ink-700 mb-0.5">
                 Default Attendee Role
               </label>
-              <p className="text-xs text-ink-500 mb-2">
+              <p className="text-[11px] text-ink-500 mb-1.5">
                 Pre-selected role assigned when attendees check in.
               </p>
               <input
@@ -802,10 +798,10 @@ export default function EventDetailsClient({
             </div>
 
             <div>
-              <span className="block text-sm font-medium text-ink-800 mb-1">
+              <span className="block text-xs font-semibold text-ink-700 mb-0.5">
                 Auto-Issue on Check-In
               </span>
-              <p className="text-xs text-ink-500 mb-2">
+              <p className="text-[11px] text-ink-500 mb-1.5">
                 Select a template to instantly issue credentials upon check-in.
               </p>
               <div className="relative">
@@ -824,18 +820,17 @@ export default function EventDetailsClient({
             </div>
           </div>
 
-          <div className="p-4 border-t border-espresso-900/10 bg-parchment-50 shrink-0">
-            <button
+          <div className="p-3.5 border-t border-espresso-900/10 bg-parchment-50 shrink-0">
+            <Button
               type="button"
+              variant="primary"
+              loading={saving}
               onClick={handleSaveSettings}
-              disabled={saving || (!isDirty && !saveSuccess)}
-              className="w-full h-10 px-4 bg-copper-600 hover:bg-copper-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={!isDirty && !saveSuccess}
+              className="w-full h-10"
             >
               {saving ? (
-                <>
-                  <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-                  <span>Saving…</span>
-                </>
+                <span>Saving…</span>
               ) : saveSuccess ? (
                 <>
                   <CheckCircle2 size={15} aria-hidden="true" />
@@ -847,7 +842,7 @@ export default function EventDetailsClient({
                   <span>{isDirty ? "Save Changes" : "No Unsaved Changes"}</span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

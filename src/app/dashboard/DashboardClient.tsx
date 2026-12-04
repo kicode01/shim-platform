@@ -298,14 +298,14 @@ export default function DashboardClient({
               href="/dashboard/templates"
               aria-label="Templates"
               title="Templates"
-              className="flex items-center gap-2 bg-white text-ink-700 hover:text-ink-900 px-4 py-2 rounded-xl font-medium text-sm transition-colors shadow-sm border border-espresso-900/15 hover:bg-parchment-50 h-9"
+              className="flex items-center gap-2 bg-white text-ink-700 hover:text-ink-900 px-4 py-2 rounded-xl font-medium text-sm transition-[background-color,color,transform] duration-150 active:scale-[0.97] shadow-sm border border-espresso-900/15 hover:bg-parchment-100 h-9"
             >
               <Stamp size={15} strokeWidth={2.2} aria-hidden="true" className="text-copper-600" />
               <span className="hidden sm:inline">Templates</span>
             </Link>
           )}
           {canIssue && (
-            <Link href="/dashboard/generate" className="flex items-center gap-2 bg-copper-600 text-white hover:bg-copper-700 px-4 py-2 rounded-xl font-semibold text-sm transition-colors shadow-sm active:scale-[0.98] h-9">
+            <Link href="/dashboard/generate" className="flex items-center gap-2 bg-copper-600 text-white hover:bg-copper-700 px-4 py-2 rounded-xl font-semibold text-sm transition-[background-color,transform] duration-150 shadow-sm active:scale-[0.97] h-9">
               <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
               <span>Issue</span>
             </Link>
@@ -337,13 +337,13 @@ export default function DashboardClient({
           <div className="flex items-center gap-2">
             <Link
               href="/dashboard/users"
-              className="px-3 py-1.5 rounded-xl bg-parchment-50 hover:bg-parchment-100 border border-espresso-900/10 text-xs font-semibold text-ink-900 transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-white hover:bg-parchment-100 border border-espresso-900/15 text-xs font-semibold text-ink-900 transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm"
             >
               Manage Users &amp; Pages
             </Link>
             <Link
               href="/dashboard/support"
-              className="px-3 py-1.5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-xs font-semibold text-parchment-50 transition-colors"
+              className="px-3 py-1.5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-xs font-semibold text-parchment-50 transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm"
             >
               Support Queue
             </Link>

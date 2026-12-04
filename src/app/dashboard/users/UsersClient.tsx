@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Users as UsersIcon,
@@ -18,6 +17,10 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { Select } from "@/components/ui/Select";
+import { Modal } from "@/components/ui/Modal";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SpringSwitch, AnimatedCheckbox } from "@/components/ui/SpringSwitch";
+import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CERTIFICATE_ROLES } from "@/lib/roles";
@@ -46,15 +49,15 @@ export interface ManageUser {
 }
 
 const ROLE_BADGE_CLASSES: Record<string, string> = {
-  Organizer: "text-indigo-700 bg-indigo-50 border-indigo-200/80",
-  Speaker: "text-amber-700 bg-amber-50 border-amber-200/80",
+  Organizer: "text-copper-700 bg-copper-50 border-copper-200/80",
+  Speaker: "text-amber-800 bg-amber-50 border-amber-200/80",
   Participant: "text-emerald-700 bg-emerald-50 border-emerald-200/80",
-  Others: "text-zinc-700 bg-zinc-100 border-zinc-200/80",
+  Others: "text-ink-700 bg-parchment-100 border-espresso-900/10",
 };
 
 const TIER_BADGE_CLASSES: Record<string, string> = {
-  admin: "text-zinc-900 bg-zinc-200/80 border-zinc-300",
-  organizer: "text-sky-700 bg-sky-50 border-sky-200/80",
+  admin: "text-parchment-50 bg-espresso-900 border-espresso-900",
+  organizer: "text-copper-700 bg-copper-50 border-copper-200/80",
   member: "text-emerald-700 bg-emerald-50 border-emerald-200/80",
 };
 
@@ -119,15 +122,6 @@ export default function UsersClient({
     if (type === "error") appToast.error(message);
     else appToast.success(message);
   };
-
-  useEffect(() => {
-    if (!editingUser || confirmSuspendOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !saving) setEditingUser(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [editingUser, confirmSuspendOpen, saving]);
 
   const tierCounts = useMemo(() => {
     let admin = 0;
@@ -252,12 +246,12 @@ export default function UsersClient({
 
   const renderTierBadge = (tier: string) => {
     const badgeClass =
-      TIER_BADGE_CLASSES[tier] || "text-zinc-700 bg-zinc-100 border-zinc-200/80";
+      TIER_BADGE_CLASSES[tier] || "text-ink-700 bg-parchment-100 border-espresso-900/10";
     return (
       <span
         className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] leading-none font-bold tracking-wider uppercase border shrink-0 ${badgeClass}`}
       >
-        {tier}
+        {TIER_LABELS[tier] || tier}
       </span>
     );
   };
@@ -279,7 +273,7 @@ export default function UsersClient({
   const renderAccessSummary = (u: ManageUser) => {
     if (u.role === "admin") {
       return (
-        <span className="text-[11px] font-semibold text-zinc-600">
+        <span className="text-[11px] font-semibold text-ink-600">
           Full HQ Control
         </span>
       );
@@ -289,12 +283,12 @@ export default function UsersClient({
       const hasSupport = u.allowedPages.includes("support");
       return (
         <div className="flex flex-wrap items-center gap-1">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-700 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded">
-            <SlidersHorizontal size={11} className="text-zinc-500" />
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-700 bg-parchment-100 border border-espresso-900/10 px-2 py-0.5 rounded">
+            <SlidersHorizontal size={11} className="text-ink-500" aria-hidden="true" />
             {enabledCount}/{ORGANIZER_PAGES.length} pages
           </span>
           {hasSupport && (
-            <span className="text-[10px] font-bold uppercase tracking-wide text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.5 rounded">
+            <span className="text-[10px] font-bold uppercase tracking-wide text-copper-700 bg-copper-50 border border-copper-200 px-1.5 py-0.5 rounded">
               +Support
             </span>
           )}
@@ -303,7 +297,7 @@ export default function UsersClient({
     }
     const certBadgeClass =
       ROLE_BADGE_CLASSES[u.certificateRole] ||
-      "text-zinc-700 bg-zinc-100 border-zinc-200/80";
+      "text-ink-700 bg-parchment-100 border-espresso-900/10";
     return (
       <span
         className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${certBadgeClass}`}
@@ -421,37 +415,27 @@ export default function UsersClient({
                 {featurePanelOpen ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}
               </button>
 
-              <button
-                type="button"
-                data-compact
-                role="switch"
-                aria-checked={profileFeature.enabled}
-                aria-label="Toggle experimental self-service profile editing"
-                disabled={savingFeature}
-                onClick={handleToggleProfileMaster}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer disabled:opacity-60 ${
+              <div
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-xl border text-xs font-semibold transition-colors ${
                   profileFeature.enabled
-                    ? "bg-espresso-900 border-espresso-900 text-white hover:bg-espresso-800"
-                    : "bg-white border-espresso-900/20 text-ink-800 hover:border-espresso-900/35"
+                    ? "bg-espresso-900 border-espresso-900 text-parchment-50"
+                    : "bg-white border-espresso-900/15 text-ink-800"
                 }`}
               >
                 {savingFeature ? (
                   <Loader2 size={13} className="animate-spin" aria-hidden="true" />
                 ) : (
-                  <span
-                    className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
-                      profileFeature.enabled ? "bg-emerald-500" : "bg-ink-400/50"
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
-                        profileFeature.enabled ? "translate-x-3.5" : "translate-x-0.5"
-                      }`}
-                    />
-                  </span>
+                  <SpringSwitch
+                    checked={profileFeature.enabled}
+                    onChange={() => handleToggleProfileMaster()}
+                    disabled={savingFeature}
+                    tone="emerald"
+                    size="sm"
+                    ariaLabel="Toggle experimental self-service profile editing"
+                  />
                 )}
                 <span>{profileFeature.enabled ? "Enabled" : "Disabled"}</span>
-              </button>
+              </div>
             </div>
           </div>
 
@@ -488,30 +472,20 @@ export default function UsersClient({
 
         {/* Controls Bar */}
         <div className="p-4 sm:p-5 border-b border-espresso-900/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white">
-          <div className="mob-filter-row flex flex-wrap bg-parchment-100 border border-espresso-900/10 rounded-xl p-1 w-full sm:w-auto">
-            {[
-              { key: "all", label: `All (${tierCounts.all})` },
-              { key: "admin", label: `Admins (${tierCounts.admin})` },
-              { key: "organizer", label: `Organizers (${tierCounts.organizer})` },
-              { key: "member", label: `Attendees (${tierCounts.member})` },
-            ].map((filter) => {
-              const isSelected = tierFilter === filter.key;
-              return (
-                <button
-                  key={filter.key}
-                  type="button"
-                  onClick={() => setTierFilter(filter.key)}
-                  className={`relative px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-colors duration-200 flex items-center justify-center tabular-nums ${
-                    isSelected
-                      ? "bg-white text-ink-900 shadow-sm"
-                      : "text-ink-600 hover:text-ink-900 hover:bg-parchment-200/50"
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            value={tierFilter}
+            onChange={setTierFilter}
+            layoutId="users-tier-filter"
+            variant="copper"
+            size="sm"
+            className="mob-filter-row"
+            options={[
+              { value: "all", label: "All", count: tierCounts.all },
+              { value: "admin", label: "Admins", count: tierCounts.admin },
+              { value: "organizer", label: "Organizers", count: tierCounts.organizer },
+              { value: "member", label: "Attendees", count: tierCounts.member },
+            ]}
+          />
 
           <div className="relative w-full sm:w-64 lg:w-72">
             <Search
@@ -525,7 +499,7 @@ export default function UsersClient({
               placeholder="Search name, email, ID…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-white border border-espresso-900/15 text-ink-900 rounded-xl focus-visible:outline-none focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 transition-all placeholder:text-ink-400 text-sm"
+              className="w-full pl-9 pr-8 py-2 bg-parchment-50 border border-espresso-900/15 text-ink-900 rounded-xl focus-visible:outline-none focus-visible:bg-white focus-visible:border-copper-600 focus-visible:ring-2 focus-visible:ring-copper-600/25 transition-colors placeholder:text-ink-400 text-sm"
             />
             {searchTerm && (
               <button
@@ -644,17 +618,17 @@ export default function UsersClient({
                 {filteredUsers.map((u) => (
                   <div
                     key={u.id}
-                    className="border-b border-zinc-100 px-4 py-4 space-y-2.5"
+                    className="border-b border-espresso-900/10 px-4 py-4 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="font-semibold text-sm text-zinc-800 truncate">
+                        <div className="font-semibold text-sm text-ink-900 truncate">
                           {u.name || "Unnamed User"}
                         </div>
-                        <div className="text-xs text-zinc-500 truncate mt-0.5">
+                        <div className="text-xs text-ink-600 truncate mt-0.5">
                           {u.email || "No email"}
                         </div>
-                        <div className="text-[10px] font-mono text-zinc-400 truncate mt-0.5 select-all">
+                        <div className="text-[10px] font-mono text-ink-500 truncate mt-0.5 select-all">
                           ID: {u.id}
                         </div>
                       </div>
@@ -667,7 +641,7 @@ export default function UsersClient({
                     </div>
 
                     <div className="pt-1 flex items-center justify-between gap-3">
-                      <span className="text-xs text-zinc-400">
+                      <span className="text-xs text-ink-500 tabular-nums">
                         {u.role === "organizer" || u.role === "admin"
                           ? `${u.eventCount} events`
                           : `${u.certificateCount} certificates`}
@@ -675,9 +649,9 @@ export default function UsersClient({
                       <button
                         type="button"
                         onClick={() => openEditModal(u)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink-800 bg-white hover:bg-parchment-100 border border-espresso-900/15 transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm"
                       >
-                        <Pencil size={12} />
+                        <Pencil size={12} aria-hidden="true" />
                         Manage
                       </button>
                     </div>
@@ -690,253 +664,244 @@ export default function UsersClient({
       </div>
 
       {/* Manage User Modal */}
-      <AnimatePresence>
+      <Modal
+        isOpen={Boolean(editingUser)}
+        onClose={() => {
+          if (!saving) setEditingUser(null);
+        }}
+        closeOnBackdrop={!saving && !confirmSuspendOpen}
+        closeOnEscape={!saving && !confirmSuspendOpen}
+        maxWidth="max-w-lg"
+        ariaLabelledBy="manage-user-modal-title"
+        panelClassName="bg-white rounded-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-espresso-900/15"
+      >
         {editingUser && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso-950/60 backdrop-blur-sm overscroll-contain"
-            onClick={() => {
-              if (!saving) setEditingUser(null);
-            }}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="manage-user-modal-title"
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-xl border border-espresso-900/15"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-copper-50 border border-copper-100 flex items-center justify-center text-copper-700">
-                    <ShieldCheck size={18} aria-hidden="true" />
+          <>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-copper-50 border border-copper-100 flex items-center justify-center text-copper-700">
+                  <ShieldCheck size={18} aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 id="manage-user-modal-title" className="text-lg font-bold text-ink-900">
+                    Manage Account
+                  </h2>
+                  <p className="text-xs text-ink-600 truncate max-w-[260px]">
+                    {editingUser.email}
+                  </p>
+                  <p className="text-[10px] font-mono text-ink-500 truncate max-w-[260px] select-all">
+                    ID: {editingUser.id}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-compact
+                aria-label="Close manage account modal"
+                onClick={() => !saving && setEditingUser(null)}
+                className="p-1.5 text-ink-400 hover:text-ink-900 rounded-lg hover:bg-parchment-100 transition-colors"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveUser} className="space-y-4">
+              {/* Profile Typo Correction */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="manage-user-name" className="block text-xs font-semibold text-ink-700 mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    id="manage-user-name"
+                    type="text"
+                    required
+                    value={formName}
+                    onChange={(e) => setFormName(e.target.value)}
+                    className="w-full px-3 py-2 bg-parchment-50 border border-espresso-900/15 rounded-xl text-sm font-medium text-ink-900 focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="manage-user-email" className="block text-xs font-semibold text-ink-700 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    id="manage-user-email"
+                    type="email"
+                    required
+                    value={formEmail}
+                    onChange={(e) => setFormEmail(e.target.value)}
+                    className="w-full px-3 py-2 bg-parchment-50 border border-espresso-900/15 rounded-xl text-sm font-medium text-ink-900 focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600 transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs text-ink-600 select-none">
+                <AnimatedCheckbox
+                  checked={syncProfileToRecords}
+                  onChange={setSyncProfileToRecords}
+                  label="Sync name & email typo fixes to attendance records"
+                />
+              </div>
+
+              <div className="border-t border-espresso-900/10 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Account Tier */}
+                <div>
+                  <span className="block text-xs font-semibold text-ink-700 mb-1">
+                    Workspace Tier
+                  </span>
+                  <Select
+                    value={formRole}
+                    disabled={isEditingSelf}
+                    onChange={(val) => setFormRole(val)}
+                    options={ACCOUNT_TIERS.map((tier) => ({
+                      value: tier,
+                      label: TIER_LABELS[tier] || tier,
+                    }))}
+                    className="w-full"
+                    dropdownClassName="w-full"
+                  />
+                  {isEditingSelf && (
+                    <p className="text-[11px] text-ink-500 mt-1">
+                      Own admin tier is locked
+                    </p>
+                  )}
+                </div>
+
+                {/* Certificate Role */}
+                <div>
+                  <span className="block text-xs font-semibold text-ink-700 mb-1">
+                    Default Certificate Role
+                  </span>
+                  <Select
+                    value={formCertRole}
+                    onChange={(val) => setFormCertRole(val)}
+                    options={CERTIFICATE_ROLES.map((r) => ({
+                      value: r,
+                      label: r,
+                    }))}
+                    className="w-full"
+                    dropdownClassName="w-full"
+                  />
+                </div>
+              </div>
+
+              {/* Account Active / Suspended Toggle */}
+              <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-espresso-900/10 bg-parchment-50">
+                <div>
+                  <div className="text-xs font-semibold text-ink-900">
+                    Account Status
                   </div>
-                  <div>
-                    <h2 id="manage-user-modal-title" className="text-lg font-bold text-ink-900">
-                      Manage Account
-                    </h2>
-                    <p className="text-xs text-ink-600 truncate max-w-[260px]">
-                      {editingUser.email}
-                    </p>
-                    <p className="text-[10px] font-mono text-ink-500 truncate max-w-[260px] select-all">
-                      ID: {editingUser.id}
-                    </p>
+                  <div className="text-[11px] text-ink-600">
+                    {isDemoAccountEmail(editingUser.email)
+                      ? "Built-in demo accounts are protected and cannot be suspended"
+                      : "Suspended users cannot sign in or call dashboard APIs"}
                   </div>
                 </div>
                 <button
                   type="button"
                   data-compact
-                  aria-label="Close manage account modal"
-                  onClick={() => setEditingUser(null)}
-                  className="p-1.5 text-ink-400 hover:text-ink-900 rounded-lg hover:bg-parchment-100"
+                  disabled={isEditingSelf || isDemoAccountEmail(editingUser.email)}
+                  onClick={() => setFormIsActive((v) => !v)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50 ${
+                    formIsActive
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                      : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+                  }`}
                 >
-                  <X size={18} aria-hidden="true" />
+                  {formIsActive ? "Active" : "Suspended"}
                 </button>
               </div>
 
-              <form onSubmit={handleSaveUser} className="space-y-4">
-                {/* Profile Typo Correction */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="manage-user-name" className="block text-xs font-semibold text-ink-700 mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      id="manage-user-name"
-                      type="text"
-                      required
-                      value={formName}
-                      onChange={(e) => setFormName(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-espresso-900/15 rounded-xl text-sm font-medium text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="manage-user-email" className="block text-xs font-semibold text-ink-700 mb-1">
-                      Email Address
-                    </label>
-                    <input
-                      id="manage-user-email"
-                      type="email"
-                      required
-                      value={formEmail}
-                      onChange={(e) => setFormEmail(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-espresso-900/15 rounded-xl text-sm font-medium text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-600/25 focus-visible:border-copper-600"
-                    />
-                  </div>
-                </div>
-
-                <label className="flex items-center gap-2 text-xs text-ink-600 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={syncProfileToRecords}
-                    onChange={(e) => setSyncProfileToRecords(e.target.checked)}
-                    className="rounded border-espresso-900/20 text-copper-600 focus:ring-copper-600"
-                  />
-                  <span>
-                    Sync name &amp; email typo fixes to attendance records
-                  </span>
-                </label>
-
-                <div className="border-t border-espresso-900/10 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Account Tier */}
-                  <div>
-                    <span className="block text-xs font-semibold text-ink-700 mb-1">
-                      Workspace Tier
-                    </span>
-                    <Select
-                      value={formRole}
-                      disabled={isEditingSelf}
-                      onChange={(val) => setFormRole(val)}
-                      options={ACCOUNT_TIERS.map((tier) => ({
-                        value: tier,
-                        label: TIER_LABELS[tier] || tier,
-                      }))}
-                      className="w-full"
-                      dropdownClassName="w-full"
-                    />
-                    {isEditingSelf && (
-                      <p className="text-[11px] text-ink-500 mt-1">
-                        Own admin tier is locked
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Certificate Role */}
-                  <div>
-                    <span className="block text-xs font-semibold text-ink-700 mb-1">
-                      Default Certificate Role
-                    </span>
-                    <Select
-                      value={formCertRole}
-                      onChange={(val) => setFormCertRole(val)}
-                      options={CERTIFICATE_ROLES.map((r) => ({
-                        value: r,
-                        label: r,
-                      }))}
-                      className="w-full"
-                      dropdownClassName="w-full"
-                    />
-                  </div>
-                </div>
-
-                {/* Account Active / Suspended Toggle */}
-                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-espresso-900/10 bg-parchment-50">
-                  <div>
-                    <div className="text-xs font-semibold text-ink-900">
-                      Account Status
-                    </div>
-                    <div className="text-[11px] text-ink-600">
-                      {isDemoAccountEmail(editingUser.email)
-                        ? "Built-in demo accounts are protected and cannot be suspended"
-                        : "Suspended users cannot sign in or call dashboard APIs"}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    data-compact
-                    disabled={isEditingSelf || isDemoAccountEmail(editingUser.email)}
-                    onClick={() => setFormIsActive((v) => !v)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50 ${
-                      formIsActive
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                        : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
-                    }`}
-                  >
-                    {formIsActive ? "Active" : "Suspended"}
-                  </button>
-                </div>
-
-                {/* Per-Organizer Page Access Controls */}
-                {formRole === "organizer" && (
-                  <div className="rounded-xl border border-espresso-900/10 bg-parchment-50 p-3.5 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-bold text-ink-900 uppercase tracking-wide">
-                          Organizer Studio Pages
-                        </div>
-                        <div className="text-[11px] text-ink-600">
-                          Choose which dashboard pages this organizer can access in shim.studio
-                        </div>
+              {/* Per-Organizer Page Access Controls */}
+              {formRole === "organizer" && (
+                <div className="rounded-xl border border-espresso-900/10 bg-parchment-50 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-bold text-ink-900 uppercase tracking-wide">
+                        Organizer Studio Pages
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          data-compact
-                          onClick={() =>
-                            setFormAllowedPages([...ORGANIZER_PAGE_KEYS])
-                          }
-                          className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 px-2 py-1 rounded bg-white border border-espresso-900/15"
-                        >
-                          All
-                        </button>
-                        <button
-                          type="button"
-                          data-compact
-                          onClick={() =>
-                            setFormAllowedPages([...DEFAULT_ORGANIZER_PAGES])
-                          }
-                          className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 px-2 py-1 rounded bg-white border border-espresso-900/15"
-                        >
-                          Default
-                        </button>
+                      <div className="text-[11px] text-ink-600">
+                        Choose which dashboard pages this organizer can access in shim.studio
                       </div>
                     </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-                      {ORGANIZER_PAGES.map((page) => {
-                        const checked = formAllowedPages.includes(page.key);
-                        return (
-                          <label
-                            key={page.key}
-                            className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
-                              checked
-                                ? "bg-white border-copper-600 text-ink-900 shadow-sm"
-                                : "bg-parchment-100/70 border-espresso-900/10 text-ink-600 hover:bg-white"
-                            }`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleAllowedPage(page.key)}
-                              className="rounded border-espresso-900/25 text-copper-600 focus:ring-copper-600"
-                            />
-                            <span>{page.label}</span>
-                          </label>
-                        );
-                      })}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        data-compact
+                        onClick={() =>
+                          setFormAllowedPages([...ORGANIZER_PAGE_KEYS])
+                        }
+                        className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 px-2 py-1 rounded bg-white border border-espresso-900/15"
+                      >
+                        All
+                      </button>
+                      <button
+                        type="button"
+                        data-compact
+                        onClick={() =>
+                          setFormAllowedPages([...DEFAULT_ORGANIZER_PAGES])
+                        }
+                        className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 px-2 py-1 rounded bg-white border border-espresso-900/15"
+                      >
+                        Default
+                      </button>
                     </div>
-
-                    <p className="text-[11px] text-ink-600 leading-relaxed pt-0.5">
-                      Note: When <strong>Support</strong> is enabled, this organizer only receives{" "}
-                      <em>Event Concern</em> tickets for their own events where the reporter checked into attendance (or was explicitly shared by Admin).
-                    </p>
                   </div>
-                )}
 
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditingUser(null)}
-                    className="px-4 py-2 text-xs font-semibold text-ink-700 bg-parchment-100 hover:bg-parchment-200 rounded-xl transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-copper-600 hover:bg-copper-700 rounded-xl transition-colors disabled:opacity-50 shadow-sm"
-                  >
-                    {saving && <Loader2 size={13} className="animate-spin" aria-hidden="true" />}
-                    Save Changes
-                  </button>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                    {ORGANIZER_PAGES.map((page) => {
+                      const checked = formAllowedPages.includes(page.key);
+                      return (
+                        <div
+                          key={page.key}
+                          onClick={() => toggleAllowedPage(page.key)}
+                          className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                            checked
+                              ? "bg-white border-copper-600 text-ink-900 shadow-sm"
+                              : "bg-parchment-100/70 border-espresso-900/10 text-ink-600 hover:bg-white"
+                          }`}
+                        >
+                          <AnimatedCheckbox
+                            checked={checked}
+                            onChange={() => toggleAllowedPage(page.key)}
+                            label={page.label}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <p className="text-[11px] text-ink-600 leading-relaxed pt-0.5">
+                    Note: When <strong>Support</strong> is enabled, this organizer only receives{" "}
+                    <em>Event Concern</em> tickets for their own events where the reporter checked into attendance (or was explicitly shared by Admin).
+                  </p>
                 </div>
-              </form>
-            </motion.div>
-          </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="subtle"
+                  size="sm"
+                  disabled={saving}
+                  onClick={() => setEditingUser(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  loading={saving}
+                >
+                  Save Changes
+                </Button>
+              </div>
+            </form>
+          </>
         )}
-      </AnimatePresence>
+      </Modal>
 
       <ConfirmDialog
         open={confirmSuspendOpen}

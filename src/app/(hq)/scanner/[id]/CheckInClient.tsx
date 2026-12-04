@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, XCircle, Loader2, ArrowLeft, Keyboard, QrCode, CameraOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Button } from "@/components/ui/Button";
 
 interface CheckInClientProps {
   event: any;
@@ -80,33 +82,33 @@ export default function CheckInClient({ event }: CheckInClientProps) {
       <div className="flex items-center gap-3.5 mb-6 md:mb-8">
         <Link 
           href={`/dashboard/events/${event.id}`}
-          className="w-10 h-10 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-600 hover:bg-zinc-50 active:scale-[0.98] transition-all shadow-sm"
+          aria-label="Back to event details"
+          className="w-10 h-10 rounded-xl bg-white border border-espresso-900/15 flex items-center justify-center text-ink-600 hover:bg-parchment-100 hover:text-ink-900 active:scale-[0.97] transition-[background-color,color,transform] duration-150 shadow-sm"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={18} aria-hidden="true" />
         </Link>
         <div>
-          <h1 className="text-xl md:text-2xl font-bold text-zinc-800 tracking-tight leading-tight">Event Check-in</h1>
-          <p className="text-xs md:text-sm text-zinc-500 truncate max-w-[240px] sm:max-w-none">{event.name}</p>
+          <h1 className="text-xl md:text-2xl font-bold text-ink-900 tracking-tight leading-tight">Event Check-in</h1>
+          <p className="text-xs md:text-sm text-ink-500 truncate max-w-[240px] sm:max-w-none">{event.name}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 md:gap-8">
         {/* Left Column: Scanner / Manual Entry */}
         <div className="lg:col-span-3 flex flex-col">
-          <div className="bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden mb-8">
-            <div className="flex border-b border-zinc-100">
-              <button
-                onClick={() => setMode("scan")}
-                className={`flex-1 py-4 text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${mode === "scan" ? "text-zinc-800 border-b-2 border-zinc-800 bg-zinc-50/50" : "text-zinc-400 hover:text-zinc-600 hover:bg-zinc-50"}`}
-              >
-                <QrCode size={16} /> Scan QR
-              </button>
-              <button
-                onClick={() => setMode("manual")}
-                className={`flex-1 py-4 text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${mode === "manual" ? "text-zinc-800 border-b-2 border-zinc-800 bg-zinc-50/50" : "text-zinc-400 hover:text-zinc-600 hover:bg-zinc-50"}`}
-              >
-                <Keyboard size={16} /> Manual Entry
-              </button>
+          <div className="bg-white rounded-2xl shadow-sm border border-espresso-900/10 overflow-hidden mb-8">
+            <div className="p-3 border-b border-espresso-900/10 bg-parchment-50/70">
+              <SegmentedControl
+                value={mode}
+                onChange={setMode}
+                layoutId="scanner-mode-tabs"
+                variant="surface"
+                fullWidth
+                options={[
+                  { value: "scan", label: "Scan QR", icon: <QrCode size={15} aria-hidden="true" /> },
+                  { value: "manual", label: "Manual Entry", icon: <Keyboard size={15} aria-hidden="true" /> },
+                ]}
+              />
             </div>
 
             <div className="p-6 md:p-8">
@@ -157,7 +159,7 @@ export default function CheckInClient({ event }: CheckInClientProps) {
                         formats={["qr_code"]}
                       />
                       {loading && (
-                        <div className="absolute inset-0 bg-espresso-950/70 backdrop-blur-md flex flex-col items-center justify-center z-10 transition-all">
+                        <div className="absolute inset-0 bg-espresso-950/70 backdrop-blur-md flex flex-col items-center justify-center z-10 transition-opacity">
                            <Loader2 size={32} className="text-white animate-spin mb-3" aria-hidden="true" />
                            <span className="text-white font-medium text-sm">Verifying…</span>
                         </div>
@@ -177,20 +179,22 @@ export default function CheckInClient({ event }: CheckInClientProps) {
                       type="text"
                       placeholder="e.g. ATT-M-10000"
                       spellCheck={false}
-                      className="flex-1 h-12 bg-parchment-50 border border-espresso-900/15 rounded-xl px-4 text-ink-900 text-sm focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/30 focus-visible:border-copper-600 transition-all"
+                      className="flex-1 h-12 bg-parchment-50 border border-espresso-900/15 rounded-xl px-4 text-ink-900 text-sm focus-visible:outline-none focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-copper-600/30 focus-visible:border-copper-600 transition-colors"
                       value={manualId}
                       onChange={(e) => setManualId(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && manualId.trim() && handleCheckIn(manualId)}
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="lg"
+                      loading={loading}
                       onClick={() => handleCheckIn(manualId)}
-                      disabled={!manualId.trim() || loading}
-                      className="h-12 px-8 bg-copper-600 hover:bg-copper-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 whitespace-nowrap"
+                      disabled={!manualId.trim()}
+                      className="h-12 px-8 whitespace-nowrap"
                     >
-                      {loading && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
                       Check In
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
@@ -245,12 +249,12 @@ export default function CheckInClient({ event }: CheckInClientProps) {
             
             <div className="flex-1 overflow-y-auto">
               {event.attendances.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center text-zinc-500 py-12">
-                  <div className="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center mb-3">
-                    <QrCode size={20} className="text-zinc-400" />
+                <div className="h-full flex flex-col items-center justify-center text-center text-ink-500 py-12">
+                  <div className="w-12 h-12 rounded-full bg-parchment-100 border border-espresso-900/10 flex items-center justify-center mb-3">
+                    <QrCode size={20} className="text-ink-400" aria-hidden="true" />
                   </div>
-                  <p className="text-sm font-medium text-zinc-800">Waiting for scans</p>
-                  <p className="text-xs text-zinc-400 mt-1">Checked-in members will appear here</p>
+                  <p className="text-sm font-semibold text-ink-900">Waiting for scans</p>
+                  <p className="text-xs text-ink-500 mt-1">Checked-in members will appear here</p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
@@ -259,24 +263,24 @@ export default function CheckInClient({ event }: CheckInClientProps) {
                       key={att.id}
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: idx * 0.05 }}
-                      className="p-3 bg-white border border-zinc-200 rounded-xl flex items-center justify-between hover:border-zinc-300 transition-colors shadow-sm"
+                      transition={{ delay: Math.min(idx * 0.04, 0.25) }}
+                      className="p-3 bg-white border border-espresso-900/10 rounded-xl flex items-center justify-between hover:border-copper-500/35 transition-colors shadow-sm"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-zinc-800 to-zinc-900 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-inner">
+                        <div className="w-9 h-9 rounded-full bg-espresso-900 flex items-center justify-center text-parchment-50 font-bold text-xs shrink-0 shadow-inner">
                           {att.name.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0 truncate">
-                          <p className="text-sm font-semibold text-zinc-800 truncate">{att.name}</p>
-                          <p className="text-[11px] text-zinc-500 truncate">{att.email}</p>
+                          <p className="text-sm font-semibold text-ink-900 truncate">{att.name}</p>
+                          <p className="text-[11px] text-ink-500 truncate">{att.email}</p>
                         </div>
                       </div>
                       <div className="text-right shrink-0 ml-3">
-                        <p className="text-[10px] font-bold text-zinc-400 mb-0.5">
+                        <p className="text-[10px] font-bold text-ink-400 mb-0.5 tabular-nums">
                           {new Date(att.checkedInAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </p>
                         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
-                          <CheckCircle2 size={8} /> IN
+                          <CheckCircle2 size={8} aria-hidden="true" /> IN
                         </span>
                       </div>
                     </motion.div>

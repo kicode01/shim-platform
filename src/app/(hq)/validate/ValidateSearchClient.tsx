@@ -12,6 +12,9 @@ import {
   Download, Calendar, User, Sparkles, Award, History, Scan, Info
 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
+import { Modal } from "@/components/ui/Modal";
+import { SpringSwitch } from "@/components/ui/SpringSwitch";
+import { AnimatedCopyIcon, AnimatedDownloadIcon } from "@/components/ui/AnimatedIcons";
 import jsQR from "jsqr";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import CertificateView from "@/components/CertificateView";
@@ -708,110 +711,94 @@ export default function ValidateSearchClient() {
         />
 
         {/* Live Camera Scanner & Document Capture Modal */}
-        <AnimatePresence>
-          {isCameraOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={(e) => {
-                if (e.target === e.currentTarget) stopCamera();
-              }}
-              className="fixed inset-0 z-50 bg-espresso-950/85 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain"
+        <Modal
+          isOpen={isCameraOpen}
+          onClose={stopCamera}
+          maxWidth="max-w-lg"
+          ariaLabel="Camera Credential Scanner"
+          panelClassName="bg-espresso-900 border border-white/10 rounded-2xl overflow-hidden shadow-2xl flex flex-col"
+        >
+          <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <Camera size={18} className="text-copper-400" aria-hidden="true" />
+              <div>
+                <h3 className="text-sm font-semibold text-parchment-50">Camera Credential Scanner</h3>
+                <p className="text-[11px] text-parchment-300/70">Point at a QR code or capture the full certificate for forensic verification</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-compact
+              onClick={stopCamera}
+              aria-label="Close camera scanner"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 flex items-center justify-center text-parchment-200 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
             >
-              <motion.div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Camera Credential Scanner"
-                initial={{ scale: 0.95, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.95, opacity: 0 }}
-                className="bg-espresso-900 border border-white/10 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col"
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="relative bg-black aspect-[4/3] w-full flex items-center justify-center overflow-hidden">
+            {cameraError ? (
+              <div className="p-6 text-center max-w-xs">
+                <ShieldAlert size={32} className="text-red-400 mx-auto mb-3" />
+                <p className="text-xs text-red-300 leading-relaxed mb-4">{cameraError}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopCamera();
+                    fileInputRef.current?.click();
+                  }}
+                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-parchment-100 transition-colors"
+                >
+                  Upload Image / PDF Instead
+                </button>
+              </div>
+            ) : (
+              <>
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  autoPlay
+                  className="w-full h-full object-cover"
+                />
+                {/* Viewfinder Overlay */}
+                <div className="absolute inset-6 border border-white/20 rounded-xl pointer-events-none flex items-center justify-center">
+                  <div className="w-48 h-48 relative">
+                    <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-copper-400 rounded-tl-md" />
+                    <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-copper-400 rounded-tr-md" />
+                    <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-copper-400 rounded-bl-md" />
+                    <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-copper-400 rounded-br-md" />
+                  </div>
+                </div>
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-espresso-950/80 border border-white/10 text-[11px] text-parchment-200 flex items-center gap-1.5 pointer-events-none">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Auto-scanning QR code…</span>
+                </div>
+              </>
+            )}
+          </div>
+
+          {!cameraError && (
+            <div className="p-4 bg-espresso-950 border-t border-white/10 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={switchCamera}
+                className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-parchment-100 transition-[background-color,transform] duration-150 active:scale-[0.97] shrink-0"
               >
-                <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <Camera size={18} className="text-copper-400" aria-hidden="true" />
-                    <div>
-                      <h3 className="text-sm font-semibold text-parchment-50">Camera Credential Scanner</h3>
-                      <p className="text-[11px] text-parchment-300/70">Point at a QR code or capture the full certificate for forensic verification</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    data-compact
-                    onClick={stopCamera}
-                    aria-label="Close camera scanner"
-                    className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 flex items-center justify-center text-parchment-200 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
-                  >
-                    <X size={16} aria-hidden="true" />
-                  </button>
-                </div>
-
-                <div className="relative bg-black aspect-[4/3] w-full flex items-center justify-center overflow-hidden">
-                  {cameraError ? (
-                    <div className="p-6 text-center max-w-xs">
-                      <ShieldAlert size={32} className="text-red-400 mx-auto mb-3" />
-                      <p className="text-xs text-red-300 leading-relaxed mb-4">{cameraError}</p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          stopCamera();
-                          fileInputRef.current?.click();
-                        }}
-                        className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 transition-colors"
-                      >
-                        Upload Image / PDF Instead
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <video
-                        ref={videoRef}
-                        playsInline
-                        muted
-                        autoPlay
-                        className="w-full h-full object-cover"
-                      />
-                      {/* Viewfinder Overlay */}
-                      <div className="absolute inset-6 border border-white/20 rounded-xl pointer-events-none flex items-center justify-center">
-                        <div className="w-48 h-48 relative">
-                          <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-emerald-400 rounded-tl-md" />
-                          <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-emerald-400 rounded-tr-md" />
-                          <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-emerald-400 rounded-bl-md" />
-                          <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-emerald-400 rounded-br-md" />
-                        </div>
-                      </div>
-                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/70 border border-white/10 text-[11px] text-zinc-300 flex items-center gap-1.5 pointer-events-none">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        <span>Auto-scanning QR code...</span>
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                {!cameraError && (
-                  <div className="p-4 bg-zinc-900 border-t border-zinc-800 flex items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={switchCamera}
-                      className="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-300 transition-colors shrink-0"
-                    >
-                      Flip Camera
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCaptureCameraPhoto}
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2"
-                    >
-                      <Scan size={15} />
-                      <span>Capture & Verify Document</span>
-                    </button>
-                  </div>
-                )}
-              </motion.div>
-            </motion.div>
+                Flip Camera
+              </button>
+              <button
+                type="button"
+                onClick={handleCaptureCameraPhoto}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] flex items-center justify-center gap-2 shadow-sm"
+              >
+                <Scan size={15} />
+                <span>Capture &amp; Verify Document</span>
+              </button>
+            </div>
           )}
-        </AnimatePresence>
+        </Modal>
 
         <AnimatePresence mode="wait">
           {loading && !certificate ? (
@@ -821,19 +808,19 @@ export default function ValidateSearchClient() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.25 }}
               className="flex-1 flex flex-col justify-center items-center w-full"
             >
-              <div className="flex flex-col items-center gap-6">
+              <div className="flex flex-col items-center gap-5">
                 <div className="relative">
-                  <div className="w-16 h-16 rounded-full border-4 border-zinc-800 border-t-zinc-400 animate-spin"></div>
+                  <div className="w-16 h-16 rounded-full border-[3px] border-white/10 border-t-copper-500 animate-spin" />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <ShieldCheck size={20} className="text-zinc-500 animate-pulse" />
+                    <ShieldCheck size={20} className="text-copper-400 animate-pulse" aria-hidden="true" />
                   </div>
                 </div>
-                <div className="flex flex-col items-center gap-2">
-                  <h2 className="text-xl font-serif tracking-wide text-zinc-200">Verifying Credential</h2>
-                  <p className="text-sm text-zinc-500">Checking cryptographic ledger...</p>
+                <div className="flex flex-col items-center gap-1.5">
+                  <h2 className="text-xl font-bold tracking-tight text-parchment-50">Verifying Credential</h2>
+                  <p className="text-sm text-parchment-300/70">Checking cryptographic ledger…</p>
                 </div>
               </div>
             </motion.div>
@@ -841,10 +828,10 @@ export default function ValidateSearchClient() {
             // STATE 1: Dark Mode Centered Search
             <motion.div 
               key="search-state"
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20, filter: "blur(4px)" }}
-              transition={{ duration: 0.3 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25 }}
               className="flex-1 flex flex-col justify-center items-center w-full px-4 sm:px-8 max-w-4xl mx-auto"
             >
               <div className="text-center mb-10 w-full">
@@ -859,7 +846,7 @@ export default function ValidateSearchClient() {
               <div className="w-full max-w-2xl">
                 <form
                   onSubmit={handleSearch}
-                  className="flex items-center bg-espresso-900/90 rounded-2xl overflow-hidden mb-4 h-14 shadow-2xl border border-copper-500/45 transition-all focus-within:border-copper-400 focus-within:ring-2 focus-within:ring-copper-500/25"
+                  className="flex items-center bg-espresso-900/90 rounded-2xl overflow-hidden mb-4 h-14 shadow-2xl border border-copper-500/45 transition-[border-color,box-shadow] focus-within:border-copper-400 focus-within:ring-2 focus-within:ring-copper-500/25"
                 >
                   <div className="flex items-center justify-center pl-4 pr-2.5 shrink-0">
                     <Search className="text-parchment-300/60" size={18} aria-hidden="true" />
@@ -905,7 +892,7 @@ export default function ValidateSearchClient() {
                       <button
                         type="submit"
                         data-compact
-                        className="h-10 mr-2 ml-1 px-4 sm:px-5 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs sm:text-sm font-semibold transition-colors shrink-0 inline-flex items-center gap-1.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                        className="h-10 mr-2 ml-1 px-4 sm:px-5 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs sm:text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] shrink-0 inline-flex items-center gap-1.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                       >
                         <span>Verify</span>
                       </button>
@@ -918,28 +905,33 @@ export default function ValidateSearchClient() {
                     <Info size={14} className="text-copper-400 shrink-0" aria-hidden="true" />
                     <span>Find the ID on the certificate, in your email, or inside the QR code.</span>
                   </p>
-                  <label
+                  <div
                     title="Runs client-side OCR on uploaded PDFs/images to detect altered names or dates"
-                    className="flex items-center gap-2.5 cursor-pointer group self-end sm:self-auto shrink-0"
+                    className="flex items-center gap-2.5 self-end sm:self-auto shrink-0"
                   >
-                    <span className="text-[11px] font-semibold text-parchment-200/80 group-hover:text-parchment-50 transition-colors uppercase tracking-wider">
+                    <span
+                      onClick={() => setAdvancedMode((prev) => !prev)}
+                      className="text-[11px] font-semibold text-parchment-200/80 hover:text-parchment-50 transition-colors uppercase tracking-wider cursor-pointer select-none"
+                    >
                       Forensic Scan (OCR)
                     </span>
-                    <div className="relative">
-                      <input type="checkbox" className="sr-only peer" checked={advancedMode} onChange={(e) => setAdvancedMode(e.target.checked)} />
-                      <div className={`block w-9 h-5 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-copper-400 ${advancedMode ? 'bg-copper-600 border border-copper-400' : 'bg-white/10 border border-white/15'}`}></div>
-                      <div className={`absolute left-0.5 top-0.5 w-4 h-4 rounded-full transition-transform bg-parchment-50 ${advancedMode ? 'translate-x-4' : ''}`}></div>
-                    </div>
-                  </label>
+                    <SpringSwitch
+                      checked={advancedMode}
+                      onChange={setAdvancedMode}
+                      tone="copper"
+                      size="sm"
+                      ariaLabel="Forensic Scan (OCR)"
+                    />
+                  </div>
                 </div>
                 
                 {scanError && (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 p-4 bg-red-500/5 border border-red-500/10 rounded-xl text-sm text-red-400 text-center">
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-300 text-center">
                     {scanError}
                   </motion.div>
                 )}
                 {notFound && (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 p-4 bg-red-500/5 border border-red-500/10 rounded-xl text-sm text-red-400 text-center">
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-300 text-center">
                     Certificate Not Found. Please check the ID and try again.
                   </motion.div>
                 )}
@@ -947,16 +939,17 @@ export default function ValidateSearchClient() {
                 {/* Recent History */}
                 {recentChecks.length > 0 && (
                   <motion.div 
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}
                     className="mt-12 text-left"
                   >
                     <div className="flex items-center justify-between mb-4 px-2">
-                      <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest flex items-center gap-2">
-                        <History size={14} className="text-zinc-600" /> Recent Verifications
+                      <h3 className="text-[10px] font-semibold text-parchment-300/60 uppercase tracking-widest flex items-center gap-2">
+                        <History size={14} className="text-copper-400" aria-hidden="true" /> Recent Verifications
                       </h3>
                       <button 
+                        type="button"
                         onClick={clearHistory}
-                        className="text-[10px] font-medium text-zinc-600 hover:text-zinc-300 transition-colors uppercase tracking-widest"
+                        className="text-[10px] font-semibold text-parchment-300/60 hover:text-parchment-100 transition-colors uppercase tracking-widest"
                       >
                         Clear
                       </button>
@@ -965,18 +958,19 @@ export default function ValidateSearchClient() {
                       {recentChecks.map(check => (
                         <button
                           key={check.id}
+                          type="button"
                           onClick={() => { setSearchId(check.id); fetchCertificate(check.id); }}
-                          className="bg-zinc-800/40 hover:bg-zinc-800 border border-zinc-800/80 hover:border-zinc-700 rounded-lg p-4 text-left transition-colors flex items-center justify-between group"
+                          className="bg-espresso-900/65 hover:bg-espresso-900 border border-white/10 hover:border-copper-500/40 rounded-xl p-4 text-left transition-colors flex items-center justify-between group"
                         >
                           <div className="overflow-hidden flex-1 mr-4">
-                            <div className="text-sm font-medium text-zinc-200 truncate mb-1">
+                            <div className="text-sm font-medium text-parchment-50 truncate mb-1">
                               {check.name}
                             </div>
-                            <div className="text-[10px] font-mono text-zinc-500 truncate">
+                            <div className="text-[10px] font-mono text-parchment-300/60 truncate">
                               {check.id}
                             </div>
                           </div>
-                          <span className={`shrink-0 text-[10px] font-bold px-2 py-1 uppercase tracking-wider rounded-sm border ${
+                          <span className={`shrink-0 text-[10px] font-bold px-2 py-1 uppercase tracking-wider rounded-md border ${
                             (STATUS_DISPLAY[check.status] || STATUS_DISPLAY.revoked).recentClass
                           }`}>
                             {(STATUS_DISPLAY[check.status] || STATUS_DISPLAY.revoked).badgeLabel}
@@ -1061,25 +1055,28 @@ export default function ValidateSearchClient() {
                   {/* Mobile Actions: Native App Touch Pills (Hidden on desktop/tablet) */}
                   <div className="sm:hidden flex items-center justify-center gap-2 w-full max-w-sm mt-2">
                     <button 
+                      type="button"
                       onClick={handleDownloadPdf} 
                       disabled={downloading} 
-                      className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 border border-zinc-700/60 active:scale-[0.98] transition-all disabled:opacity-50 shadow-sm"
+                      className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 disabled:opacity-50 shadow-sm"
                     >
-                      <Download size={14} />
-                      <span>{downloading ? "PDF..." : "Download"}</span>
+                      <AnimatedDownloadIcon loading={downloading} size={14} />
+                      <span>{downloading ? "PDF…" : "Download"}</span>
                     </button>
                     <button 
+                      type="button"
                       onClick={handlePrint} 
-                      className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 border border-zinc-700/60 active:scale-[0.98] transition-all shadow-sm"
+                      className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/15 text-parchment-100 text-xs font-semibold flex items-center justify-center gap-1.5 border border-white/15 active:scale-[0.97] transition-[background-color,transform] duration-150 shadow-sm"
                     >
-                      <Printer size={14} />
+                      <Printer size={14} aria-hidden="true" />
                       <span>Print</span>
                     </button>
                     <button 
+                      type="button"
                       onClick={handleCopy} 
-                      className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 border border-zinc-700/60 active:scale-[0.98] transition-all shadow-sm"
+                      className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/15 text-parchment-100 text-xs font-semibold flex items-center justify-center gap-1.5 border border-white/15 active:scale-[0.97] transition-[background-color,transform] duration-150 shadow-sm"
                     >
-                      {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                      <AnimatedCopyIcon copied={copied} size={14} className={copied ? "text-emerald-400" : ""} />
                       <span>{copied ? "Copied" : "Share"}</span>
                     </button>
                   </div>
@@ -1090,15 +1087,15 @@ export default function ValidateSearchClient() {
                       type="button"
                       onClick={handleDownloadPdf}
                       disabled={downloading}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs font-semibold transition-colors shadow-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                      className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                     >
-                      <Download size={14} aria-hidden="true" />
+                      <AnimatedDownloadIcon loading={downloading} size={14} />
                       <span>{downloading ? "Generating PDF…" : "Download PDF"}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handlePrint}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 text-parchment-100 border border-white/15 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.07] hover:bg-white/15 text-parchment-100 border border-white/15 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                     >
                       <Printer size={14} aria-hidden="true" />
                       <span>Print</span>
@@ -1106,43 +1103,43 @@ export default function ValidateSearchClient() {
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 text-parchment-100 border border-white/15 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.07] hover:bg-white/15 text-parchment-100 border border-white/15 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                     >
-                      {copied ? <Check size={14} className="text-emerald-400" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      <AnimatedCopyIcon copied={copied} size={14} className={copied ? "text-emerald-400" : ""} />
                       <span>{copied ? "Link Copied" : "Copy Link"}</span>
                     </button>
                   </div>
 
                   {advancedMode && (ocrStatus !== "idle") && (
                     <motion.div 
-                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-                      className={`w-full max-w-2xl mx-auto mt-12 p-6 rounded-xl border ${
-                        ocrStatus === 'loading' ? 'bg-zinc-800/50 border-zinc-800' :
-                        ocrStatus === 'success' ? 'bg-green-500/5 border-green-500/20' :
-                        ocrStatus === 'mismatch' ? 'bg-red-500/5 border-red-500/20' :
-                        'bg-orange-500/5 border-orange-500/20'
+                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+                      className={`w-full max-w-2xl mx-auto mt-12 p-6 rounded-2xl border ${
+                        ocrStatus === 'loading' ? 'bg-espresso-900/70 border-white/10' :
+                        ocrStatus === 'success' ? 'bg-emerald-500/10 border-emerald-500/25' :
+                        ocrStatus === 'mismatch' ? 'bg-red-500/10 border-red-500/25' :
+                        'bg-amber-500/10 border-amber-500/25'
                       }`}
                     >
-                      <h3 className="text-sm font-bold uppercase tracking-widest text-zinc-100 mb-4 flex items-center gap-2">
-                        <Scan size={16} /> AI Document Analysis
+                      <h3 className="text-sm font-bold uppercase tracking-widest text-parchment-50 mb-4 flex items-center gap-2">
+                        <Scan size={16} className="text-copper-400" aria-hidden="true" /> AI Document Analysis
                       </h3>
                       
                       {ocrStatus === "loading" && (
                         <div className="flex flex-col items-center py-4 text-center">
-                          <Loader2 size={32} className="text-zinc-500 animate-spin mb-4" />
-                          <p className="text-sm font-medium text-zinc-400">{ocrMessage}</p>
-                          <div className="w-full max-w-xs h-1 bg-zinc-800 mt-4 overflow-hidden rounded-full">
-                            <div className="h-full bg-zinc-500 transition-all duration-300" style={{ width: `${ocrProgress}%` }}></div>
+                          <Loader2 size={28} className="text-copper-400 animate-spin mb-3" />
+                          <p className="text-sm font-medium text-parchment-200">{ocrMessage}</p>
+                          <div className="w-full max-w-xs h-1.5 bg-white/10 mt-4 overflow-hidden rounded-full">
+                            <div className="h-full bg-copper-500 transition-[width] duration-300" style={{ width: `${ocrProgress}%` }} />
                           </div>
                         </div>
                       )}
 
                       {ocrStatus === "success" && (
                         <div className="flex items-start gap-4">
-                          <CheckCircle2 size={24} className="text-green-400 shrink-0 mt-1" />
+                          <CheckCircle2 size={24} className="text-emerald-400 shrink-0 mt-1" />
                           <div>
-                            <p className="text-sm text-green-100 leading-relaxed font-medium">{ocrMessage}</p>
-                            <p className="text-xs text-green-500/70 mt-2">The text on the uploaded document visually matches the ledger's true record.</p>
+                            <p className="text-sm text-emerald-100 leading-relaxed font-medium">{ocrMessage}</p>
+                            <p className="text-xs text-emerald-300/75 mt-2">The text on the uploaded document visually matches the ledger&apos;s true record.</p>
                           </div>
                         </div>
                       )}
@@ -1152,15 +1149,15 @@ export default function ValidateSearchClient() {
                           <ShieldAlert size={24} className="text-red-400 shrink-0 mt-1" />
                           <div>
                             <p className="text-sm text-red-100 leading-relaxed font-medium">{ocrMessage}</p>
-                            <p className="text-xs text-red-400/70 mt-2">Warning: The visual text does not match the cryptographic signature.</p>
+                            <p className="text-xs text-red-300/75 mt-2">Warning: The visual text does not match the cryptographic signature.</p>
                           </div>
                         </div>
                       )}
 
                       {ocrStatus === "error" && (
                         <div className="flex items-start gap-4">
-                          <X size={24} className="text-orange-400 shrink-0 mt-1" />
-                          <p className="text-sm text-orange-100 leading-relaxed font-medium">{ocrMessage}</p>
+                          <X size={24} className="text-amber-400 shrink-0 mt-1" />
+                          <p className="text-sm text-amber-100 leading-relaxed font-medium">{ocrMessage}</p>
                         </div>
                       )}
                     </motion.div>
@@ -1169,55 +1166,55 @@ export default function ValidateSearchClient() {
 
                 {/* 3. Minimal Details Grid */}
                 <motion.div 
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-                  className="w-full max-w-3xl mx-auto border-t border-zinc-800 pt-10"
+                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+                  className="w-full max-w-3xl mx-auto border-t border-white/10 pt-10"
                 >
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-10 gap-x-6 text-left">
                     <div>
-                      <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest mb-2">Issued To</div>
-                      <div className="text-sm font-medium text-zinc-200">{certificate.recipientName}</div>
+                      <div className="text-[10px] font-semibold text-parchment-300/60 uppercase tracking-widest mb-2">Issued To</div>
+                      <div className="text-sm font-medium text-parchment-50">{certificate.recipientName}</div>
                       {certificate.recipientEmail && (
                         <div 
-                          className="text-xs text-zinc-400 font-mono mt-1.5 flex items-center gap-1.5" 
+                          className="text-xs text-parchment-300/75 font-mono mt-1.5 flex items-center gap-1.5" 
                           title={certificate.isPiiMasked ? "Attendee email masked for privacy compliance" : undefined}
                         >
-                          {certificate.isPiiMasked && <Lock size={11} className="text-zinc-500 shrink-0" />}
+                          {certificate.isPiiMasked && <Lock size={11} className="text-copper-400 shrink-0" />}
                           <span className="truncate">{certificate.recipientEmail}</span>
                         </div>
                       )}
                     </div>
                     <div>
-                      <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest mb-2">Certification</div>
-                      <div className="text-sm font-medium text-zinc-200">{certificate.role || certificate.template.name}</div>
+                      <div className="text-[10px] font-semibold text-parchment-300/60 uppercase tracking-widest mb-2">Certification</div>
+                      <div className="text-sm font-medium text-parchment-50">{certificate.role || certificate.template.name}</div>
                     </div>
                     <div>
-                      <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest mb-2">Issue Date</div>
-                      <div className="text-sm font-medium text-zinc-200">
+                      <div className="text-[10px] font-semibold text-parchment-300/60 uppercase tracking-widest mb-2">Issue Date</div>
+                      <div className="text-sm font-medium text-parchment-50">
                         {new Date(certificate.issueDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest mb-2">Event</div>
-                      <div className="text-sm font-medium text-zinc-200">{certificate.event?.name || certificate.eventId || "Unknown Event"}</div>
+                      <div className="text-[10px] font-semibold text-parchment-300/60 uppercase tracking-widest mb-2">Event</div>
+                      <div className="text-sm font-medium text-parchment-50">{certificate.event?.name || certificate.eventId || "Unknown Event"}</div>
                     </div>
                     
                     <div className="col-span-2 sm:col-span-1 mt-2">
-                      <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest mb-2">Ledger Record ID</div>
-                      <div className="text-xs font-mono text-zinc-300 tracking-wider break-all select-all">
+                      <div className="text-[10px] font-semibold text-parchment-300/60 uppercase tracking-widest mb-2">Ledger Record ID</div>
+                      <div className="text-xs font-mono text-parchment-200 tracking-wider break-all select-all">
                         {certificate.id}
                       </div>
                     </div>
 
                     <div className="col-span-1 mt-2">
-                      <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest mb-2">Issuer Authority</div>
-                      <div className="text-sm font-medium text-zinc-200 truncate">
+                      <div className="text-[10px] font-semibold text-parchment-300/60 uppercase tracking-widest mb-2">Issuer Authority</div>
+                      <div className="text-sm font-medium text-parchment-50 truncate">
                         {certificate.issuer?.name || "Verified Organization"}
                       </div>
                     </div>
 
                     <div className="col-span-1 mt-2">
-                      <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest mb-2">Valid Until</div>
-                      <div className={`text-sm font-medium ${certificate.status === "expired" ? "text-amber-400" : "text-zinc-200"}`}>
+                      <div className="text-[10px] font-semibold text-parchment-300/60 uppercase tracking-widest mb-2">Valid Until</div>
+                      <div className={`text-sm font-medium ${certificate.status === "expired" ? "text-amber-400" : "text-parchment-50"}`}>
                         {certificate.validityDate
                           ? new Date(certificate.validityDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
                           : "No Expiration"}
@@ -1225,13 +1222,13 @@ export default function ValidateSearchClient() {
                     </div>
 
                     <div className="col-span-2 sm:col-span-1 mt-2">
-                      <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest mb-2">Ledger State</div>
+                      <div className="text-[10px] font-semibold text-parchment-300/60 uppercase tracking-widest mb-2">Ledger State</div>
                       <div className={`text-sm font-medium ${
                         advancedMode && ocrStatus === "mismatch"
                           ? "text-red-400"
                           : certificate.status === "expired"
                             ? "text-amber-400"
-                            : "text-zinc-200"
+                            : "text-parchment-50"
                       }`}>
                         {(
                           STATUS_DISPLAY[
@@ -1243,9 +1240,9 @@ export default function ValidateSearchClient() {
                       </div>
                     </div>
 
-                    <div className="col-span-2 sm:col-span-4 mt-2 pt-4 border-t border-zinc-800/80">
+                    <div className="col-span-2 sm:col-span-4 mt-2 pt-4 border-t border-white/10">
                       <div className="flex items-center justify-between mb-2">
-                        <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <div className="text-[10px] font-semibold text-parchment-200/80 uppercase tracking-widest flex items-center gap-1.5">
                           <ShieldCheck size={13} className="text-emerald-400" />
                           <span>Cryptographic SHA-256 Digest (Tamper Seal)</span>
                         </div>
@@ -1256,15 +1253,15 @@ export default function ValidateSearchClient() {
                             setCopiedHash(true);
                             setTimeout(() => setCopiedHash(false), 2000);
                           }}
-                          className="text-[10px] font-mono text-zinc-500 hover:text-zinc-300 transition-colors uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                          className="text-[10px] font-mono text-parchment-300/70 hover:text-parchment-50 transition-colors uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
                           title="Copy full 256-bit cryptographic digest"
                         >
-                          {copiedHash ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                          <AnimatedCopyIcon copied={copiedHash} size={12} className={copiedHash ? "text-emerald-400" : ""} />
                           <span>{copiedHash ? "Copied" : "Copy Hash"}</span>
                         </button>
                       </div>
-                      <div className="text-[11px] sm:text-xs font-mono text-emerald-400/90 tracking-wider bg-zinc-900/90 px-3 py-2.5 rounded-lg border border-zinc-800 break-all select-all flex items-start gap-2 shadow-inner">
-                        <span className="text-zinc-600 select-none">SHA256:</span>
+                      <div className="text-[11px] sm:text-xs font-mono text-emerald-400/90 tracking-wider bg-espresso-900/90 px-3.5 py-2.5 rounded-xl border border-white/10 break-all select-all flex items-start gap-2 shadow-inner">
+                        <span className="text-parchment-300/50 select-none">SHA256:</span>
                         <span className="flex-1">{displayFingerprint}</span>
                       </div>
                     </div>

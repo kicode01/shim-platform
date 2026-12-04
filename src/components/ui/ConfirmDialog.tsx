@@ -4,7 +4,6 @@ import React, { useRef } from "react";
 import { X } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
 import { AnimatedAlertIcon } from "@/components/ui/AnimatedIcons";
 
 export interface ConfirmDialogProps {
@@ -14,8 +13,6 @@ export interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: "danger" | "primary";
-  /** Require press-and-hold on confirmation. Defaults to true for danger dialogs. */
-  holdToConfirm?: boolean;
   loading?: boolean;
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
@@ -28,16 +25,11 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   variant = "danger",
-  holdToConfirm,
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
   const cancelBtnRef = useRef<HTMLButtonElement>(null);
-  const useHold = holdToConfirm ?? variant === "danger";
-  const resolvedHoldLabel = /^hold\b/i.test(confirmLabel)
-    ? confirmLabel
-    : `Hold to ${confirmLabel}`;
 
   return (
     <Modal
@@ -87,44 +79,24 @@ export function ConfirmDialog({
         </div>
       </div>
 
-      <div className="px-6 py-3.5 bg-parchment-50/90 border-t border-espresso-900/10 flex flex-wrap items-center justify-between gap-3">
-        {useHold ? (
-          <span className="text-[11px] font-medium text-ink-500">
-            Press &amp; hold to confirm
-          </span>
-        ) : (
-          <span />
-        )}
-        <div className="flex items-center gap-2.5 ml-auto">
-          <Button
-            ref={cancelBtnRef}
-            variant="secondary"
-            size="md"
-            onClick={onCancel}
-            disabled={loading}
-          >
-            {cancelLabel}
-          </Button>
-          {useHold ? (
-            <HoldToConfirmButton
-              variant={variant === "danger" ? "danger" : "copper"}
-              size="md"
-              label={resolvedHoldLabel}
-              holdingLabel="Keep holding…"
-              loading={loading}
-              onConfirm={onConfirm}
-            />
-          ) : (
-            <Button
-              variant={variant === "danger" ? "danger" : "primary"}
-              size="md"
-              loading={loading}
-              onClick={onConfirm}
-            >
-              {confirmLabel}
-            </Button>
-          )}
-        </div>
+      <div className="px-6 py-3.5 bg-parchment-50/90 border-t border-espresso-900/10 flex items-center justify-end gap-2.5">
+        <Button
+          ref={cancelBtnRef}
+          variant="secondary"
+          size="md"
+          onClick={onCancel}
+          disabled={loading}
+        >
+          {cancelLabel}
+        </Button>
+        <Button
+          variant={variant === "danger" ? "danger" : "primary"}
+          size="md"
+          loading={loading}
+          onClick={onConfirm}
+        >
+          {confirmLabel}
+        </Button>
       </div>
     </Modal>
   );

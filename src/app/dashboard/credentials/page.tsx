@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { getEffectiveCertificateStatus } from "@/lib/security";
+import {
+  computeCredentialStatusCounts,
+  getEffectiveCertificateStatus,
+} from "@/lib/security";
 import { requireDashboardPageAccess } from "@/lib/auth-guard";
 import CredentialsClient from "./CredentialsClient";
 
@@ -17,11 +20,12 @@ export default async function CredentialsPage() {
 
   const scopeWhere = userRole === "admin" ? {} : { issuerId: userId };
 
-  // Load active certificates and archived/trash count in parallel
+  // Load all active certificates and trashed count in parallel so the All tab
+  // and status badges reflect complete totals on initial render.
+  const now = new Date();
   const [certificates, trashCount] = await Promise.all([
     prisma.certificate.findMany({
       where: { ...scopeWhere, deletedAt: null },
-      take: 50,
       orderBy: { issueDate: "desc" },
       include: {
         template: { select: { id: true, name: true } },
@@ -35,11 +39,13 @@ export default async function CredentialsPage() {
 
   const serializedCertificates = certificates.map(c => ({
     ...c,
-    status: getEffectiveCertificateStatus(c),
+    status: getEffectiveCertificateStatus(c, now),
     issueDate: c.issueDate.toISOString(),
     validityDate: c.validityDate ? c.validityDate.toISOString() : null,
     deletedAt: c.deletedAt ? c.deletedAt.toISOString() : null,
   }));
+
+  const initialCounts = computeCredentialStatusCounts(serializedCertificates, trashCount, now);
 
   return (
     <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-8 py-4 sm:py-6 min-h-0 overflow-hidden">
@@ -52,6 +58,7 @@ export default async function CredentialsPage() {
       
       <CredentialsClient
         initialCertificates={serializedCertificates}
+        initialCounts={initialCounts}
         initialTrashCount={trashCount}
         isAdmin={userRole === "admin"}
       />

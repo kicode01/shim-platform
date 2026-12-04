@@ -196,7 +196,7 @@ export default function DashboardClient({
   };
 
   return (
-    <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-8 py-4 sm:py-6 min-h-0">
+    <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-8 py-4 sm:py-6 min-h-full">
       {/* No `overflow-y-auto` on the wrapper above: the root
           <main data-app-scroll> in layout.tsx owns scrolling app-wide. Nesting
           a scroller here produced a second, unstyled native scrollbar stacked
@@ -347,10 +347,10 @@ export default function DashboardClient({
       </div>
 
       {/* Main Grid: Recent Events & Charts */}
-      <div className="mob-panels-grid grid grid-cols-1 xl:grid-cols-3 gap-6 flex-1 min-h-[400px] shrink-0">
+      <div className="mob-panels-grid grid grid-cols-1 xl:grid-cols-3 gap-6 flex-1 min-h-[420px] shrink-0">
         
         {/* Left Col: Analytics Chart (Takes 2 columns for wider timeline) */}
-        <div id="mob-panel-issuance" className="mob-panel xl:col-span-2 bg-white border border-zinc-200 rounded-xl shadow-sm flex flex-col h-full min-h-0 overflow-hidden">
+        <div id="mob-panel-issuance" className="mob-panel xl:col-span-2 bg-white border border-zinc-200 rounded-xl shadow-sm flex flex-col h-full min-h-[340px] overflow-hidden">
           <div className="p-6 border-b border-zinc-200 flex justify-between items-center bg-white shrink-0">
             <div>
               <h3 className="text-lg font-bold text-zinc-700">
@@ -408,7 +408,7 @@ export default function DashboardClient({
         </div>
 
         {/* Right Col: Recent Events (Takes 1 column for a compact list view) */}
-        <div id="mob-panel-events" className="mob-panel xl:col-span-1 bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm flex flex-col h-full min-h-0">
+        <div id="mob-panel-events" className="mob-panel xl:col-span-1 bg-white border border-zinc-200 rounded-xl overflow-hidden shadow-sm flex flex-col h-full min-h-[320px]">
           <div className="p-6 border-b border-zinc-200 flex justify-between items-center bg-white shrink-0">
             <h2 className="text-lg font-bold text-zinc-700">Events</h2>
             {canEvents && (
@@ -418,7 +418,7 @@ export default function DashboardClient({
             )}
           </div>
 
-          <div className="mob-events-list flex-1 overflow-y-auto bg-zinc-50/50">
+          <div className="mob-events-list flex-1 min-h-0 overflow-y-auto bg-zinc-50/50">
             {initialEvents.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full p-8 text-center">
                 <div className="w-12 h-12 bg-white border border-zinc-200 rounded-xl flex items-center justify-center mb-4 shadow-sm">

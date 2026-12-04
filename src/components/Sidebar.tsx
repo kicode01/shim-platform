@@ -53,13 +53,13 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`mob-tabbar flex-shrink-0 border-zinc-200 bg-white/50 backdrop-blur-md flex flex-col h-full sticky top-16 z-40 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] overflow-hidden ${
+      className={`mob-tabbar flex-shrink-0 border-zinc-200 bg-white/50 backdrop-blur-md flex flex-col self-stretch z-40 transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] overflow-hidden ${
         isStudioMode
           ? "mob-tabbar-off w-0 border-r-0 opacity-0"
           : "w-[72px] lg:w-[180px] border-r opacity-100"
       }`}
     >
-      <div className="p-4 py-6 lg:py-8 flex-1 min-w-[72px] lg:min-w-[180px]">
+      <div className="p-4 py-6 lg:py-8 flex-1 lg:flex-initial lg:sticky lg:top-0 min-w-[72px] lg:min-w-[180px]">
         <div className="hidden lg:flex items-center gap-1.5 px-3 pb-4 mb-3 border-b border-zinc-100">
           {userRole === "admin" ? (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-900 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-md">

@@ -3,6 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  computeCredentialStatusCounts,
+  type CredentialStatusCounts,
+  type EffectiveCertificateStatus,
+} from "@/lib/security";
 import { 
   Search, 
   ExternalLink, 
@@ -71,15 +76,19 @@ const HoverMarquee = ({ text, className }: { text: string; className?: string })
 
 export default function CredentialsClient({
   initialCertificates,
+  initialCounts,
   initialTrashCount = 0,
   isAdmin = false,
 }: {
   initialCertificates: CertificateItem[];
+  initialCounts?: CredentialStatusCounts;
   initialTrashCount?: number;
   isAdmin?: boolean;
 }) {
   const [certificates, setCertificates] = useState<CertificateItem[]>(initialCertificates);
-  const [trashCount, setTrashCount] = useState(initialTrashCount);
+  const [statusCounts, setStatusCounts] = useState<CredentialStatusCounts>(
+    () => initialCounts ?? computeCredentialStatusCounts(initialCertificates, initialTrashCount)
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -96,12 +105,21 @@ export default function CredentialsClient({
   const fetchCertificates = async (search: string, status: string) => {
     setIsTabLoading(true);
     try {
-      const res = await fetch(`/api/certificates?search=${encodeURIComponent(search)}&status=${status}`);
+      const res = await fetch(
+        `/api/certificates?search=${encodeURIComponent(search)}&status=${status}&withCounts=1`
+      );
       if (res.ok) {
         const data = await res.json();
-        setCertificates(data);
-        if (status === "trash" && !search.trim()) {
-          setTrashCount(data.length);
+        if (Array.isArray(data)) {
+          setCertificates(data);
+          if (status === "trash" && !search.trim()) {
+            setStatusCounts((prev) => ({ ...prev, trash: data.length }));
+          }
+        } else {
+          setCertificates(Array.isArray(data.certificates) ? data.certificates : []);
+          if (data.counts) {
+            setStatusCounts(data.counts);
+          }
         }
       }
     } catch (e) {
@@ -134,6 +152,23 @@ export default function CredentialsClient({
     cert.status === "expired" ||
     (cert.status === "valid" && Boolean(cert.validityDate && new Date(cert.validityDate).getTime() < Date.now()));
 
+  const getEffectiveStatusKey = (cert: CertificateItem): EffectiveCertificateStatus => {
+    if (cert.status === "revoked") return "revoked";
+    return getIsExpired(cert) ? "expired" : "valid";
+  };
+
+  const shiftActiveStatusCount = (
+    from: EffectiveCertificateStatus | null,
+    to: EffectiveCertificateStatus
+  ) => {
+    if (!from || from === to) return;
+    setStatusCounts((prev) => ({
+      ...prev,
+      [from]: Math.max(0, prev[from] - 1),
+      [to]: prev[to] + 1,
+    }));
+  };
+
   const toDateInputValue = (val?: string | null) => {
     if (!val) return "";
     const d = new Date(val);
@@ -158,6 +193,8 @@ export default function CredentialsClient({
 
   const handleSaveValidity = async (id: string, nextValue: string | null) => {
     setUpdatingId(id);
+    const prevCert = certificates.find(c => c.id === id);
+    const prevStatus = prevCert ? getEffectiveStatusKey(prevCert) : null;
     try {
       const res = await fetch(`/api/certificates/${id}`, {
         method: "PATCH",
@@ -167,17 +204,26 @@ export default function CredentialsClient({
 
       const updated = await res.json().catch(() => null);
       if (res.ok && updated) {
+        const resolvedStatus: EffectiveCertificateStatus =
+          updated.status === "expired" || updated.status === "revoked" || updated.status === "valid"
+            ? updated.status
+            : getEffectiveStatusKey({
+                ...(prevCert ?? { id, recipientName: "", issueDate: "", status: "valid" }),
+                validityDate: updated.validityDate ?? null,
+                status: updated.status || prevCert?.status || "valid",
+              });
         setCertificates(prev =>
           prev.map(c =>
             c.id === id
               ? {
                   ...c,
                   validityDate: updated.validityDate ?? null,
-                  status: updated.status || c.status,
+                  status: resolvedStatus,
                 }
               : c
           )
         );
+        shiftActiveStatusCount(prevStatus, resolvedStatus);
         setEditingValidityId(null);
         setValidityDraft("");
         showToast(
@@ -321,6 +367,8 @@ export default function CredentialsClient({
 
   const handleToggleStatus = async (id: string, currentStatus: string) => {
     setUpdatingId(id);
+    const prevCert = certificates.find(c => c.id === id);
+    const prevStatus = prevCert ? getEffectiveStatusKey(prevCert) : null;
     try {
       const newStatus = currentStatus === "revoked" ? "valid" : "revoked";
       const res = await fetch(`/api/certificates/${id}`, {
@@ -331,8 +379,12 @@ export default function CredentialsClient({
 
       if (res.ok) {
         const updated = await res.json().catch(() => null);
-        const resolvedStatus = updated?.status || newStatus;
+        const resolvedStatus: EffectiveCertificateStatus =
+          updated?.status === "expired" || updated?.status === "revoked" || updated?.status === "valid"
+            ? updated.status
+            : newStatus;
         setCertificates(prev => prev.map(c => c.id === id ? { ...c, status: resolvedStatus } : c));
+        shiftActiveStatusCount(prevStatus, resolvedStatus);
         setConfirmRevokeId(null);
         if (currentStatus === "revoked" && resolvedStatus === "expired") {
           showToast("Credential unrevoked, but past validity date (Expired).", "success");
@@ -350,6 +402,8 @@ export default function CredentialsClient({
 
   const handleDeleteCertificate = async (id: string) => {
     setUpdatingId(id);
+    const prevCert = certificates.find(c => c.id === id);
+    const prevStatus = prevCert ? getEffectiveStatusKey(prevCert) : null;
     try {
       const res = await fetch(`/api/certificates/${id}`, {
         method: "DELETE"
@@ -357,7 +411,12 @@ export default function CredentialsClient({
 
       if (res.ok) {
         setCertificates(prev => prev.filter(c => c.id !== id));
-        setTrashCount(prev => prev + 1);
+        setStatusCounts(prev => ({
+          ...prev,
+          all: Math.max(0, prev.all - 1),
+          ...(prevStatus ? { [prevStatus]: Math.max(0, prev[prevStatus] - 1) } : {}),
+          trash: prev.trash + 1,
+        }));
         setConfirmDeleteId(null);
         showToast("Moved to trash. You can restore it anytime.", "success");
       } else {
@@ -374,6 +433,10 @@ export default function CredentialsClient({
 
   const handleRestoreCertificate = async (id: string) => {
     setUpdatingId(id);
+    const prevCert = certificates.find(c => c.id === id);
+    const restoredStatus: EffectiveCertificateStatus = prevCert
+      ? getEffectiveStatusKey(prevCert)
+      : "valid";
     try {
       const res = await fetch(`/api/certificates/${id}/restore`, {
         method: "POST"
@@ -381,7 +444,12 @@ export default function CredentialsClient({
 
       if (res.ok) {
         setCertificates(prev => prev.filter(c => c.id !== id));
-        setTrashCount(prev => Math.max(0, prev - 1));
+        setStatusCounts(prev => ({
+          ...prev,
+          all: prev.all + 1,
+          [restoredStatus]: prev[restoredStatus] + 1,
+          trash: Math.max(0, prev.trash - 1),
+        }));
         showToast("Credential restored to active list.", "success");
       } else {
         const data = await res.json().catch(() => null);
@@ -404,7 +472,10 @@ export default function CredentialsClient({
 
       if (res.ok) {
         setCertificates(prev => prev.filter(c => c.id !== id));
-        setTrashCount(prev => Math.max(0, prev - 1));
+        setStatusCounts(prev => ({
+          ...prev,
+          trash: Math.max(0, prev.trash - 1),
+        }));
         setConfirmPurgeId(null);
         showToast("Credential permanently purged from database.", "success");
       } else {
@@ -452,8 +523,9 @@ export default function CredentialsClient({
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
             {/* Filter */}
             <div className="mob-filter-row flex flex-wrap bg-zinc-100 rounded-2xl p-1 w-full sm:w-auto">
-              {["all", "valid", "expired", "revoked", "trash"].map((filter) => {
+              {(["all", "valid", "expired", "revoked", "trash"] as const).map((filter) => {
                 const isActive = statusFilter === filter;
+                const count = statusCounts[filter];
                 return (
                   <button 
                     key={filter}
@@ -465,13 +537,13 @@ export default function CredentialsClient({
                     onClick={() => setStatusFilter(filter)}
                   >
                     <span>{filter}</span>
-                    {filter === "trash" && trashCount > 0 && (
-                      <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full leading-none ${
+                    <span
+                      className={`text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full leading-none ${
                         isActive ? "bg-zinc-100 text-zinc-700" : "bg-zinc-200/80 text-zinc-600"
-                      }`}>
-                        {trashCount}
-                      </span>
-                    )}
+                      }`}
+                    >
+                      {count}
+                    </span>
                   </button>
                 );
               })}

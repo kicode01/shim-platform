@@ -218,6 +218,42 @@ export function maskEmail(email: string | null | undefined): string | null {
 
 export type EffectiveCertificateStatus = "valid" | "revoked" | "expired";
 
+export interface CredentialStatusCounts {
+  all: number;
+  valid: number;
+  expired: number;
+  revoked: number;
+  trash: number;
+}
+
+/**
+ * Aggregates credential counts per status tab using effective expiration state.
+ */
+export function computeCredentialStatusCounts(
+  certificates: Array<{
+    status: string;
+    validityDate?: Date | string | null;
+    deletedAt?: Date | string | null;
+  }>,
+  trashCount: number = 0,
+  now: Date = new Date()
+): CredentialStatusCounts {
+  const counts: CredentialStatusCounts = {
+    all: 0,
+    valid: 0,
+    expired: 0,
+    revoked: 0,
+    trash: trashCount,
+  };
+  for (const cert of certificates) {
+    if (cert.deletedAt) continue;
+    counts.all += 1;
+    const effective = getEffectiveCertificateStatus(cert, now);
+    counts[effective] += 1;
+  }
+  return counts;
+}
+
 /**
  * Returns true if the credential has a non-null validityDate strictly in the past.
  */

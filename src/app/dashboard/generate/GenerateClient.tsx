@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { Select } from "@/components/ui/Select";
 import Papa from "papaparse";
 import QRCode from "qrcode";
@@ -24,7 +25,9 @@ import {
   Zap,
   Plus,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Check,
+  X
 } from "lucide-react";
 import Link from "next/link";
 import CertificateView from "@/components/CertificateView";
@@ -82,6 +85,25 @@ function GenerateCertificatesContent() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewIndex, setPreviewIndex] = useState(0);
   const [isLoadingTemplates, setIsLoadingTemplates] = useState(true);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = (message: string, type: "success" | "error" = "success") => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToast({ message, type });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 4500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     setIsLoadingTemplates(true);
@@ -213,7 +235,7 @@ function GenerateCertificatesContent() {
   const handleSingleIssue = async (e: React.FormEvent | null, shouldDownload: boolean = true) => {
     if (e) e.preventDefault();
     if (!selectedTemplate || !singleName.trim()) {
-      alert("Please provide candidate name and select a template.");
+      showToast("Please provide candidate name and select a template.", "error");
       return;
     }
 
@@ -243,6 +265,7 @@ function GenerateCertificatesContent() {
       setSingleSuccess(certificate);
 
       if (shouldDownload) {
+        let downloadSucceeded = false;
         try {
           const selectedEvent = events.find(ev => ev.id === singleEventId);
           const resolvedEventName = certificate.event?.name || selectedEvent?.name || singleEventId || "Event Description";
@@ -255,13 +278,22 @@ function GenerateCertificatesContent() {
             design: selectedTemplate.designData,
             status: certificate.status || "valid",
           });
+          downloadSucceeded = true;
         } catch (pdfErr) {
           console.error("PDF generation/download error:", pdfErr);
         }
+        showToast(
+          downloadSucceeded
+            ? `Credential issued and PDF downloaded for ${certificate.recipientName}.`
+            : `Credential issued for ${certificate.recipientName}, but PDF download failed.`,
+          downloadSucceeded ? "success" : "error"
+        );
+      } else {
+        showToast(`Credential issued for ${certificate.recipientName}.`, "success");
       }
     } catch (err: any) {
       console.error("Issuance error:", err);
-      alert(err.message || "Error issuing credential.");
+      showToast(err.message || "Error issuing credential.", "error");
     } finally {
       setSingleIssuing(false);
     }
@@ -295,6 +327,7 @@ function GenerateCertificatesContent() {
       setIssuedCerts(certificates);
 
       // Generate multi-page PDF with 1:1 preview fidelity
+      let batchPdfSucceeded = false;
       try {
         const certRenderList = certificates.map((cert: any, idx: number) => {
           const row = csvData[idx];
@@ -316,15 +349,22 @@ function GenerateCertificatesContent() {
         });
 
         await downloadBatchCertificatesPdf(certRenderList);
+        batchPdfSucceeded = true;
       } catch (pdfErr) {
         console.error("Bulk PDF export error:", pdfErr);
       }
 
       setBulkSuccessMsg(`Successfully generated, issued, and registered ${certificates.length} validated credentials.`);
       setBulkStep(3);
+      showToast(
+        batchPdfSucceeded
+          ? `Successfully issued ${certificates.length} credentials.`
+          : `Issued ${certificates.length} credentials, but batch PDF download failed.`,
+        batchPdfSucceeded ? "success" : "error"
+      );
     } catch (err: any) {
       console.error("Bulk issuance error:", err);
-      alert(err.message || "Error processing batch credential issuance.");
+      showToast(err.message || "Error processing batch credential issuance.", "error");
     } finally {
       setBulkIssuing(false);
     }
@@ -1051,6 +1091,46 @@ function GenerateCertificatesContent() {
           )}
 
         </div>
+
+        {/* Floating Issuance Confirmation / Error Toast */}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              role={toast.type === "error" ? "alert" : "status"}
+              aria-live="polite"
+              initial={{ opacity: 0, y: 50, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              className={`fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-xl shadow-lg border flex items-center gap-3 ${
+                toast.type === "error"
+                  ? "bg-red-50 text-red-700 border-red-200"
+                  : "bg-emerald-50 text-emerald-700 border-emerald-200"
+              }`}
+            >
+              {toast.type === "error" ? (
+                <X size={20} strokeWidth={2} className="text-red-500 shrink-0" />
+              ) : (
+                <Check size={20} strokeWidth={2} className="text-emerald-500 shrink-0" />
+              )}
+              <span className="font-medium text-sm">{toast.message}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (toastTimerRef.current) {
+                    clearTimeout(toastTimerRef.current);
+                    toastTimerRef.current = null;
+                  }
+                  setToast(null);
+                }}
+                aria-label="Dismiss notification"
+                className="ml-1 p-1 rounded-md opacity-60 hover:opacity-100 transition-opacity shrink-0"
+              >
+                <X size={14} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
     </div>
   );
 }

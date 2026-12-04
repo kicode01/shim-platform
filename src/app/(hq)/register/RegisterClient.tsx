@@ -7,6 +7,11 @@ import { motion } from "framer-motion";
 import {
   UserPlus, Mail, Key, User, ShieldAlert, ArrowLeft, Eye, EyeOff, Loader2, Award, Check,
 } from "lucide-react";
+import {
+  MIN_PASSWORD_LENGTH,
+  MAX_PASSWORD_LENGTH,
+  validatePasswordStrength,
+} from "@/lib/password";
 
 /* Same tokens as LoginClient — see the notes there. Kept in sync deliberately
    so the two screens cannot drift apart again. */
@@ -36,6 +41,8 @@ interface PasswordInputFieldProps {
   invalid?: boolean;
   describedBy?: string;
   inputRef?: React.RefObject<HTMLInputElement | null>;
+  minLength?: number;
+  maxLength?: number;
 }
 
 /** Shared password input row with leading icon and show/hide visibility toggle. */
@@ -50,6 +57,8 @@ function PasswordInputField({
   invalid = false,
   describedBy,
   inputRef,
+  minLength,
+  maxLength,
 }: PasswordInputFieldProps) {
   return (
     <div>
@@ -69,6 +78,8 @@ function PasswordInputField({
           placeholder="••••••••"
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
+          minLength={minLength}
+          maxLength={maxLength}
           required
         />
         <button
@@ -117,8 +128,12 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
 
+  const passwordStrengthError = password.length > 0 ? validatePasswordStrength(password) : null;
+  const passwordInvalid = passwordStrengthError !== null;
+  const passwordValid = password.length > 0 && passwordStrengthError === null;
   const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword;
   const passwordsMatch = confirmPassword.length > 0 && password === confirmPassword;
 
@@ -139,7 +154,11 @@ export default function RegisterPage() {
 
   const handlePasswordChange = (nextPassword: string) => {
     setPassword(nextPassword);
-    if (error === "Passwords do not match." && (!confirmPassword || nextPassword === confirmPassword)) {
+    const nextStrengthError = validatePasswordStrength(nextPassword);
+    if (
+      (error === "Passwords do not match." && (!confirmPassword || nextPassword === confirmPassword)) ||
+      (error && nextStrengthError === null)
+    ) {
       setError("");
     }
   };
@@ -155,6 +174,13 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
     setAlreadyRegistered(false);
+
+    const strengthError = validatePasswordStrength(password);
+    if (strengthError) {
+      setError(strengthError);
+      passwordRef.current?.focus();
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
@@ -349,15 +375,44 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
-                <PasswordInputField
-                  id="reg-password"
-                  label="Password"
-                  value={password}
-                  onChange={handlePasswordChange}
-                  show={showPassword}
-                  onToggleShow={() => setShowPassword(!showPassword)}
-                  toggleLabel={showPassword ? "Hide password" : "Show password"}
-                />
+                <div>
+                  <PasswordInputField
+                    id="reg-password"
+                    label="Password"
+                    value={password}
+                    onChange={handlePasswordChange}
+                    show={showPassword}
+                    onToggleShow={() => setShowPassword(!showPassword)}
+                    toggleLabel={showPassword ? "Hide password" : "Show password"}
+                    invalid={passwordInvalid}
+                    describedBy="reg-password-feedback"
+                    inputRef={passwordRef}
+                    minLength={MIN_PASSWORD_LENGTH}
+                    maxLength={MAX_PASSWORD_LENGTH}
+                  />
+                  {passwordInvalid ? (
+                    <p
+                      id="reg-password-feedback"
+                      className="mt-1.5 text-xs text-red-600 dark:text-red-400"
+                    >
+                      {passwordStrengthError}
+                    </p>
+                  ) : passwordValid ? (
+                    <p
+                      id="reg-password-feedback"
+                      className="mt-1.5 flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400"
+                    >
+                      <Check size={12} strokeWidth={3} /> Password meets requirements
+                    </p>
+                  ) : (
+                    <p
+                      id="reg-password-feedback"
+                      className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400"
+                    >
+                      At least {MIN_PASSWORD_LENGTH} characters with a letter and a number.
+                    </p>
+                  )}
+                </div>
 
                 <div>
                   <PasswordInputField

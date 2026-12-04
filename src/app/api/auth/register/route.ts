@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { validatePasswordStrength } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { linkCertificatesToUser } from "@/lib/claim";
 
@@ -13,6 +14,11 @@ export async function POST(req: Request) {
 
     if (!email || !password) {
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
+    }
+
+    const passwordError = validatePasswordStrength(password);
+    if (passwordError) {
+      return NextResponse.json({ message: passwordError }, { status: 400 });
     }
 
     if (body.confirmPassword !== undefined && confirmPassword !== password) {

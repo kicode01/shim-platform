@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireApiStaffAccess } from "@/lib/auth-guard";
 import { linkCertificatesByEmail } from "@/lib/claim";
@@ -6,7 +7,58 @@ import {
   computeCertificateFingerprint,
   getEffectiveCertificateStatus,
   parseValidityDateInput,
+  type CredentialStatusCounts,
 } from "@/lib/security";
+
+function buildCertificateWhere({
+  scopeWhere,
+  search,
+  status,
+  now,
+}: {
+  scopeWhere: Prisma.CertificateWhereInput;
+  search: string;
+  status: string;
+  now: Date;
+}): Prisma.CertificateWhereInput {
+  const whereClause: Prisma.CertificateWhereInput = { ...scopeWhere };
+  const andConditions: Prisma.CertificateWhereInput[] = [];
+
+  if (search) {
+    andConditions.push({
+      OR: [
+        { recipientName: { contains: search, mode: "insensitive" } },
+        { recipientEmail: { contains: search, mode: "insensitive" } },
+        { role: { contains: search, mode: "insensitive" } },
+        { id: { contains: search, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  const isTrash = status === "trash";
+  if (isTrash) {
+    whereClause.deletedAt = { not: null };
+  } else {
+    whereClause.deletedAt = null;
+    if (status === "valid") {
+      whereClause.status = "valid";
+      andConditions.push({
+        OR: [{ validityDate: null }, { validityDate: { gte: now } }],
+      });
+    } else if (status === "expired") {
+      whereClause.status = "valid";
+      whereClause.validityDate = { lt: now };
+    } else if (status && status !== "all") {
+      whereClause.status = status;
+    }
+  }
+
+  if (andConditions.length > 0) {
+    whereClause.AND = andConditions;
+  }
+
+  return whereClause;
+}
 
 export async function GET(req: Request) {
   const { user, error } = await requireApiStaffAccess("credentials");
@@ -15,69 +67,73 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const search = searchParams.get("search") || "";
   const status = searchParams.get("status") || "";
+  const withCounts = searchParams.get("withCounts") === "1";
 
   try {
-    const userRole = user.role;
-    const userId = user.id;
+    const scopeWhere: Prisma.CertificateWhereInput =
+      user.role === "admin" ? {} : { issuerId: user.id };
     const now = new Date();
-    const whereClause: any = userRole === "admin" ? {} : { issuerId: userId };
-    const andConditions: any[] = [];
-
-    if (search) {
-      andConditions.push({
-        OR: [
-          { recipientName: { contains: search, mode: "insensitive" } },
-          { recipientEmail: { contains: search, mode: "insensitive" } },
-          { role: { contains: search, mode: "insensitive" } },
-          { id: { contains: search, mode: "insensitive" } }
-        ]
-      });
-    }
-
     const isTrash = status === "trash";
-    if (isTrash) {
-      whereClause.deletedAt = { not: null };
-    } else {
-      whereClause.deletedAt = null;
-      if (status === "valid") {
-        whereClause.status = "valid";
-        andConditions.push({
-          OR: [{ validityDate: null }, { validityDate: { gte: now } }]
-        });
-      } else if (status === "expired") {
-        whereClause.status = "valid";
-        whereClause.validityDate = { lt: now };
-      } else if (status && status !== "all") {
-        whereClause.status = status;
-      }
-    }
+    const whereClause = buildCertificateWhere({ scopeWhere, search, status, now });
 
-    if (andConditions.length > 0) {
-      whereClause.AND = andConditions;
-    }
-
-    const certificates = await prisma.certificate.findMany({
+    const certificatesPromise = prisma.certificate.findMany({
       where: whereClause,
       include: {
         event: {
-          select: { id: true, name: true }
+          select: { id: true, name: true },
         },
         template: {
-          select: { id: true, name: true }
+          select: { id: true, name: true },
         },
         issuer: {
-          select: { id: true, name: true, email: true }
-        }
+          select: { id: true, name: true, email: true },
+        },
       },
-      orderBy: isTrash ? { deletedAt: "desc" } : { issueDate: "desc" }
+      orderBy: isTrash ? { deletedAt: "desc" } : { issueDate: "desc" },
     });
+
+    if (!withCounts) {
+      const certificates = await certificatesPromise;
+      const enriched = certificates.map((c) => ({
+        ...c,
+        status: getEffectiveCertificateStatus(c, now),
+      }));
+      return NextResponse.json(enriched);
+    }
+
+    const [certificates, all, valid, expired, revoked, trash] = await Promise.all([
+      certificatesPromise,
+      prisma.certificate.count({
+        where: buildCertificateWhere({ scopeWhere, search, status: "all", now }),
+      }),
+      prisma.certificate.count({
+        where: buildCertificateWhere({ scopeWhere, search, status: "valid", now }),
+      }),
+      prisma.certificate.count({
+        where: buildCertificateWhere({ scopeWhere, search, status: "expired", now }),
+      }),
+      prisma.certificate.count({
+        where: buildCertificateWhere({ scopeWhere, search, status: "revoked", now }),
+      }),
+      prisma.certificate.count({
+        where: buildCertificateWhere({ scopeWhere, search, status: "trash", now }),
+      }),
+    ]);
 
     const enriched = certificates.map((c) => ({
       ...c,
       status: getEffectiveCertificateStatus(c, now),
     }));
 
-    return NextResponse.json(enriched);
+    const counts: CredentialStatusCounts = {
+      all,
+      valid,
+      expired,
+      revoked,
+      trash,
+    };
+
+    return NextResponse.json({ certificates: enriched, counts });
   } catch (error) {
     console.error("Error fetching certificates:", error);
     return NextResponse.json({ message: "Error fetching certificates" }, { status: 500 });

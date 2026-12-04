@@ -374,7 +374,7 @@ export default function SupportModal({
                 loading={submitting}
                 className="group"
               >
-                {!submitting && <AnimatedSendIcon size={13} />}
+                {!submitting && <AnimatedSendIcon size={14} knockoutColor="#B55228" />}
                 <span>{submitting ? "Submitting…" : "Submit Concern"}</span>
               </Button>
             </div>

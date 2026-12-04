@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useRef } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
+import { AnimatedAlertIcon } from "@/components/ui/AnimatedIcons";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -46,8 +47,8 @@ export function ConfirmDialog({
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             {variant === "danger" && (
-              <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5 text-red-600" aria-hidden="true" />
+              <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center shrink-0 text-red-600">
+                <AnimatedAlertIcon size={22} />
               </div>
             )}
             <div>

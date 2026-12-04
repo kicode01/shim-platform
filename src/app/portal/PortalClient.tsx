@@ -12,7 +12,6 @@ import {
   Building2,
   ShieldCheck,
   Search,
-  LifeBuoy,
   Ban,
   Clock,
 } from "lucide-react";
@@ -23,7 +22,11 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { Modal } from "@/components/ui/Modal";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Button } from "@/components/ui/Button";
-import { AnimatedCopyIcon, AnimatedDownloadIcon } from "@/components/ui/AnimatedIcons";
+import {
+  AnimatedCopyIcon,
+  AnimatedDownloadIcon,
+  AnimatedHelpIcon,
+} from "@/components/ui/AnimatedIcons";
 import { downloadCertificatePdf } from "@/lib/pdf-export";
 import SupportModal, { type SupportEventOption } from "@/components/SupportModal";
 
@@ -415,7 +418,7 @@ export default function PortalClient({
                 className="px-3.5 h-10"
                 title="Contact Help & Support"
               >
-                <LifeBuoy size={15} className="text-copper-600" aria-hidden="true" />
+                <AnimatedHelpIcon size={17} knockoutColor="#FFFFFF" className="text-copper-600" />
                 <span>Help</span>
               </Button>
             </div>
@@ -635,7 +638,7 @@ export default function PortalClient({
                         className="group/dl inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-parchment-100 text-ink-800 border border-espresso-900/15 shadow-sm transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-60"
                         title="Download PDF certificate"
                       >
-                        <AnimatedDownloadIcon loading={isDownloading} size={13} />
+                        <AnimatedDownloadIcon loading={isDownloading} size={14} knockoutColor="#FFFFFF" />
                         <span>{isDownloading ? "Exporting…" : "PDF"}</span>
                       </button>
 
@@ -817,7 +820,7 @@ export default function PortalClient({
             disabled={downloadingPass}
             className="w-full h-10 text-xs"
           >
-            <AnimatedDownloadIcon loading={downloadingPass} size={14} />
+            <AnimatedDownloadIcon loading={downloadingPass} size={15} knockoutColor="#B55228" />
             <span>{downloadingPass ? "Generating PNG…" : "Download Pass (PNG)"}</span>
           </Button>
         </div>

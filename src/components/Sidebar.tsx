@@ -4,40 +4,45 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import {
-  LayoutDashboard,
-  Stamp,
-  FileSpreadsheet,
-  Calendar,
-  BookOpen,
-  History,
-  Users,
-  LifeBuoy,
-  MoreHorizontal,
-  X,
-} from "lucide-react";
+import { MoreHorizontal, X } from "lucide-react";
 import { canAccessDashboardPage, DashboardGateKey } from "@/lib/permissions";
 import { BottomSheet } from "@/components/ui/Modal";
 import { SPRING_SNAPPY } from "@/lib/motion";
+import {
+  AnimatedLayoutIcon,
+  AnimatedBookIcon,
+  AnimatedCalendarIcon,
+  AnimatedAwardIcon,
+  AnimatedFileTextIcon,
+  AnimatedUsersIcon,
+  AnimatedActivityIcon,
+  AnimatedHelpIcon,
+} from "@/components/ui/AnimatedIcons";
+
+type SidebarIconComponent = React.ComponentType<{
+  size?: number;
+  className?: string;
+  knockoutColor?: string;
+}>;
 
 interface NavItemConfig {
   gate: DashboardGateKey;
   href: string;
   label: string;
   shortLabel: string;
-  icon: typeof LayoutDashboard;
+  icon: SidebarIconComponent;
   mobilePrimary?: boolean;
 }
 
 const ALL_NAV_ITEMS: NavItemConfig[] = [
-  { gate: "overview", href: "/dashboard", label: "Overview", shortLabel: "Home", icon: LayoutDashboard, mobilePrimary: true },
-  { gate: "credentials", href: "/dashboard/credentials", label: "Credentials", shortLabel: "Creds", icon: BookOpen, mobilePrimary: true },
-  { gate: "events", href: "/dashboard/events", label: "Events", shortLabel: "Events", icon: Calendar, mobilePrimary: true },
-  { gate: "templates", href: "/dashboard/templates", label: "Templates", shortLabel: "Designs", icon: Stamp },
-  { gate: "issue", href: "/dashboard/generate", label: "Issue", shortLabel: "Issue", icon: FileSpreadsheet, mobilePrimary: true },
-  { gate: "admin-only", href: "/dashboard/users", label: "Users", shortLabel: "Users", icon: Users },
-  { gate: "audit", href: "/dashboard/audit", label: "Audit", shortLabel: "Audit", icon: History },
-  { gate: "support", href: "/dashboard/support", label: "Support", shortLabel: "Support", icon: LifeBuoy },
+  { gate: "overview", href: "/dashboard", label: "Overview", shortLabel: "Home", icon: AnimatedLayoutIcon, mobilePrimary: true },
+  { gate: "credentials", href: "/dashboard/credentials", label: "Credentials", shortLabel: "Creds", icon: AnimatedBookIcon, mobilePrimary: true },
+  { gate: "events", href: "/dashboard/events", label: "Events", shortLabel: "Events", icon: AnimatedCalendarIcon, mobilePrimary: true },
+  { gate: "templates", href: "/dashboard/templates", label: "Templates", shortLabel: "Designs", icon: AnimatedAwardIcon },
+  { gate: "issue", href: "/dashboard/generate", label: "Issue", shortLabel: "Issue", icon: AnimatedFileTextIcon, mobilePrimary: true },
+  { gate: "admin-only", href: "/dashboard/users", label: "Users", shortLabel: "Users", icon: AnimatedUsersIcon },
+  { gate: "audit", href: "/dashboard/audit", label: "Audit", shortLabel: "Audit", icon: AnimatedActivityIcon },
+  { gate: "support", href: "/dashboard/support", label: "Support", shortLabel: "Support", icon: AnimatedHelpIcon },
 ];
 
 export default function Sidebar({
@@ -130,14 +135,13 @@ export default function Sidebar({
                     />
                   )}
                   <Icon
-                    size={17}
-                    aria-hidden="true"
+                    size={19}
+                    knockoutColor={isActive ? "#B55228" : "#1C1613"}
                     className={`shrink-0 transition-colors duration-150 ${
                       isActive
                         ? "text-white"
-                        : "text-parchment-300/60 group-hover:text-parchment-50"
+                        : "text-parchment-300/65 group-hover:text-parchment-50"
                     }`}
-                    strokeWidth={isActive ? 2.25 : 1.9}
                   />
                   <span className="whitespace-nowrap overflow-hidden text-ellipsis">
                     {item.label}
@@ -174,9 +178,8 @@ export default function Sidebar({
                     />
                   )}
                   <Icon
-                    size={18}
-                    aria-hidden="true"
-                    strokeWidth={isActive ? 2.3 : 1.9}
+                    size={19}
+                    knockoutColor="#1C1613"
                   />
                   <span className="text-[10px] font-semibold tracking-tight mt-0.5 truncate leading-none">
                     {item.shortLabel}
@@ -248,7 +251,7 @@ export default function Sidebar({
                       : "bg-white/[0.05] text-parchment-100 hover:bg-white/10"
                   }`}
                 >
-                  <Icon size={18} aria-hidden="true" className="shrink-0" />
+                  <Icon size={19} knockoutColor={isActive ? "#B55228" : "#241D1A"} className="shrink-0" />
                   <span>{item.label}</span>
                 </Link>
               );

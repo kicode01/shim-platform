@@ -5,9 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  UserPlus, Mail, Key, User, ShieldAlert, ArrowLeft, Loader2, Award, Check,
+  Mail, Key, User, ShieldAlert, ArrowLeft, Award, Check,
 } from "lucide-react";
-import { AnimatedEyeIcon } from "@/components/ui/AnimatedIcons";
+import { AnimatedEyeIcon, AnimatedLoaderIcon, AnimatedUserPlusIcon } from "@/components/ui/AnimatedIcons";
 import {
   MIN_PASSWORD_LENGTH,
   MAX_PASSWORD_LENGTH,
@@ -488,7 +488,7 @@ export default function RegisterPage() {
                 </fieldset>
 
                 <button type="submit" className={SUBMIT} disabled={loading}>
-                  {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <UserPlus size={16} aria-hidden="true" />}
+                  {loading ? <AnimatedLoaderIcon size={18} /> : <AnimatedUserPlusIcon size={18} />}
                   <span>{loading ? "Creating…" : "Create Account"}</span>
                 </button>
               </form>

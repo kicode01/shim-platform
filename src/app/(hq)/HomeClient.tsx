@@ -2,20 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Layout,
-  Users,
-  Upload,
-  CheckCircle,
-  LifeBuoy,
-  ShieldCheck,
-  Pause,
-  Play,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import LiveSpecimenCarousel from "@/components/LiveSpecimenCarousel";
 import SupportModal, { SupportEventOption } from "@/components/SupportModal";
+import {
+  AnimatedHelpIcon,
+  AnimatedLayoutIcon,
+  AnimatedPlayPauseIcon,
+  AnimatedShieldIcon,
+  AnimatedUploadIcon,
+  AnimatedUsersIcon,
+} from "@/components/ui/AnimatedIcons";
 
 export default function HomeClient({
   events = [],
@@ -76,7 +74,7 @@ export default function HomeClient({
                   prefetch={false}
                   className="bg-white/[0.04] hover:bg-white/[0.09] text-parchment-50 border border-copper-500/45 font-medium rounded-xl py-3 px-6 transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                 >
-                  <ShieldCheck size={17} aria-hidden="true" className="text-copper-400" />
+                  <AnimatedShieldIcon size={19} knockoutColor="#1E1714" className="text-copper-400" />
                   <span>Verify a Credential</span>
                 </Link>
               </div>
@@ -102,17 +100,8 @@ export default function HomeClient({
                     aria-label={carouselPaused ? "Resume specimen preview rotation" : "Pause specimen preview rotation"}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/10 text-parchment-200 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                   >
-                    {carouselPaused ? (
-                      <>
-                        <Play size={12} aria-hidden="true" />
-                        <span>Resume</span>
-                      </>
-                    ) : (
-                      <>
-                        <Pause size={12} aria-hidden="true" />
-                        <span>Pause</span>
-                      </>
-                    )}
+                    <AnimatedPlayPauseIcon paused={carouselPaused} size={15} />
+                    <span>{carouselPaused ? "Resume" : "Pause"}</span>
                   </button>
                 </div>
 
@@ -145,28 +134,29 @@ export default function HomeClient({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
               {[
                 {
-                  icon: Layout,
+                  Icon: AnimatedLayoutIcon,
                   title: "Custom Design",
                   desc: "Build branded portrait or landscape templates with live typography and QR placement.",
                 },
                 {
-                  icon: Users,
+                  Icon: AnimatedUsersIcon,
                   title: "Role-Based Issuance",
                   desc: "Segment participants, speakers, and organizers automatically from check-in or rosters.",
                 },
                 {
-                  icon: Upload,
+                  Icon: AnimatedUploadIcon,
                   title: "Bulk CSV & JSON",
                   desc: "Upload attendee rosters and mint verifiable credentials in a single batch.",
                 },
                 {
-                  icon: CheckCircle,
+                  Icon: AnimatedShieldIcon,
                   title: "Instant Verification",
                   desc: "Every credential carries a cryptographic ledger hash and forensic QR verification.",
                 },
               ].map((feature, idx) => (
                 <motion.div
                   key={feature.title}
+                  data-ua-trigger
                   className="mob-feature group p-5 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-copper-500/35 transition-colors"
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -174,7 +164,7 @@ export default function HomeClient({
                   transition={{ duration: 0.45, delay: idx * 0.08 }}
                 >
                   <div className="w-10 h-10 flex items-center justify-center mb-5 rounded-xl bg-copper-600/15 border border-copper-500/30 text-copper-400">
-                    <feature.icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                    <feature.Icon size={20} knockoutColor="#271A14" />
                   </div>
                   <h3 className="font-semibold text-parchment-50 text-base mb-2">{feature.title}</h3>
                   <p className="text-parchment-200/70 text-sm leading-relaxed">{feature.desc}</p>
@@ -242,7 +232,7 @@ export default function HomeClient({
                 onClick={() => setSupportOpen(true)}
                 className="inline-flex items-center gap-1.5 text-copper-400 hover:text-copper-300 font-medium transition-colors"
               >
-                <LifeBuoy size={13} aria-hidden="true" />
+                <AnimatedHelpIcon size={15} knockoutColor="#120E0C" />
                 <span>Help &amp; Support</span>
               </button>
             </div>
@@ -259,7 +249,7 @@ export default function HomeClient({
         aria-label="Open Help and Support Form"
         className="hidden sm:inline-flex fixed bottom-20 right-6 z-40 items-center gap-2 rounded-full bg-espresso-900/95 hover:bg-espresso-800 text-parchment-50 px-4 py-2.5 text-sm font-semibold shadow-2xl border border-copper-500/35 backdrop-blur-md transition-[background-color,border-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
       >
-        <LifeBuoy size={16} className="shrink-0 text-copper-400" aria-hidden="true" />
+        <AnimatedHelpIcon size={18} knockoutColor="#1C1613" className="shrink-0 text-copper-400" />
         <span>Help</span>
       </button>
 

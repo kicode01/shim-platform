@@ -7,7 +7,11 @@ import CertificateView, { CertificateDesignConfig } from "@/components/Certifica
 import { useToast } from "@/components/ui/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
-import { AnimatedTrashIcon } from "@/components/ui/AnimatedIcons";
+import {
+  AnimatedCopyIcon,
+  AnimatedEditIcon,
+  AnimatedTrashIcon,
+} from "@/components/ui/AnimatedIcons";
 
 interface TemplateItem {
   id: string;
@@ -246,7 +250,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
                       href={`/dashboard/templates/${t.id}`}
                       className="flex-1 py-2.5 px-3 bg-parchment-100 hover:bg-parchment-200 text-ink-800 text-xs font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors"
                     >
-                      <Edit3 size={14} aria-hidden="true" /> Studio
+                      <AnimatedEditIcon size={15} /> Studio
                     </Link>
                     <Link
                       href={`/dashboard/generate?templateId=${t.id}`}
@@ -263,7 +267,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
                       className="p-2.5 text-ink-600 hover:text-ink-900 hover:bg-parchment-100 rounded-xl transition-colors disabled:opacity-50"
                       title="Duplicate Template"
                     >
-                      {duplicatingId === t.id ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                      {duplicatingId === t.id ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <AnimatedCopyIcon copied={false} size={15} />}
                     </button>
                     <button
                       type="button"
@@ -341,7 +345,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
                       href={`/dashboard/templates/${t.id}`} 
                       className="flex-1 flex items-center justify-center gap-1.5 py-3 text-xs sm:text-sm font-medium text-ink-700 hover:bg-parchment-50 hover:text-ink-900 transition-colors"
                     >
-                      <Edit3 size={15} aria-hidden="true" /> Edit
+                      <AnimatedEditIcon size={16} /> Edit
                     </Link>
 
                     <Link 
@@ -360,7 +364,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
                       title="Duplicate template"
                       className="px-3.5 py-3 flex items-center justify-center text-ink-600 hover:bg-parchment-50 hover:text-ink-900 transition-colors disabled:opacity-50"
                     >
-                      {duplicatingId === t.id ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                      {duplicatingId === t.id ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <AnimatedCopyIcon copied={false} size={15} />}
                     </button>
 
                     <button
@@ -455,7 +459,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
                 href={`/dashboard/templates/${inspectingTemplate.id}`}
                 className="flex-1 py-2.5 px-4 bg-white hover:bg-parchment-100 border border-espresso-900/15 text-ink-900 text-xs font-semibold rounded-xl text-center flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98]"
               >
-                <Edit3 size={15} aria-hidden="true" /> Edit in Studio
+                <AnimatedEditIcon size={15} /> Edit in Studio
               </Link>
               <Link
                 href={`/dashboard/generate?templateId=${inspectingTemplate.id}`}

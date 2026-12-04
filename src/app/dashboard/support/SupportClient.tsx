@@ -19,7 +19,11 @@ import { Select } from "@/components/ui/Select";
 import { Modal } from "@/components/ui/Modal";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Button } from "@/components/ui/Button";
-import { AnimatedRefreshIcon } from "@/components/ui/AnimatedIcons";
+import {
+  AnimatedExternalLinkIcon,
+  AnimatedRefreshIcon,
+  AnimatedShareIcon,
+} from "@/components/ui/AnimatedIcons";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   SUPPORT_ISSUE_TYPES,
@@ -283,7 +287,7 @@ export default function SupportClient({
             href={`/dashboard/users?search=${encodeURIComponent(ticket.reporterEmail)}`}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-copper-50 hover:bg-copper-100 text-copper-700 border-copper-200 transition-[background-color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
           >
-            <ExternalLink size={12} aria-hidden="true" />
+            <AnimatedExternalLinkIcon size={14} knockoutColor="#FDF5F0" />
             Edit User
           </Link>
         )}
@@ -300,7 +304,7 @@ export default function SupportClient({
                 : "bg-white hover:bg-parchment-100 text-ink-700 border-espresso-900/15"
             }`}
           >
-            <Share2 size={12} aria-hidden="true" />
+            <AnimatedShareIcon size={14} />
             <span>{ticket.sharedWithOrganizer ? "Shared" : "Share"}</span>
           </button>
         )}

@@ -5,7 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { Select } from "@/components/ui/Select";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { IssuePageSkeleton } from "@/components/ui/Skeleton";
-import { AnimatedDownloadIcon } from "@/components/ui/AnimatedIcons";
+import {
+  AnimatedDownloadIcon,
+  AnimatedLoaderIcon,
+  AnimatedUploadIcon,
+} from "@/components/ui/AnimatedIcons";
 import { useToast } from "@/components/ui/ToastProvider";
 import Papa from "papaparse";
 import { 
@@ -952,7 +956,7 @@ function GenerateCertificatesContent() {
                         className="sm:w-1/2 bg-white hover:bg-parchment-100 border border-espresso-900/15 text-ink-800 py-3 rounded-xl text-sm font-semibold flex justify-center items-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] shadow-sm disabled:opacity-50"
                         disabled={singleIssuing}
                       >
-                        {singleIssuing && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
+                        {singleIssuing && <AnimatedLoaderIcon size={18} />}
                         <span>Issue Only</span>
                       </button>
                       <button 
@@ -960,7 +964,7 @@ function GenerateCertificatesContent() {
                         className="sm:w-1/2 bg-copper-600 hover:bg-copper-700 text-white py-3 rounded-xl text-sm font-semibold flex justify-center items-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98] shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                         disabled={singleIssuing}
                       >
-                        {singleIssuing && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
+                        {singleIssuing && <AnimatedLoaderIcon size={18} />}
                         <span>Issue &amp; Download</span>
                       </button>
                     </div>
@@ -1000,7 +1004,7 @@ function GenerateCertificatesContent() {
                           onClick={downloadSampleCsv} 
                           className="group flex items-center gap-1.5 px-3 py-1.5 bg-white border border-espresso-900/15 text-ink-800 hover:bg-parchment-100 rounded-xl text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm whitespace-nowrap"
                         >
-                          <AnimatedDownloadIcon size={13} /> Sample CSV
+                          <AnimatedDownloadIcon size={14} knockoutColor="#FFFFFF" /> Sample CSV
                         </button>
                         <button 
                           type="button" 
@@ -1008,7 +1012,7 @@ function GenerateCertificatesContent() {
                           onClick={downloadSampleJson} 
                           className="group flex items-center gap-1.5 px-3 py-1.5 bg-white border border-espresso-900/15 text-ink-800 hover:bg-parchment-100 rounded-xl text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm whitespace-nowrap"
                         >
-                          <AnimatedDownloadIcon size={13} /> Sample JSON
+                          <AnimatedDownloadIcon size={14} knockoutColor="#FFFFFF" /> Sample JSON
                         </button>
                       </div>
                     </div>
@@ -1055,6 +1059,7 @@ function GenerateCertificatesContent() {
 
                     <div 
                       role="button"
+                      data-ua-trigger
                       tabIndex={0}
                       aria-label="Upload CSV or JSON roster file"
                       onKeyDown={(e) => {
@@ -1070,7 +1075,7 @@ function GenerateCertificatesContent() {
                       onDrop={handleDrop}
                     >
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3.5 transition-colors ${isDragging ? "bg-copper-600 text-white shadow-md" : "bg-copper-50 border border-copper-100 text-copper-700"}`}>
-                        <Upload size={20} aria-hidden="true" />
+                        <AnimatedUploadIcon size={24} knockoutColor={isDragging ? "#B55228" : "#FDF5F0"} />
                       </div>
                       <h4 className="text-base font-bold text-ink-900 mb-1.5">
                         {isDragging ? "Drop CSV or JSON Here" : "Click or Drag CSV / JSON to upload"}

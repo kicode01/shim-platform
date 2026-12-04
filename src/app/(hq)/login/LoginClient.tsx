@@ -5,8 +5,8 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { LogIn, Mail, Key, ShieldAlert, ArrowLeft, Loader2, Award, Check } from "lucide-react";
-import { AnimatedEyeIcon } from "@/components/ui/AnimatedIcons";
+import { Mail, Key, ShieldAlert, ArrowLeft, Award, Check } from "lucide-react";
+import { AnimatedEyeIcon, AnimatedLoaderIcon, AnimatedLogInIcon } from "@/components/ui/AnimatedIcons";
 import {
   getHostSurface,
   getTargetSurfaceForRole,
@@ -328,7 +328,7 @@ export default function LoginPage() {
                 </div>
 
                 <button type="submit" className={SUBMIT} disabled={loading}>
-                  {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
+                  {loading ? <AnimatedLoaderIcon size={18} /> : <AnimatedLogInIcon size={18} knockoutColor="#B55228" />}
                   <span>{loading ? "Signing in…" : "Sign In"}</span>
                 </button>
               </form>

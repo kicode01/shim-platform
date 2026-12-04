@@ -21,6 +21,7 @@ import { Modal } from "@/components/ui/Modal";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SpringSwitch, AnimatedCheckbox } from "@/components/ui/SpringSwitch";
 import { Button } from "@/components/ui/Button";
+import { AnimatedEditIcon } from "@/components/ui/AnimatedIcons";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { CERTIFICATE_ROLES } from "@/lib/roles";
@@ -603,7 +604,7 @@ export default function UsersClient({
                             onClick={() => openEditModal(u)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink-800 bg-parchment-100 hover:bg-parchment-200 border border-espresso-900/15 transition-colors whitespace-nowrap"
                           >
-                            <Pencil size={12} aria-hidden="true" />
+                            <AnimatedEditIcon size={14} />
                             Manage
                           </button>
                         </td>
@@ -651,7 +652,7 @@ export default function UsersClient({
                         onClick={() => openEditModal(u)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink-800 bg-white hover:bg-parchment-100 border border-espresso-900/15 transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm"
                       >
-                        <Pencil size={12} aria-hidden="true" />
+                        <AnimatedEditIcon size={14} />
                         Manage
                       </button>
                     </div>

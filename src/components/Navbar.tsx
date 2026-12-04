@@ -12,13 +12,8 @@ import ProfileEditModal, {
   type EditableProfileData,
 } from "@/components/ProfileEditModal";
 import { PROFILE_SYNC_EVENT, PROFILE_SYNC_STORAGE_KEY } from "@/lib/profile";
-import { 
-  LogOut,
-  SlidersHorizontal,
-  ArrowRight,
-  Award,
-  User
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { AnimatedLogOutIcon, AnimatedSettingsIcon } from "@/components/ui/AnimatedIcons";
 
 export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
   const pathname = usePathname();
@@ -292,7 +287,7 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
                 className="w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-ink-700 hover:bg-parchment-100 hover:text-ink-900 transition-colors cursor-pointer disabled:opacity-60"
               >
                 <span className="flex items-center gap-2.5">
-                  <SlidersHorizontal size={14} className="shrink-0 text-copper-700" aria-hidden="true" />
+                  <AnimatedSettingsIcon size={16} className="shrink-0 text-copper-700" />
                   <span>Edit profile</span>
                 </span>
                 <span className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-copper-50 text-copper-700 border border-copper-200">
@@ -308,7 +303,7 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
               onClick={() => performSignOut()}
               className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium text-red-700 hover:bg-red-50 transition-colors cursor-pointer disabled:opacity-60"
             >
-              <LogOut size={14} className="shrink-0" aria-hidden="true" />
+              <AnimatedLogOutIcon size={16} knockoutColor="#FFFFFF" className="shrink-0" />
               <span>
                 {signingOut ? "Signing out..." : "Sign out"}
               </span>
@@ -378,7 +373,7 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
           Confirm
         </span>
       ) : (
-        <LogOut size={16} strokeWidth={2} />
+        <AnimatedLogOutIcon size={18} knockoutColor="#120E0C" />
       )}
     </button>
   );

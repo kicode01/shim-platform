@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Maximize2, Minimize2, ArrowLeft, WifiOff } from "lucide-react";
+import { ArrowLeft, WifiOff } from "lucide-react";
 import Link from "next/link";
-import { AnimatedCopyIcon } from "@/components/ui/AnimatedIcons";
+import { AnimatedCopyIcon, AnimatedFullscreenIcon } from "@/components/ui/AnimatedIcons";
 
 interface KioskClientProps {
   eventId: string;
@@ -148,11 +148,7 @@ export default function KioskClient({ eventId, eventName, initialCount }: KioskC
             aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-xs font-semibold text-white transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
           >
-            {isFullscreen ? (
-              <Minimize2 size={14} aria-hidden="true" />
-            ) : (
-              <Maximize2 size={14} aria-hidden="true" />
-            )}
+            <AnimatedFullscreenIcon isFullscreen={isFullscreen} size={16} />
             <span className="hidden sm:inline">{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
           </button>
         </div>

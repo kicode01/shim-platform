@@ -1,7 +1,7 @@
 "use client";
 
 import React, { forwardRef } from "react";
-import { Loader2 } from "lucide-react";
+import { AnimatedLoaderIcon } from "@/components/ui/AnimatedIcons";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "dark" | "danger" | "subtle";
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
@@ -74,7 +74,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ].join(" ")}
       {...props}
     >
-      {loading && <Loader2 size={size === "sm" ? 13 : 15} className="animate-spin shrink-0" aria-hidden="true" />}
+      {loading && <AnimatedLoaderIcon size={size === "sm" ? 15 : 17} />}
       {children}
     </button>
   );

@@ -26,6 +26,8 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import {
   AnimatedCopyIcon,
+  AnimatedExternalLinkIcon,
+  AnimatedLoaderIcon,
   AnimatedTrashIcon,
   AnimatedSendIcon,
   AnimatedRefreshIcon,
@@ -583,7 +585,7 @@ export default function CredentialsClient({
         <div className="flex-1 flex flex-col min-h-0">
           {isTabLoading ? (
             <div className="flex flex-col items-center justify-center h-full p-12 text-center">
-              <Loader2 className="h-8 w-8 text-copper-600 animate-spin mb-3" aria-hidden="true" />
+              <AnimatedLoaderIcon size={34} className="text-copper-600 mb-3" />
               <p className="text-sm text-ink-600 font-medium">Loading credentials…</p>
             </div>
           ) : certificates.length === 0 ? (
@@ -660,7 +662,7 @@ export default function CredentialsClient({
                                   className="w-7 h-7 rounded-lg text-ink-400 hover:text-copper-600 hover:bg-copper-50 transition-colors flex items-center justify-center"
                                   title="Open public view"
                                 >
-                                  <ExternalLink size={14} aria-hidden="true" />
+                                  <AnimatedExternalLinkIcon size={15} knockoutColor="#FFFFFF" />
                                 </Link>
                                 {cert.recipientEmail && (
                                   <button
@@ -672,7 +674,7 @@ export default function CredentialsClient({
                                     className="group/send w-7 h-7 rounded-lg text-ink-400 hover:text-ink-900 hover:bg-parchment-100 transition-colors flex items-center justify-center disabled:opacity-50"
                                     title="Resend certificate email"
                                   >
-                                    <AnimatedSendIcon sending={resendingId === cert.id} size={14} />
+                                    <AnimatedSendIcon sending={resendingId === cert.id} size={14} knockoutColor="#FFFFFF" />
                                   </button>
                                 )}
                             </div>
@@ -797,7 +799,7 @@ export default function CredentialsClient({
               <div className="lg:hidden flex-1 overflow-y-auto overflow-x-hidden bg-white">
                 {isTabLoading ? (
                   <div className="flex flex-col items-center justify-center h-full py-20">
-                    <Loader2 className="h-8 w-8 text-copper-600 animate-spin mb-4" aria-hidden="true" />
+                    <AnimatedLoaderIcon size={34} className="text-copper-600 mb-3" />
                     <p className="text-ink-600 font-medium">Loading credentials…</p>
                   </div>
                 ) : (
@@ -873,7 +875,7 @@ export default function CredentialsClient({
                                 className="mob-card-action w-11 h-11 rounded-xl text-ink-600 hover:text-ink-900 hover:bg-parchment-100 transition-colors flex items-center justify-center shrink-0 disabled:opacity-50"
                                 title="Resend certificate email"
                               >
-                                <AnimatedSendIcon sending={resendingId === cert.id} size={16} />
+                                <AnimatedSendIcon sending={resendingId === cert.id} size={16} knockoutColor="#FFFFFF" />
                               </button>
                             )}
                             <div className="flex-1 min-w-[8px]" />

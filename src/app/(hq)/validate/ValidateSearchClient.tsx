@@ -14,7 +14,14 @@ import {
 import { useToast } from "@/components/ui/ToastProvider";
 import { Modal } from "@/components/ui/Modal";
 import { SpringSwitch } from "@/components/ui/SpringSwitch";
-import { AnimatedCopyIcon, AnimatedDownloadIcon } from "@/components/ui/AnimatedIcons";
+import {
+  AnimatedCameraIcon,
+  AnimatedCopyIcon,
+  AnimatedDownloadIcon,
+  AnimatedLoaderIcon,
+  AnimatedPrinterIcon,
+  AnimatedUploadIcon,
+} from "@/components/ui/AnimatedIcons";
 import jsQR from "jsqr";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import CertificateView from "@/components/CertificateView";
@@ -812,11 +819,8 @@ export default function ValidateSearchClient() {
               className="flex-1 flex flex-col justify-center items-center w-full"
             >
               <div className="flex flex-col items-center gap-5">
-                <div className="relative">
-                  <div className="w-16 h-16 rounded-full border-[3px] border-white/10 border-t-copper-500 animate-spin" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <ShieldCheck size={20} className="text-copper-400 animate-pulse" aria-hidden="true" />
-                  </div>
+                <div className="w-16 h-16 rounded-2xl bg-espresso-900/90 border border-white/10 flex items-center justify-center text-copper-400 shadow-xl">
+                  <AnimatedLoaderIcon size={36} />
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
                   <h2 className="text-xl font-bold tracking-tight text-parchment-50">Verifying Credential</h2>
@@ -874,20 +878,20 @@ export default function ValidateSearchClient() {
                         data-compact
                         onClick={openCameraModal}
                         aria-label="Scan QR or document with camera"
-                        className="flex items-center justify-center px-3 sm:px-3.5 h-full hover:bg-white/[0.06] transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-copper-400"
+                        className="flex items-center justify-center px-3 sm:px-3.5 h-full hover:bg-white/[0.06] transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-copper-400 text-parchment-200/75 hover:text-white"
                         title="Scan with Camera"
                       >
-                        <Camera size={18} className="text-parchment-200/75 group-hover:text-white transition-colors" aria-hidden="true" />
+                        <AnimatedCameraIcon size={20} knockoutColor="#1C1613" />
                       </button>
                       <button
                         type="button"
                         data-compact
                         onClick={() => fileInputRef.current?.click()}
                         aria-label="Upload certificate PDF or image"
-                        className="flex items-center justify-center px-3 sm:px-3.5 h-full hover:bg-white/[0.06] transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-copper-400"
+                        className="flex items-center justify-center px-3 sm:px-3.5 h-full hover:bg-white/[0.06] transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-copper-400 text-parchment-200/75 hover:text-white"
                         title="Upload Certificate (Image or PDF)"
                       >
-                        <Upload size={18} className="text-parchment-200/75 group-hover:text-white transition-colors" aria-hidden="true" />
+                        <AnimatedUploadIcon size={20} knockoutColor="#1C1613" />
                       </button>
                       <button
                         type="submit"
@@ -1060,7 +1064,7 @@ export default function ValidateSearchClient() {
                       disabled={downloading} 
                       className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 disabled:opacity-50 shadow-sm"
                     >
-                      <AnimatedDownloadIcon loading={downloading} size={14} />
+                      <AnimatedDownloadIcon loading={downloading} size={15} knockoutColor="#B55228" />
                       <span>{downloading ? "PDF…" : "Download"}</span>
                     </button>
                     <button 
@@ -1068,7 +1072,7 @@ export default function ValidateSearchClient() {
                       onClick={handlePrint} 
                       className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/15 text-parchment-100 text-xs font-semibold flex items-center justify-center gap-1.5 border border-white/15 active:scale-[0.97] transition-[background-color,transform] duration-150 shadow-sm"
                     >
-                      <Printer size={14} aria-hidden="true" />
+                      <AnimatedPrinterIcon size={16} knockoutColor="#221C19" />
                       <span>Print</span>
                     </button>
                     <button 
@@ -1076,7 +1080,7 @@ export default function ValidateSearchClient() {
                       onClick={handleCopy} 
                       className="flex-1 min-h-[44px] px-3 py-2.5 rounded-xl bg-white/[0.07] hover:bg-white/15 text-parchment-100 text-xs font-semibold flex items-center justify-center gap-1.5 border border-white/15 active:scale-[0.97] transition-[background-color,transform] duration-150 shadow-sm"
                     >
-                      <AnimatedCopyIcon copied={copied} size={14} className={copied ? "text-emerald-400" : ""} />
+                      <AnimatedCopyIcon copied={copied} size={15} className={copied ? "text-emerald-400" : ""} />
                       <span>{copied ? "Copied" : "Share"}</span>
                     </button>
                   </div>
@@ -1089,7 +1093,7 @@ export default function ValidateSearchClient() {
                       disabled={downloading}
                       className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-copper-600 hover:bg-copper-500 text-white text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                     >
-                      <AnimatedDownloadIcon loading={downloading} size={14} />
+                      <AnimatedDownloadIcon loading={downloading} size={15} knockoutColor="#B55228" />
                       <span>{downloading ? "Generating PDF…" : "Download PDF"}</span>
                     </button>
                     <button
@@ -1097,7 +1101,7 @@ export default function ValidateSearchClient() {
                       onClick={handlePrint}
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.07] hover:bg-white/15 text-parchment-100 border border-white/15 text-xs font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper-400"
                     >
-                      <Printer size={14} aria-hidden="true" />
+                      <AnimatedPrinterIcon size={16} knockoutColor="#221C19" />
                       <span>Print</span>
                     </button>
                     <button

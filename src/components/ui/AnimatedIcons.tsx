@@ -1,374 +1,676 @@
 "use client";
 
 import React from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { EASE_OUT, SPRING_SNAPPY } from "@/lib/motion";
+import { UseAnimIcon } from "@/components/ui/UseAnimIcon";
+import activityAnim from "react-useanimations/lib/activity";
+import alertTriangleAnim from "react-useanimations/lib/alertTriangle";
+import awardAnim from "react-useanimations/lib/award";
+import bookOpenAnim from "react-useanimations/lib/bookOpen";
+import calendarAnim from "react-useanimations/lib/calendar";
+import cameraAnim from "react-useanimations/lib/camera";
+import checkBoxAnim from "react-useanimations/lib/checkBox";
+import checkCircleAnim from "react-useanimations/lib/checkCircle";
+import checkmarkAnim from "react-useanimations/lib/checkmark";
+import copyAnim from "react-useanimations/lib/copy";
+import downloadAnim from "react-useanimations/lib/download";
+import editAnim from "react-useanimations/lib/edit";
+import externalLinkAnim from "react-useanimations/lib/externalLink";
+import fileTextAnim from "react-useanimations/lib/fileText";
+import layoutAnim from "react-useanimations/lib/layout";
+import lifeBuoyAnim from "react-useanimations/lib/lifeBuoy";
+import loading2Anim from "react-useanimations/lib/loading2";
+import lockAnim from "react-useanimations/lib/lock";
+import logInAnim from "react-useanimations/lib/logIn";
+import logOutAnim from "react-useanimations/lib/logOut";
+import maximizeMinimize2Anim from "react-useanimations/lib/maximizeMinimize2";
+import playPauseAnim from "react-useanimations/lib/playPause";
+import printerAnim from "react-useanimations/lib/printer";
+import refresh2Anim from "react-useanimations/lib/refresh2";
+import saveAnim from "react-useanimations/lib/save";
+import searchToXAnim from "react-useanimations/lib/searchToX";
+import sendAnim from "react-useanimations/lib/send";
+import settingsAnim from "react-useanimations/lib/settings";
+import shareAnim from "react-useanimations/lib/share";
+import shieldAnim from "react-useanimations/lib/shield";
+import trash2Anim from "react-useanimations/lib/trash2";
+import uploadCloudAnim from "react-useanimations/lib/uploadCloud";
+import userPlusAnim from "react-useanimations/lib/userPlus";
+import usersAnim from "react-useanimations/lib/users";
+import visibility2Anim from "react-useanimations/lib/visibility2";
 
 /**
- * Pure-SVG 60fps micro-animated icon suite inspired by useanimations.com.
- * Inherits `currentColor`, adds zero Lottie bundle weight, and honors
- * `prefers-reduced-motion` via globals.css.
+ * Site-wide micro-animated icon library powered by official `react-useanimations`.
+ * Automatically inherits `currentColor`, triggers on parent button/link hover,
+ * pauses offscreen loops via IntersectionObserver, and obeys `prefers-reduced-motion`.
  */
+
+type BaseIconProps = {
+  size?: number;
+  className?: string;
+  knockoutColor?: string;
+};
 
 export function AnimatedCopyIcon({
   copied,
-  size = 15,
+  size = 16,
   className = "",
-}: {
-  copied: boolean;
-  size?: number;
-  className?: string;
-}) {
+  knockoutColor,
+}: BaseIconProps & { copied: boolean }) {
+  if (copied) {
+    return (
+      <UseAnimIcon
+        key="ua-copied"
+        animation={checkmarkAnim}
+        size={size + 2}
+        interaction="loop"
+        loop={false}
+        autoplay
+        speed={1.3}
+        className={`text-emerald-600 ${className}`}
+        knockoutColor={knockoutColor}
+        triggerOnParentHover={false}
+      />
+    );
+  }
   return (
-    <span
-      className={`relative inline-flex items-center justify-center ${className}`}
-      style={{ width: size, height: size }}
-      aria-hidden="true"
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        {copied ? (
-          <motion.svg
-            key="check"
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            initial={{ scale: 0.75, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.75, opacity: 0 }}
-            transition={{ duration: 0.16, ease: EASE_OUT }}
-            className="text-emerald-600"
-          >
-            <motion.path
-              d="M4.5 12.75l5.25 5.25L19.5 6.75"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.22, ease: EASE_OUT }}
-            />
-          </motion.svg>
-        ) : (
-          <motion.svg
-            key="copy"
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            initial={{ scale: 0.85, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.85, opacity: 0 }}
-            transition={{ duration: 0.14, ease: EASE_OUT }}
-          >
-            <rect
-              x="9"
-              y="9"
-              width="12"
-              height="12"
-              rx="2.2"
-              stroke="currentColor"
-              strokeWidth="2"
-            />
-            <path
-              d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </motion.svg>
-        )}
-      </AnimatePresence>
-    </span>
+    <UseAnimIcon
+      key="ua-copy"
+      animation={copyAnim}
+      size={size + 2}
+      interaction="hover"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
   );
 }
 
 export function AnimatedEyeIcon({
   visible,
-  size = 16,
+  size = 18,
   className = "",
-}: {
-  visible: boolean;
-  size?: number;
-  className?: string;
-}) {
+  knockoutColor = "#F8F5F1",
+}: BaseIconProps & { visible: boolean }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
+    <UseAnimIcon
+      animation={visibility2Anim}
+      size={size + 2}
+      interaction="click-toggle"
+      active={visible}
+      speed={1.4}
       className={className}
-      aria-hidden="true"
-    >
-      <path
-        d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0Z"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <motion.circle
-        cx="12"
-        cy="12"
-        r="3"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        animate={{ scale: visible ? 1 : 0.82, opacity: visible ? 1 : 0.55 }}
-        transition={{ duration: 0.16, ease: EASE_OUT }}
-      />
-      <motion.line
-        x1="3.5"
-        y1="3.5"
-        x2="20.5"
-        y2="20.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        initial={false}
-        animate={{
-          pathLength: visible ? 0 : 1,
-          opacity: visible ? 0 : 1,
-        }}
-        transition={{ duration: 0.2, ease: EASE_OUT }}
-      />
-    </svg>
+      knockoutColor={knockoutColor}
+      triggerOnParentHover={false}
+    />
   );
 }
 
 export function AnimatedTrashIcon({
-  size = 15,
+  size = 16,
   className = "",
-}: {
-  size?: number;
-  className?: string;
-}) {
+}: BaseIconProps) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      className={`overflow-visible ${className}`}
-      aria-hidden="true"
-    >
-      {/* Lid lifts subtly when parent `.group` is hovered */}
-      <g className="origin-[6px_6px] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-rotate-[14deg] group-hover:-translate-y-[1.5px]">
-        <path
-          d="M3 6h18"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-      <path
-        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M10 11v6M14 11v6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
+    <UseAnimIcon
+      animation={trash2Anim}
+      size={size + 2}
+      interaction="hover"
+      speed={1.2}
+      className={className}
+    />
   );
 }
 
 export function AnimatedDownloadIcon({
-  size = 15,
+  size = 16,
   loading = false,
   className = "",
-}: {
-  size?: number;
-  loading?: boolean;
-  className?: string;
-}) {
+  knockoutColor,
+}: BaseIconProps & { loading?: boolean }) {
   if (loading) {
     return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        className={`animate-spin ${className}`}
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.4" />
-        <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
+      <UseAnimIcon
+        animation={loading2Anim}
+        size={size + 2}
+        interaction="loop"
+        loop
+        autoplay
+        speed={1.2}
+        className={className}
+        triggerOnParentHover={false}
+      />
     );
   }
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      className={`overflow-visible ${className}`}
-      aria-hidden="true"
-    >
-      <g className="transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-[2px]">
-        <path
-          d="M12 3v12"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <path
-          d="m7 10 5 5 5-5"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-      <path
-        d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <UseAnimIcon
+      animation={downloadAnim}
+      size={size + 2}
+      interaction="hover-replay"
+      speed={1.25}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
   );
 }
 
 export function AnimatedSendIcon({
-  size = 15,
+  size = 16,
   sending = false,
   className = "",
-}: {
-  size?: number;
-  sending?: boolean;
-  className?: string;
-}) {
+  knockoutColor,
+}: BaseIconProps & { sending?: boolean }) {
   if (sending) {
     return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        className={`animate-spin ${className}`}
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.4" />
-        <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
+      <UseAnimIcon
+        animation={loading2Anim}
+        size={size + 2}
+        interaction="loop"
+        loop
+        autoplay
+        speed={1.2}
+        className={className}
+        triggerOnParentHover={false}
+      />
     );
   }
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      className={`overflow-visible transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px] ${className}`}
-      aria-hidden="true"
-    >
-      <path
-        d="M22 2 11 13"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="m22 2-7 20-4-9-9-4 20-7Z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <UseAnimIcon
+      animation={sendAnim}
+      size={size + 2}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
   );
 }
 
 export function AnimatedRefreshIcon({
-  size = 15,
+  size = 16,
+  spinning = false,
   className = "",
-}: {
-  size?: number;
-  className?: string;
-}) {
+}: BaseIconProps & { spinning?: boolean }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      className={`transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-rotate-90 ${className}`}
-      aria-hidden="true"
-    >
-      <path
-        d="M3 12a9 9 0 1 0 3-6.7L3 8"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M3 3v5h5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <UseAnimIcon
+      animation={refresh2Anim}
+      size={size + 2}
+      interaction={spinning ? "loop" : "hover-replay"}
+      loop={spinning}
+      autoplay={spinning}
+      speed={1.25}
+      className={className}
+    />
   );
 }
 
 export function AnimatedCheckBadge({
-  size = 24,
+  size = 36,
   className = "",
-}: {
-  size?: number;
-  className?: string;
-}) {
+}: BaseIconProps) {
   return (
-    <motion.svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      initial={{ scale: 0.78, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={SPRING_SNAPPY}
+    <UseAnimIcon
+      animation={checkCircleAnim}
+      size={size}
+      interaction="loop"
+      loop={false}
+      autoplay
+      speed={1.1}
       className={className}
-      aria-hidden="true"
-    >
-      <motion.circle
-        cx="12"
-        cy="12"
-        r="9.5"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.35, ease: EASE_OUT }}
-      />
-      <motion.path
-        d="M8 12.4l2.7 2.7 5.6-5.8"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.25, delay: 0.18, ease: EASE_OUT }}
-      />
-    </motion.svg>
+      triggerOnParentHover={false}
+    />
+  );
+}
+
+export function AnimatedLoaderIcon({
+  size = 18,
+  className = "",
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={loading2Anim}
+      size={size}
+      interaction="loop"
+      loop
+      autoplay
+      speed={1.15}
+      className={className}
+      triggerOnParentHover={false}
+    />
+  );
+}
+
+export function AnimatedHelpIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={lifeBuoyAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedAlertIcon({
+  size = 20,
+  className = "",
+  loop = true,
+}: BaseIconProps & { loop?: boolean }) {
+  return (
+    <UseAnimIcon
+      animation={alertTriangleAnim}
+      size={size}
+      interaction={loop ? "loop" : "hover-replay"}
+      loop={loop}
+      autoplay={loop}
+      speed={0.9}
+      className={className}
+      triggerOnParentHover={!loop}
+    />
+  );
+}
+
+export function AnimatedPlayPauseIcon({
+  paused,
+  size = 16,
+  className = "",
+}: BaseIconProps & { paused: boolean }) {
+  return (
+    <UseAnimIcon
+      animation={playPauseAnim}
+      size={size}
+      interaction="click-toggle"
+      active={paused}
+      speed={1.5}
+      className={className}
+      triggerOnParentHover={false}
+    />
+  );
+}
+
+export function AnimatedFullscreenIcon({
+  isFullscreen,
+  size = 16,
+  className = "",
+}: BaseIconProps & { isFullscreen: boolean }) {
+  return (
+    <UseAnimIcon
+      animation={maximizeMinimize2Anim}
+      size={size}
+      interaction="click-toggle"
+      active={isFullscreen}
+      speed={1.4}
+      className={className}
+      triggerOnParentHover={false}
+    />
+  );
+}
+
+export function AnimatedUploadIcon({
+  size = 20,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={uploadCloudAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.15}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedSettingsIcon({
+  size = 18,
+  className = "",
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={settingsAnim}
+      size={size}
+      interaction="hover"
+      speed={1.15}
+      className={className}
+    />
+  );
+}
+
+export function AnimatedCalendarIcon({
+  size = 18,
+  className = "",
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={calendarAnim}
+      size={size}
+      interaction="hover"
+      speed={1.2}
+      className={className}
+    />
+  );
+}
+
+export function AnimatedUsersIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={usersAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedBookIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={bookOpenAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedActivityIcon({
+  size = 18,
+  className = "",
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={activityAnim}
+      size={size}
+      interaction="hover-loop"
+      speed={1.1}
+      className={className}
+    />
+  );
+}
+
+export function AnimatedLayoutIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={layoutAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedAwardIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={awardAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedFileTextIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={fileTextAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedShieldIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={shieldAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedLogOutIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={logOutAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedLogInIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={logInAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedUserPlusIcon({
+  size = 18,
+  className = "",
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={userPlusAnim}
+      size={size}
+      interaction="hover"
+      speed={1.2}
+      className={className}
+    />
+  );
+}
+
+export function AnimatedSaveIcon({
+  size = 17,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={saveAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedPrinterIcon({
+  size = 16,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={printerAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedEditIcon({
+  size = 16,
+  className = "",
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={editAnim}
+      size={size}
+      interaction="hover"
+      speed={1.2}
+      className={className}
+    />
+  );
+}
+
+export function AnimatedCameraIcon({
+  size = 18,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={cameraAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedShareIcon({
+  size = 15,
+  className = "",
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={shareAnim}
+      size={size}
+      interaction="hover"
+      speed={1.2}
+      className={className}
+    />
+  );
+}
+
+export function AnimatedExternalLinkIcon({
+  size = 15,
+  className = "",
+  knockoutColor,
+}: BaseIconProps) {
+  return (
+    <UseAnimIcon
+      animation={externalLinkAnim}
+      size={size}
+      interaction="hover-replay"
+      speed={1.2}
+      className={className}
+      knockoutColor={knockoutColor}
+    />
+  );
+}
+
+export function AnimatedLockIcon({
+  locked,
+  size = 15,
+  className = "",
+}: BaseIconProps & { locked: boolean }) {
+  return (
+    <UseAnimIcon
+      animation={lockAnim}
+      size={size}
+      interaction="click-toggle"
+      active={locked}
+      speed={1.35}
+      className={className}
+      triggerOnParentHover={false}
+    />
+  );
+}
+
+export function AnimatedSearchToXIcon({
+  active,
+  size = 18,
+  className = "",
+}: BaseIconProps & { active: boolean }) {
+  return (
+    <UseAnimIcon
+      animation={searchToXAnim}
+      size={size}
+      interaction="click-toggle"
+      active={active}
+      speed={1.5}
+      className={className}
+      triggerOnParentHover={false}
+    />
+  );
+}
+
+export function AnimatedCheckBoxIcon({
+  checked,
+  size = 20,
+  className = "",
+}: BaseIconProps & { checked: boolean }) {
+  return (
+    <UseAnimIcon
+      animation={checkBoxAnim}
+      size={size}
+      interaction="click-toggle"
+      active={checked}
+      speed={1.5}
+      className={className}
+      triggerOnParentHover={false}
+    />
   );
 }

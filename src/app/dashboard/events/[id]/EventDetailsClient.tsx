@@ -6,7 +6,12 @@ import { useRouter } from "next/navigation";
 import { Select } from "@/components/ui/Select";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Button } from "@/components/ui/Button";
-import { AnimatedTrashIcon, AnimatedDownloadIcon } from "@/components/ui/AnimatedIcons";
+import {
+  AnimatedDownloadIcon,
+  AnimatedSaveIcon,
+  AnimatedSettingsIcon,
+  AnimatedTrashIcon,
+} from "@/components/ui/AnimatedIcons";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
@@ -378,7 +383,7 @@ export default function EventDetailsClient({
             disabled={attendances.length === 0}
             className="group h-9 sm:h-10 px-3 sm:px-4 bg-white border border-espresso-900/15 text-ink-800 hover:bg-parchment-100 text-xs sm:text-sm font-semibold rounded-xl transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <AnimatedDownloadIcon size={15} />
+            <AnimatedDownloadIcon size={15} knockoutColor="#FFFFFF" />
             <span className="hidden sm:inline">Export CSV</span>
           </button>
         </div>
@@ -714,7 +719,7 @@ export default function EventDetailsClient({
         >
           <div className="p-4 border-b border-espresso-900/10 bg-parchment-50 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <Settings2 size={17} className="text-copper-700" aria-hidden="true" />
+              <AnimatedSettingsIcon size={18} className="text-copper-700" />
               <h2 className="text-sm font-semibold text-ink-900">Configuration</h2>
             </div>
             <button
@@ -838,7 +843,7 @@ export default function EventDetailsClient({
                 </>
               ) : (
                 <>
-                  <Save size={15} aria-hidden="true" />
+                  <AnimatedSaveIcon size={16} knockoutColor="#B55228" />
                   <span>{isDirty ? "Save Changes" : "No Unsaved Changes"}</span>
                 </>
               )}

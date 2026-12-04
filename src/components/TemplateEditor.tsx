@@ -16,6 +16,11 @@ import { PRESETS } from "@/lib/presets";
 import { validateMeaningfulTitle, validateTemplateDesignContent } from "@/lib/validation";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { SPRING_SNAPPY } from "@/lib/motion";
+import {
+  AnimatedLoaderIcon,
+  AnimatedRefreshIcon,
+  AnimatedSaveIcon,
+} from "@/components/ui/AnimatedIcons";
 
 interface TemplateEditorProps {
   initialId?: string;
@@ -2518,11 +2523,11 @@ const duplicateElement = (id?: string) => {
             className="bg-copper-600 hover:bg-copper-500 active:scale-[0.97] text-white font-semibold text-xs px-3 sm:px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-[background-color,transform] duration-150 ml-1 shrink-0"
           >
             {saving ? (
-              <Loader2 size={13} className="animate-spin text-white" />
+              <AnimatedLoaderIcon size={15} />
             ) : savedSuccess ? (
               <CheckCircle2 size={13} className="text-emerald-200" />
             ) : (
-              <Save size={13} />
+              <AnimatedSaveIcon size={15} knockoutColor="#B55228" />
             )}
             <span>{savedSuccess ? "Saved" : isEdit ? "Save" : "Create"}</span>
           </button>
@@ -2614,7 +2619,7 @@ const duplicateElement = (id?: string) => {
                 </motion.span>
               ) : (
                 <motion.div key="reset" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.15 }} className="flex items-center">
-                  <RotateCcw size={16} />
+                  <AnimatedRefreshIcon size={16} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -2625,7 +2630,7 @@ const duplicateElement = (id?: string) => {
             className="btn-primary font-semibold flex-1 sm:flex-initial sm:min-w-[120px] justify-center text-xs sm:text-sm py-2 px-4 h-[38px]"
             disabled={saving}
           >
-            {saving ? <><Loader2 size={15} className="animate-spin mr-1.5" /> Saving…</> : savedSuccess ? <><CheckCircle2 size={15} className="mr-1.5" /> Saved</> : <><Save size={15} className="mr-1.5" /> {isEdit ? "Save" : "Create"}</>}
+            {saving ? <><AnimatedLoaderIcon size={16} className="mr-1" /> Saving…</> : savedSuccess ? <><CheckCircle2 size={15} className="mr-1.5" /> Saved</> : <><AnimatedSaveIcon size={16} knockoutColor="#B55228" className="mr-1" /> {isEdit ? "Save" : "Create"}</>}
           </button>
         </div>
       </div>

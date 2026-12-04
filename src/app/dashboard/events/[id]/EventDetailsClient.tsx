@@ -8,7 +8,9 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Button } from "@/components/ui/Button";
 import {
   AnimatedDownloadIcon,
+  AnimatedRefreshIcon,
   AnimatedSaveIcon,
+  AnimatedSendIcon,
   AnimatedSettingsIcon,
   AnimatedTrashIcon,
 } from "@/components/ui/AnimatedIcons";
@@ -16,18 +18,15 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   ArrowLeft,
+  Ban,
   CheckCircle2,
-  CircleDashed,
   Users,
   Search,
   X,
   Settings2,
-  Save,
   Loader2,
   LayoutTemplate,
-  ShieldAlert,
   QrCode,
-  Mail,
   Sparkles,
 } from "lucide-react";
 
@@ -324,6 +323,113 @@ export default function EventDetailsClient({
     }
   };
 
+  const renderStatusBadge = (att: AttendeeItem) => {
+    if (!att.hasCertificate) {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-ink-600 bg-parchment-100 border border-espresso-900/15 shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-ink-400 shrink-0" />
+          <span>Pending</span>
+        </span>
+      );
+    }
+    if (att.certificateStatus === "revoked") {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-red-700 bg-red-50 border border-red-200/80 shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+          <span>Revoked</span>
+        </span>
+      );
+    }
+    if (att.certificateStatus === "expired") {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-orange-700 bg-orange-50 border border-orange-200/80 shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
+          <span>Expired</span>
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-emerald-800 bg-emerald-50 border border-emerald-200/80 shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.45)] shrink-0" />
+        <span>Issued</span>
+      </span>
+    );
+  };
+
+  const renderAttendeeActions = (att: AttendeeItem) => {
+    if (!att.hasCertificate) {
+      const isIssuing = issuingId === att.id;
+      return (
+        <button
+          type="button"
+          data-compact
+          onClick={() => handleIssueCertificate(att)}
+          disabled={isIssuing}
+          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11px] font-semibold bg-copper-600 hover:bg-copper-700 text-white border border-copper-700/20 shadow-sm transition-[background-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50 whitespace-nowrap shrink-0"
+          title="Issue credential now"
+        >
+          {isIssuing ? (
+            <Loader2 size={12} className="animate-spin shrink-0" aria-hidden="true" />
+          ) : (
+            <Sparkles size={12} className="shrink-0" aria-hidden="true" />
+          )}
+          <span>{isIssuing ? "Issuing…" : "Issue Now"}</span>
+        </button>
+      );
+    }
+
+    if (att.certificateStatus === "revoked") {
+      const isRestoring = revokingId === att.certificateId;
+      return (
+        <button
+          type="button"
+          data-compact
+          onClick={() => executeToggleRevoke(att)}
+          disabled={isRestoring}
+          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition-[background-color,color,transform] duration-150 active:scale-[0.97] disabled:opacity-50 whitespace-nowrap shrink-0"
+          title="Restore credential validity"
+        >
+          <AnimatedRefreshIcon spinning={isRestoring} size={13} />
+          <span>{isRestoring ? "Restoring…" : "Restore"}</span>
+        </button>
+      );
+    }
+
+    const isResending = resendingId === att.certificateId;
+    const isRevoking = revokingId === att.certificateId;
+
+    return (
+      <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <button
+          type="button"
+          data-compact
+          onClick={() => handleResendEmail(att)}
+          disabled={isResending}
+          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11px] font-semibold text-ink-700 hover:text-ink-900 bg-white hover:bg-parchment-100 border border-espresso-900/15 hover:border-espresso-900/25 shadow-sm transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] disabled:opacity-50 shrink-0"
+          title="Resend credential email"
+        >
+          <AnimatedSendIcon sending={isResending} size={13} knockoutColor="#FFFFFF" />
+          <span>{isResending ? "Sending…" : "Resend"}</span>
+        </button>
+        <button
+          type="button"
+          data-compact
+          onClick={() => setPendingRevokeAttendee(att)}
+          disabled={isRevoking}
+          className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11px] font-semibold text-red-700 hover:text-red-800 bg-red-50/80 hover:bg-red-100 border border-red-200/80 transition-[background-color,color,transform] duration-150 active:scale-[0.97] disabled:opacity-50 shrink-0"
+          title="Revoke credential"
+        >
+          {isRevoking ? (
+            <Loader2 size={12} className="animate-spin shrink-0" aria-hidden="true" />
+          ) : (
+            <Ban size={12} className="shrink-0" aria-hidden="true" />
+          )}
+          <span>{isRevoking ? "Revoking…" : "Revoke"}</span>
+        </button>
+      </div>
+    );
+  };
+
   return (
     <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-8 py-4 sm:py-6 min-h-0 overflow-hidden">
       {/* Header */}
@@ -501,87 +607,19 @@ export default function EventDetailsClient({
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-espresso-900/10 text-xs flex-wrap">
-                        <span suppressHydrationWarning className="text-ink-500 tabular-nums">
-                          {new Date(att.checkedInAt).toLocaleString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                        <div>
-                          {att.hasCertificate ? (
-                            att.certificateStatus === "revoked" ? (
-                              <div className="flex items-center gap-2">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200">
-                                  <ShieldAlert size={10} aria-hidden="true" /> Revoked
-                                </span>
-                                <button
-                                  type="button"
-                                  data-compact
-                                  onClick={() => executeToggleRevoke(att)}
-                                  disabled={revokingId === att.certificateId}
-                                  className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 underline disabled:opacity-50"
-                                >
-                                  {revokingId === att.certificateId ? "Wait…" : "Restore"}
-                                </button>
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2.5">
-                                {att.certificateStatus === "expired" ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200">
-                                    <ShieldAlert size={10} aria-hidden="true" /> Expired
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <CheckCircle2 size={10} aria-hidden="true" /> Issued
-                                  </span>
-                                )}
-                                <button
-                                  type="button"
-                                  data-compact
-                                  onClick={() => handleResendEmail(att)}
-                                  disabled={resendingId === att.certificateId}
-                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-copper-700 hover:text-copper-800 disabled:opacity-50"
-                                  title="Resend email"
-                                >
-                                  <Mail size={11} aria-hidden="true" />
-                                  <span>{resendingId === att.certificateId ? "…" : "Resend"}</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  data-compact
-                                  onClick={() => setPendingRevokeAttendee(att)}
-                                  disabled={revokingId === att.certificateId}
-                                  className="text-[11px] font-semibold text-red-700 hover:text-red-800 underline disabled:opacity-50"
-                                >
-                                  {revokingId === att.certificateId ? "Wait…" : "Revoke"}
-                                </button>
-                              </div>
-                            )
-                          ) : (
-                            <div className="flex items-center gap-2 whitespace-nowrap">
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-parchment-100 text-ink-600 border border-espresso-900/10 shrink-0">
-                                <CircleDashed size={10} className="shrink-0" aria-hidden="true" /> Pending
-                              </span>
-                              <button
-                                type="button"
-                                data-compact
-                                onClick={() => handleIssueCertificate(att)}
-                                disabled={issuingId === att.id}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-copper-50 text-copper-700 hover:bg-copper-100 border border-copper-200 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
-                              >
-                                {issuingId === att.id ? (
-                                  <Loader2 size={10} className="animate-spin shrink-0" aria-hidden="true" />
-                                ) : (
-                                  <CheckCircle2 size={10} className="shrink-0" aria-hidden="true" />
-                                )}
-                                <span>{issuingId === att.id ? "Issuing…" : "Issue Now"}</span>
-                              </button>
-                            </div>
-                          )}
+                      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-espresso-900/10 text-xs flex-wrap">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {renderStatusBadge(att)}
+                          <span suppressHydrationWarning className="text-ink-500 tabular-nums text-[11px]">
+                            {new Date(att.checkedInAt).toLocaleString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })}
+                          </span>
                         </div>
+                        <div className="shrink-0">{renderAttendeeActions(att)}</div>
                       </div>
                     </div>
                   ))}
@@ -589,36 +627,43 @@ export default function EventDetailsClient({
 
                 {/* Desktop: single semantic table with sticky header */}
                 <div className="hidden lg:block flex-1 min-h-0 overflow-y-auto bg-white">
-                  <table className="w-full table-fixed text-sm border-collapse">
-                    <thead className="sticky top-0 z-10 bg-parchment-50 border-b border-espresso-900/10">
+                  <table className="table-modern w-full table-fixed">
+                    <thead className="sticky top-0 z-10">
                       <tr>
-                        <th scope="col" className="w-[30%] px-5 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                        <th scope="col" className="w-[27%] px-4 py-3 text-left">
                           Attendee
                         </th>
-                        <th scope="col" className="w-[16%] px-5 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                        <th scope="col" className="w-[14%] px-3 py-3 text-left">
                           Role
                         </th>
-                        <th scope="col" className="w-[20%] px-5 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                        <th scope="col" className="w-[16%] px-3 py-3 text-left">
                           Checked In
                         </th>
-                        <th scope="col" className="w-[34%] px-5 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
-                          Credential Status
+                        <th scope="col" className="w-[14%] px-3 py-3 text-center">
+                          Status
+                        </th>
+                        <th scope="col" className="w-[29%] px-4 py-3 text-right">
+                          Actions
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-espresso-900/10">
+                    <tbody className="divide-y divide-espresso-900/5">
                       {filtered.map((att) => (
-                        <tr key={att.id} className="hover:bg-parchment-50/70 transition-colors">
-                          <td className="px-5 py-3 overflow-hidden">
-                            <div className="font-semibold text-ink-900 truncate">{att.name}</div>
-                            <div className="text-ink-600 truncate mt-0.5 text-xs">{att.email}</div>
+                        <tr key={att.id} className="hover:bg-parchment-50 transition-colors">
+                          <td className="px-4 py-3 overflow-hidden align-middle">
+                            <div className="font-semibold text-sm text-ink-900 truncate" title={att.name}>
+                              {att.name}
+                            </div>
+                            <div className="text-ink-600 truncate mt-0.5 text-xs" title={att.email}>
+                              {att.email}
+                            </div>
                           </td>
-                          <td className="px-5 py-3">
+                          <td className="px-3 py-3 align-middle">
                             <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-medium bg-parchment-100 text-ink-700 border border-espresso-900/10 truncate max-w-full">
                               {att.role}
                             </span>
                           </td>
-                          <td className="px-5 py-3">
+                          <td className="px-3 py-3 align-middle">
                             <div suppressHydrationWarning className="text-ink-600 text-xs whitespace-nowrap tabular-nums">
                               {new Date(att.checkedInAt).toLocaleString("en-US", {
                                 month: "short",
@@ -628,78 +673,15 @@ export default function EventDetailsClient({
                               })}
                             </div>
                           </td>
-                          <td className="px-5 py-3">
-                            {att.hasCertificate ? (
-                              att.certificateStatus === "revoked" ? (
-                                <div className="flex items-center gap-2.5 whitespace-nowrap">
-                                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200 shrink-0">
-                                    <ShieldAlert size={10} className="shrink-0" aria-hidden="true" /> Revoked
-                                  </span>
-                                  <button
-                                    type="button"
-                                    data-compact
-                                    onClick={() => executeToggleRevoke(att)}
-                                    disabled={revokingId === att.certificateId}
-                                    className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 underline disabled:opacity-50 shrink-0"
-                                  >
-                                    {revokingId === att.certificateId ? "Wait…" : "Restore"}
-                                  </button>
-                                </div>
-                              ) : (
-                                <div className="flex items-center gap-2.5 whitespace-nowrap">
-                                  {att.certificateStatus === "expired" ? (
-                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200 shrink-0">
-                                      <ShieldAlert size={10} className="shrink-0" aria-hidden="true" /> Expired
-                                    </span>
-                                  ) : (
-                                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-                                      <CheckCircle2 size={10} className="shrink-0" aria-hidden="true" /> Issued
-                                    </span>
-                                  )}
-                                  <button
-                                    type="button"
-                                    data-compact
-                                    onClick={() => handleResendEmail(att)}
-                                    disabled={resendingId === att.certificateId}
-                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-copper-700 hover:text-copper-800 disabled:opacity-50 shrink-0"
-                                    title="Resend email"
-                                  >
-                                    <Mail size={12} className="shrink-0" aria-hidden="true" />
-                                    <span>{resendingId === att.certificateId ? "Sending…" : "Resend"}</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    data-compact
-                                    onClick={() => setPendingRevokeAttendee(att)}
-                                    disabled={revokingId === att.certificateId}
-                                    className="text-[11px] font-semibold text-red-700 hover:text-red-800 underline disabled:opacity-50 shrink-0"
-                                  >
-                                    {revokingId === att.certificateId ? "Wait…" : "Revoke"}
-                                  </button>
-                                </div>
-                              )
-                            ) : (
-                              <div className="flex items-center gap-2 whitespace-nowrap">
-                                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-parchment-100 text-ink-600 border border-espresso-900/10 shrink-0">
-                                  <CircleDashed size={10} className="shrink-0" aria-hidden="true" /> Pending
-                                </span>
-                                <button
-                                  type="button"
-                                  data-compact
-                                  onClick={() => handleIssueCertificate(att)}
-                                  disabled={issuingId === att.id}
-                                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-copper-50 text-copper-700 hover:bg-copper-100 border border-copper-200 transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
-                                  title="Issue certificate now"
-                                >
-                                  {issuingId === att.id ? (
-                                    <Loader2 size={10} className="animate-spin shrink-0" aria-hidden="true" />
-                                  ) : (
-                                    <CheckCircle2 size={10} className="shrink-0" aria-hidden="true" />
-                                  )}
-                                  <span>{issuingId === att.id ? "Issuing…" : "Issue Now"}</span>
-                                </button>
-                              </div>
-                            )}
+                          <td className="px-3 py-3 align-middle text-center">
+                            <div className="flex items-center justify-center">
+                              {renderStatusBadge(att)}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 align-middle text-right">
+                            <div className="flex items-center justify-end">
+                              {renderAttendeeActions(att)}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -736,7 +718,7 @@ export default function EventDetailsClient({
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
             <div>
               <label htmlFor="evt-edit-name" className="block text-xs font-semibold text-ink-700 mb-1">
                 Event Name *

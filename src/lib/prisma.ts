@@ -11,7 +11,9 @@ function resolveDatabaseUrl(): string | undefined {
   };
   if (!url.includes("connect_timeout=")) append("connect_timeout=30");
   if (!url.includes("pool_timeout=")) append("pool_timeout=40");
-  if (!url.includes("connection_limit=")) append("connection_limit=5");
+  if (!url.includes("connection_limit=")) {
+    append(process.env.VERCEL === "1" ? "connection_limit=1" : "connection_limit=3");
+  }
   return url;
 }
 

@@ -134,6 +134,10 @@ export default function LoginPage() {
         submittingRef.current = false;
         if (res.error === "ACCOUNT_SUSPENDED") {
           setError("Your account has been suspended by an administrator.");
+        } else if (
+          /prisma|database|too many connections|ECONNREFUSED|ETIMEDOUT|Timed out|Can't reach/i.test(res.error)
+        ) {
+          setError("Unable to reach the authentication server right now. Please try again in a moment.");
         } else {
           setError("Invalid credentials. Please try again.");
         }

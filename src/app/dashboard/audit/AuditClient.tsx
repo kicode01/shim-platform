@@ -40,17 +40,17 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
   const getActionText = (action: string) => {
     switch (action) {
       case "ISSUED":
-        return "Generated certificate";
+        return "Issued";
       case "VERIFIED":
-        return "Verification scan recorded";
+        return "Verification Scan";
       case "CLAIMED":
-        return "Claimed certificate";
+        return "Claimed";
       case "REVOKED":
-        return "Revoked certificate";
+        return "Revoked";
       case "RESTORED":
-        return "Restored certificate";
+        return "Restored";
       case "ARCHIVED":
-        return "Moved certificate to trash";
+        return "Trashed";
       default:
         return action;
     }
@@ -59,17 +59,34 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
   const getActionBadgeClass = (action: string) => {
     switch (action) {
       case "ISSUED":
-        return "bg-copper-50 text-copper-700 border-copper-100";
+        return "bg-copper-50 text-copper-700 border-copper-200/80";
       case "VERIFIED":
       case "CLAIMED":
       case "RESTORED":
-        return "bg-emerald-50 text-emerald-700 border-emerald-200/70";
+        return "bg-emerald-50 text-emerald-800 border-emerald-200/80";
       case "REVOKED":
-        return "bg-red-50 text-red-700 border-red-200/70";
+        return "bg-red-50 text-red-700 border-red-200/80";
       case "ARCHIVED":
-        return "bg-amber-50 text-amber-800 border-amber-200/70";
+        return "bg-amber-50 text-amber-800 border-amber-200/80";
       default:
         return "bg-parchment-100 text-ink-700 border-espresso-900/10";
+    }
+  };
+
+  const getActionDotClass = (action: string) => {
+    switch (action) {
+      case "ISSUED":
+        return "bg-copper-600";
+      case "VERIFIED":
+      case "CLAIMED":
+      case "RESTORED":
+        return "bg-emerald-500";
+      case "REVOKED":
+        return "bg-red-500";
+      case "ARCHIVED":
+        return "bg-amber-500";
+      default:
+        return "bg-ink-400";
     }
   };
 
@@ -134,7 +151,7 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
   };
 
   return (
-    <div className="flex-1 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shadow-sm flex flex-col h-full min-h-0">
+    <div className="flex-1 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shim-surface flex flex-col h-full min-h-0">
       {/* Table Header & Controls */}
       <div className="p-4 sm:p-5 border-b border-espresso-900/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white">
         <SegmentedControl
@@ -214,64 +231,66 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
                     <th className="w-[34%] px-5 py-3">Target</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-espresso-900/5">
-                  {visibleLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-parchment-50 transition-colors bg-white">
-                      <td className="w-[18%] px-5 py-3.5 overflow-hidden">
-                        <div
-                          suppressHydrationWarning
-                          className="text-xs font-medium text-ink-600 truncate tabular-nums"
-                          title={formatUtcTooltip(log.createdAt)}
-                        >
-                          {formatLocalDate(log.createdAt)}
-                        </div>
-                      </td>
-                      <td className="w-[24%] px-5 py-3.5 overflow-hidden">
-                        <div className="font-medium text-sm text-ink-900 truncate" title={getActorText(log)}>
-                          {getActorText(log)}
-                        </div>
-                      </td>
-                      <td className="w-[24%] px-5 py-3.5 overflow-hidden">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-lg border text-xs font-semibold ${getActionBadgeClass(log.action)}`}
-                        >
-                          {getActionText(log.action)}
-                        </span>
-                      </td>
-                      <td className="w-[34%] px-5 py-3.5 overflow-hidden">
-                        {log.certificate ? (
-                          <Link
-                            href={`/validate?id=${encodeURIComponent(log.certificate.id)}`}
-                            target="_blank"
-                            className="group inline-flex items-center gap-1.5 max-w-full"
+                  <tbody className="bg-white">
+                    {visibleLogs.map((log) => (
+                      <tr key={log.id} className="hover:bg-parchment-50 transition-colors bg-white">
+                        <td className="w-[18%] px-5 py-3 align-middle overflow-hidden">
+                          <div
+                            suppressHydrationWarning
+                            className="text-xs font-medium text-ink-600 truncate tabular-nums"
+                            title={formatUtcTooltip(log.createdAt)}
                           >
-                            <div className="flex flex-col min-w-0">
-                              <span
-                                className="text-ink-900 group-hover:text-copper-600 font-semibold text-sm truncate transition-colors"
-                                title={log.certificate.recipientName}
+                            {formatLocalDate(log.createdAt)}
+                          </div>
+                        </td>
+                        <td className="w-[24%] px-5 py-3 align-middle overflow-hidden">
+                          <div className="font-semibold text-sm text-ink-900 truncate" title={getActorText(log)}>
+                            {getActorText(log)}
+                          </div>
+                        </td>
+                        <td className="w-[24%] px-5 py-3 align-middle overflow-hidden">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[10px] leading-none font-bold tracking-wider uppercase whitespace-nowrap ${getActionBadgeClass(log.action)}`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${getActionDotClass(log.action)}`} />
+                            <span>{getActionText(log.action)}</span>
+                          </span>
+                        </td>
+                        <td className="w-[34%] px-5 py-3 align-middle overflow-hidden">
+                          {log.certificate ? (
+                            <div className="flex items-center justify-between gap-3 min-w-0">
+                              <div className="flex flex-col min-w-0">
+                                <span
+                                  className="text-ink-900 font-semibold text-sm truncate"
+                                  title={log.certificate.recipientName}
+                                >
+                                  {log.certificate.recipientName}
+                                </span>
+                                <span
+                                  className="text-ink-600 text-xs truncate"
+                                  title={log.certificate.event?.name || "Event"}
+                                >
+                                  {log.certificate.event?.name || "Event"}
+                                </span>
+                              </div>
+                              <Link
+                                href={`/validate?id=${encodeURIComponent(log.certificate.id)}`}
+                                target="_blank"
+                                aria-label={`Inspect credential for ${log.certificate.recipientName}`}
+                                title="Open public verification"
+                                className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-semibold text-ink-700 hover:text-copper-700 bg-white hover:bg-copper-50 border border-espresso-900/15 hover:border-copper-200 shadow-sm transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] shrink-0"
                               >
-                                {log.certificate.recipientName}
-                              </span>
-                              <span
-                                className="text-ink-600 text-xs truncate"
-                                title={log.certificate.event?.name || "Event"}
-                              >
-                                {log.certificate.event?.name || "Event"}
-                              </span>
+                                <span>Inspect</span>
+                                <ExternalLink size={11} aria-hidden="true" />
+                              </Link>
                             </div>
-                            <ExternalLink
-                              size={13}
-                              aria-hidden="true"
-                              className="text-ink-400 group-hover:text-copper-600 shrink-0 transition-colors"
-                            />
-                          </Link>
-                        ) : (
-                          <span className="text-ink-400 italic text-xs">Deleted or unknown target</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
+                          ) : (
+                            <span className="text-ink-400 italic text-xs">Deleted or unknown target</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
               </table>
             </div>
 
@@ -288,9 +307,10 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
                       {formatLocalDate(log.createdAt)}
                     </div>
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold shrink-0 ${getActionBadgeClass(log.action)}`}
+                      className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[10px] leading-none font-bold tracking-wider uppercase shrink-0 ${getActionBadgeClass(log.action)}`}
                     >
-                      {getActionText(log.action)}
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${getActionDotClass(log.action)}`} />
+                      <span>{getActionText(log.action)}</span>
                     </span>
                   </div>
                   <div className="mt-1.5 text-sm font-semibold text-ink-900">{getActorText(log)}</div>

@@ -78,8 +78,8 @@ const STATUS_DISPLAY: Record<string, {
   valid: {
     heading: "Verified Genuine",
     badgeLabel: "Authentic",
-    badgeClass: "text-green-400 bg-green-500/10 border-green-500/20",
-    recentClass: "bg-green-500/5 text-green-400 border-green-500/20",
+    badgeClass: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+    recentClass: "bg-emerald-500/5 text-emerald-400 border-emerald-500/20",
     ledgerState: "Immutable (Active)",
   },
   expired: {
@@ -723,7 +723,7 @@ export default function ValidateSearchClient() {
           onClose={stopCamera}
           maxWidth="max-w-lg"
           ariaLabel="Camera Credential Scanner"
-          panelClassName="bg-espresso-900 border border-white/10 rounded-2xl overflow-hidden shadow-2xl flex flex-col"
+          panelClassName="bg-espresso-900 border border-white/12 rounded-[24px] overflow-hidden shim-overlay-dark flex flex-col"
         >
           <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -744,7 +744,7 @@ export default function ValidateSearchClient() {
             </button>
           </div>
 
-          <div className="relative bg-black aspect-[4/3] w-full flex items-center justify-center overflow-hidden">
+          <div className="relative bg-espresso-950 aspect-[4/3] w-full flex items-center justify-center overflow-hidden">
             {cameraError ? (
               <div className="p-6 text-center max-w-xs">
                 <ShieldAlert size={32} className="text-red-400 mx-auto mb-3" />

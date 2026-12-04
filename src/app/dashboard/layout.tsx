@@ -30,19 +30,19 @@ export default async function DashboardLayout({
       {hasAnyPage ? (
         <DashboardTransition>{children}</DashboardTransition>
       ) : (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-white">
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mb-4">
-            <ShieldAlert size={22} />
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-parchment-50">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center mb-4 shadow-sm">
+            <ShieldAlert size={22} aria-hidden="true" />
           </div>
-          <h1 className="text-lg font-bold text-zinc-900 mb-1">
+          <h1 className="text-lg font-bold text-ink-900 mb-1">
             No Dashboard Modules Enabled
           </h1>
-          <p className="text-sm text-zinc-500 max-w-md mb-5">
+          <p className="text-sm text-ink-600 max-w-md mb-5">
             Your organizer account currently has no workspace pages enabled. Contact an administrator to restore module permissions.
           </p>
           <Link
             href="/logout"
-            className="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 transition-colors"
+            className="px-4 py-2 rounded-xl bg-copper-600 text-white text-xs font-semibold hover:bg-copper-700 transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm"
           >
             Sign Out
           </Link>

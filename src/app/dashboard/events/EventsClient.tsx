@@ -146,7 +146,7 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 flex-1 min-h-0 overflow-hidden">
         
         {/* LEFT COLUMN: Event List */}
-        <div className={`xl:col-span-2 bg-white border border-espresso-900/10 rounded-2xl shadow-sm overflow-hidden flex-col h-full min-h-0 ${
+        <div className={`xl:col-span-2 bg-white border border-espresso-900/10 rounded-2xl shim-surface overflow-hidden flex-col h-full min-h-0 ${
           activeMobileTab === "list" ? "flex flex-1" : "hidden xl:flex"
         }`}>
           {/* Desktop-only inner section title + search */}
@@ -298,7 +298,7 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
                               <span>Roster</span>
                             </Link>
                             <Link
-                              href={`/dashboard/generate?event=${evt.id}`}
+                              href={`/dashboard/generate?eventId=${evt.id}`}
                               title="Issue Certificate for Event"
                               className="mob-card-action flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-copper-50 text-copper-700 border border-copper-200 hover:bg-copper-100 active:scale-[0.97] transition-[background-color,transform] duration-150 min-h-[44px] whitespace-nowrap"
                             >
@@ -416,7 +416,7 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
         </div>
 
         {/* RIGHT COLUMN: Create Event Form */}
-        <div className={`bg-white border border-espresso-900/10 rounded-2xl shadow-sm flex-col h-full min-h-0 overflow-hidden ${
+        <div className={`bg-white border border-espresso-900/10 rounded-2xl shim-surface flex-col h-full min-h-0 overflow-hidden ${
           activeMobileTab === "create" ? "flex flex-1" : "hidden xl:flex"
         }`}>
           <div className="px-6 py-4 border-b border-espresso-900/10 bg-white shrink-0 flex justify-between items-center">

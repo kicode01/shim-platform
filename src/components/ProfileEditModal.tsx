@@ -174,7 +174,7 @@ export default function ProfileEditModal({
       locked={saving}
       ariaLabelledBy="edit-profile-title"
       zIndexClass="z-[110]"
-      panelClassName="w-full max-w-md rounded-2xl border border-espresso-900/15 bg-white shadow-2xl overflow-hidden"
+      panelClassName="w-full max-w-md rounded-[24px] border border-espresso-900/12 bg-white shim-overlay-panel overflow-hidden"
     >
       <div className="px-5 py-4 border-b border-espresso-900/10 flex items-center justify-between gap-3 bg-parchment-50">
         <div className="flex items-center gap-3 min-w-0">

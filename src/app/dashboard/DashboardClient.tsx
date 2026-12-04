@@ -352,7 +352,7 @@ export default function DashboardClient({
       )}
 
       {!isAdmin && initialStats.totalCertificates === 0 && initialEvents.length === 0 && (
-        <div className="mb-5 rounded-2xl border border-copper-500/25 bg-white p-5 shrink-0 shadow-sm">
+        <div className="mb-5 rounded-2xl border border-copper-500/25 bg-white p-5 shrink-0 shim-surface">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
               <h2 className="text-base font-bold text-ink-900">Quick Start: Issue your first credential</h2>

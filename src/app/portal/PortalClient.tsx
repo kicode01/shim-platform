@@ -100,7 +100,7 @@ function QRGlyph({ size = 14 }: { size?: number }) {
   );
 }
 
-const INK_ACCENTS = ["#C26328", "#0F766E", "#4338CA", "#8F471C", "#1E3A5F", "#065F46"];
+const INK_ACCENTS = ["#B55228", "#0F766E", "#8F471C", "#2B221D", "#B45309", "#065F46"];
 
 function seedOf(s: string) {
   let h = 2166136261;
@@ -352,7 +352,7 @@ export default function PortalClient({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-white border border-espresso-900/10 rounded-2xl shadow-sm mb-6 overflow-hidden"
+          className="bg-white border border-espresso-900/10 rounded-2xl shim-surface mb-6 overflow-hidden"
         >
           <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
             <div className="flex items-center gap-4 sm:gap-5 min-w-0 flex-1">
@@ -435,7 +435,7 @@ export default function PortalClient({
           {cells.map((c) => (
             <div
               key={c.id}
-              className="relative p-4 sm:p-5 bg-white border border-espresso-900/10 rounded-2xl shadow-sm flex flex-col justify-between hover:border-copper-600/30 transition-colors"
+              className="relative p-4 sm:p-5 bg-white border border-espresso-900/10 rounded-2xl shim-surface-interactive flex flex-col justify-between hover:border-copper-600/30"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs sm:text-sm font-medium text-ink-600">{c.label}</span>
@@ -453,7 +453,7 @@ export default function PortalClient({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-white border border-espresso-900/10 rounded-2xl shadow-sm overflow-hidden mb-6"
+          className="bg-white border border-espresso-900/10 rounded-2xl shim-surface overflow-hidden mb-6"
         >
           <div className="p-5 sm:p-6 border-b border-espresso-900/10 bg-parchment-50/70 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
@@ -580,19 +580,19 @@ export default function PortalClient({
                             {cert.role}
                           </Link>
                           {valid ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-                              <Check size={9} strokeWidth={3} aria-hidden="true" />
-                              Valid
+                            <span className="inline-flex items-center gap-1.5 text-[10px] leading-none font-bold tracking-wider uppercase text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2 py-1 rounded-md shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.45)] shrink-0" />
+                              <span>Valid</span>
                             </span>
                           ) : expired ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                              <Clock size={9} strokeWidth={2.5} aria-hidden="true" />
-                              Expired
+                            <span className="inline-flex items-center gap-1.5 text-[10px] leading-none font-bold tracking-wider uppercase text-orange-700 bg-orange-50 border border-orange-200/80 px-2 py-1 rounded-md shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
+                              <span>Expired</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-md">
-                              <Ban size={9} strokeWidth={2.5} aria-hidden="true" />
-                              {revoked ? "Revoked" : cert.status}
+                            <span className="inline-flex items-center gap-1.5 text-[10px] leading-none font-bold tracking-wider uppercase text-red-700 bg-red-50 border border-red-200/80 px-2 py-1 rounded-md shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+                              <span>{revoked ? "Revoked" : cert.status}</span>
                             </span>
                           )}
                         </div>
@@ -685,7 +685,7 @@ export default function PortalClient({
               className="grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
               {insights.organizations.length > 0 && (
-                <div className="bg-white border border-espresso-900/10 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div className="bg-white border border-espresso-900/10 rounded-2xl p-5 sm:p-6 shim-surface">
                   <div className="text-xs font-bold uppercase tracking-wider text-ink-500 mb-3.5">
                     Issued By
                   </div>
@@ -700,7 +700,7 @@ export default function PortalClient({
                 </div>
               )}
               {insights.events.length > 0 && (
-                <div className="bg-white border border-espresso-900/10 rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div className="bg-white border border-espresso-900/10 rounded-2xl p-5 sm:p-6 shim-surface">
                   <div className="text-xs font-bold uppercase tracking-wider text-ink-500 mb-3.5">
                     Event History
                   </div>
@@ -729,7 +729,7 @@ export default function PortalClient({
         onClose={() => setShowQR(false)}
         maxWidth="max-w-[420px]"
         ariaLabelledBy="checkin-pass-title"
-        panelClassName="bg-white border border-espresso-900/15 rounded-2xl shadow-2xl overflow-hidden max-h-[calc(100vh-2rem)] overflow-y-auto"
+        panelClassName="bg-white border border-espresso-900/12 rounded-[24px] shim-overlay-panel overflow-hidden max-h-[calc(100vh-2rem)] overflow-y-auto"
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-espresso-900/10 bg-parchment-50">
           <div className="flex items-center gap-2">

@@ -470,9 +470,9 @@ function GenerateCertificatesContent() {
   }
 
   const templateSelectorBlock = (
-    <div className="bg-white border border-zinc-200 rounded-xl p-6 flex flex-col gap-5 shadow-sm">
+    <div className="bg-white border border-espresso-900/10 rounded-2xl p-6 flex flex-col gap-5 shim-surface">
       <div className="w-full">
-        <label className="text-sm font-medium text-zinc-700 mb-2 block">
+        <label className="text-sm font-medium text-ink-700 mb-2 block">
           Template
         </label>
         <div className="relative">
@@ -490,7 +490,7 @@ function GenerateCertificatesContent() {
               options={templates.map(t => ({
                 value: t.id,
                 label: `${t.name} (${t._count?.certificates || 0} Issued)`,
-                icon: <LayoutTemplate size={18} className="text-zinc-400" />
+                icon: <LayoutTemplate size={18} className="text-ink-400" />
               }))}
               placeholder="Select a Template"
               className="w-full"
@@ -823,7 +823,7 @@ function GenerateCertificatesContent() {
                             setSingleName("");
                             setSingleEmail("");
                           }} 
-                          className="text-sm font-medium text-emerald-700 hover:text-emerald-900 hover:underline transition-colors ml-auto"
+                          className="h-9 px-3 rounded-xl text-xs font-semibold text-emerald-800 bg-white hover:bg-emerald-100/70 border border-emerald-200/80 transition-[background-color,transform] duration-150 active:scale-[0.97] shadow-sm ml-auto"
                         >
                           Issue another
                         </button>
@@ -834,7 +834,7 @@ function GenerateCertificatesContent() {
                   <form onSubmit={(e) => handleSingleIssue(e, true)} className="flex flex-col gap-5">
                     {users.length > 0 && (
                       <div>
-                        <label className="text-sm font-medium text-zinc-700 mb-1.5 block">Registered Member (Optional)</label>
+                        <label className="text-sm font-medium text-ink-700 mb-1.5 block">Registered Member (Optional)</label>
                         <Select
                           value={selectedMemberId}
                           onChange={(val) => {
@@ -1108,7 +1108,7 @@ function GenerateCertificatesContent() {
               )}
 
               {bulkStep === 2 && (
-                <div className="bg-white border border-espresso-900/10 rounded-2xl max-w-5xl mx-auto w-full flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
+                <div className="bg-white border border-espresso-900/10 rounded-2xl max-w-5xl mx-auto w-full flex-1 flex flex-col shim-surface overflow-hidden min-h-0">
                   <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-espresso-900/10 shrink-0 px-6 py-4">
                     <div>
                       <h3 className="text-lg font-bold text-ink-900 flex items-center gap-2">
@@ -1148,17 +1148,17 @@ function GenerateCertificatesContent() {
                     </div>
 
                     <div className="border border-espresso-900/10 rounded-xl overflow-x-auto mb-6 max-h-[400px] overflow-y-auto shadow-sm">
-                      <table className="w-full text-left border-collapse">
-                        <thead className="bg-parchment-50 sticky top-0 z-10 border-b border-espresso-900/10">
-                          <tr className="text-xs font-semibold text-ink-600 uppercase tracking-wider">
-                            <th className="px-5 py-3">#</th>
-                            <th className="px-5 py-3">Name</th>
-                            <th className="px-5 py-3">Email</th>
-                            <th className="px-5 py-3">Role</th>
-                            <th className="px-5 py-3">Validity Date</th>
+                      <table className="table-modern w-full">
+                        <thead className="sticky top-0 z-10">
+                          <tr>
+                            <th className="px-5 py-3 text-left">#</th>
+                            <th className="px-5 py-3 text-left">Name</th>
+                            <th className="px-5 py-3 text-left">Email</th>
+                            <th className="px-5 py-3 text-left">Role</th>
+                            <th className="px-5 py-3 text-left">Validity Date</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-espresso-900/10 bg-white">
+                        <tbody className="bg-white">
                           {csvData.map((row: any, i: number) => (
                             <tr 
                               key={i} 
@@ -1192,7 +1192,7 @@ function GenerateCertificatesContent() {
               )}
 
               {bulkStep === 3 && (
-                <div className="border border-espresso-900/10 rounded-xl w-full flex-1 flex flex-col min-h-0 overflow-hidden bg-white shadow-sm">
+                <div className="border border-espresso-900/10 rounded-2xl w-full flex-1 flex flex-col min-h-0 overflow-hidden bg-white shim-surface">
                   <div className="bg-emerald-50 text-emerald-900 p-7 flex flex-col items-center justify-center shrink-0 relative border-b border-emerald-100">
                     <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4 shadow-sm">
                       <CheckCircle size={32} aria-hidden="true" />

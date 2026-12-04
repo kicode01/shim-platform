@@ -52,14 +52,14 @@ export interface ManageUser {
 const ROLE_BADGE_CLASSES: Record<string, string> = {
   Organizer: "text-copper-700 bg-copper-50 border-copper-200/80",
   Speaker: "text-amber-800 bg-amber-50 border-amber-200/80",
-  Participant: "text-emerald-700 bg-emerald-50 border-emerald-200/80",
-  Others: "text-ink-700 bg-parchment-100 border-espresso-900/10",
+  Participant: "text-ink-700 bg-parchment-50 border-espresso-900/12",
+  Others: "text-ink-600 bg-parchment-100 border-espresso-900/10",
 };
 
 const TIER_BADGE_CLASSES: Record<string, string> = {
   admin: "text-parchment-50 bg-espresso-900 border-espresso-900",
   organizer: "text-copper-700 bg-copper-50 border-copper-200/80",
-  member: "text-emerald-700 bg-emerald-50 border-emerald-200/80",
+  member: "text-ink-700 bg-parchment-100 border-espresso-900/15",
 };
 
 const TIER_LABELS: Record<string, string> = {
@@ -247,10 +247,10 @@ export default function UsersClient({
 
   const renderTierBadge = (tier: string) => {
     const badgeClass =
-      TIER_BADGE_CLASSES[tier] || "text-ink-700 bg-parchment-100 border-espresso-900/10";
+      TIER_BADGE_CLASSES[tier] || "text-ink-700 bg-parchment-100 border-espresso-900/15";
     return (
       <span
-        className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] leading-none font-bold tracking-wider uppercase border shrink-0 ${badgeClass}`}
+        className={`inline-flex items-center px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase border shrink-0 ${badgeClass}`}
       >
         {TIER_LABELS[tier] || tier}
       </span>
@@ -259,14 +259,14 @@ export default function UsersClient({
 
   const renderStatusBadge = (isActive: boolean) => {
     return isActive ? (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-        <CheckCircle2 size={11} />
-        Active
+      <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase bg-emerald-50 text-emerald-800 border border-emerald-200/80 shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.45)] shrink-0" />
+        <span>Active</span>
       </span>
     ) : (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200">
-        <Ban size={11} />
-        Suspended
+      <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase bg-red-50 text-red-700 border border-red-200/80 shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+        <span>Suspended</span>
       </span>
     );
   };
@@ -374,7 +374,7 @@ export default function UsersClient({
 
   return (
     <>
-      <div className="flex-1 bg-white border border-espresso-900/10 rounded-xl overflow-hidden shadow-sm flex flex-col h-full min-h-0">
+      <div className="flex-1 bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shim-surface flex flex-col h-full min-h-0">
         {/* Experimental Feature Rollout Gate (compact collapsible bar when Off) */}
         <div className="px-4 sm:px-6 py-2.5 border-b border-espresso-900/10 bg-parchment-50 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -534,36 +534,36 @@ export default function UsersClient({
             <>
               {/* Desktop Single Semantic Table */}
               <div className="hidden lg:block flex-1 min-h-0 overflow-y-auto bg-white">
-                <table className="table-modern w-full table-fixed border-collapse">
-                  <thead className="sticky top-0 z-10 bg-parchment-50 border-b border-espresso-900/10">
+                <table className="table-modern w-full table-fixed">
+                  <thead className="sticky top-0 z-10">
                     <tr>
-                      <th scope="col" className="w-[29%] px-5 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                      <th scope="col" className="w-[30%] px-5 py-3 text-left">
                         Account
                       </th>
-                      <th scope="col" className="w-[14%] px-3 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                      <th scope="col" className="w-[13%] px-3 py-3 text-left">
                         Tier
                       </th>
-                      <th scope="col" className="w-[14%] px-3 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                      <th scope="col" className="w-[13%] px-3 py-3 text-center">
                         Status
                       </th>
-                      <th scope="col" className="w-[21%] px-3 py-3 text-left text-xs font-semibold text-ink-600 tracking-wide">
+                      <th scope="col" className="w-[20%] px-3 py-3 text-left">
                         Access / Default Role
                       </th>
-                      <th scope="col" className="w-[10%] px-3 py-3 text-center text-xs font-semibold text-ink-600 tracking-wide">
+                      <th scope="col" className="w-[11%] px-3 py-3 text-center">
                         Activity
                       </th>
-                      <th scope="col" className="w-[12%] px-5 py-3 text-right text-xs font-semibold text-ink-600 tracking-wide">
+                      <th scope="col" className="w-[13%] px-5 py-3 text-right">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-espresso-900/10">
+                  <tbody>
                     {filteredUsers.map((u) => (
                       <tr
                         key={u.id}
-                        className="hover:bg-parchment-50/70 transition-colors bg-white"
+                        className="hover:bg-parchment-50 transition-colors bg-white"
                       >
-                        <td className="px-5 py-3.5 align-middle overflow-hidden">
+                        <td className="px-5 py-3 align-middle overflow-hidden" title={`User ID: ${u.id}`}>
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="font-semibold text-sm text-ink-900 truncate">
                               {u.name || "Unnamed User"}
@@ -577,35 +577,34 @@ export default function UsersClient({
                           <div className="text-xs text-ink-600 truncate mt-0.5">
                             {u.email || "No email"}
                           </div>
-                          <div className="text-[10px] font-mono text-ink-500 truncate mt-0.5 select-all" title={u.id}>
-                            ID: {u.id}
-                          </div>
                         </td>
-                        <td className="px-3 py-3.5 align-middle">
+                        <td className="px-3 py-3 align-middle">
                           {renderTierBadge(u.role)}
                         </td>
-                        <td className="px-3 py-3.5 align-middle">
-                          {renderStatusBadge(u.isActive)}
+                        <td className="px-3 py-3 align-middle text-center">
+                          <div className="flex items-center justify-center">
+                            {renderStatusBadge(u.isActive)}
+                          </div>
                         </td>
-                        <td className="px-3 py-3.5 align-middle">
+                        <td className="px-3 py-3 align-middle">
                           {renderAccessSummary(u)}
                         </td>
-                        <td className="px-3 py-3.5 align-middle text-center tabular-nums">
+                        <td className="px-3 py-3 align-middle text-center tabular-nums">
                           <span className="text-xs font-semibold text-ink-700">
                             {u.role === "organizer" || u.role === "admin"
                               ? `${u.eventCount} evt`
                               : `${u.certificateCount} cert`}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 align-middle text-right">
+                        <td className="px-5 py-3 align-middle text-right">
                           <button
                             type="button"
                             data-compact
                             onClick={() => openEditModal(u)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-ink-800 bg-parchment-100 hover:bg-parchment-200 border border-espresso-900/15 transition-colors whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11px] font-semibold text-ink-700 hover:text-ink-900 bg-white hover:bg-parchment-100 border border-espresso-900/15 hover:border-espresso-900/25 shadow-sm transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] whitespace-nowrap"
                           >
-                            <AnimatedEditIcon size={14} />
-                            Manage
+                            <AnimatedEditIcon size={13} />
+                            <span>Manage</span>
                           </button>
                         </td>
                       </tr>
@@ -674,7 +673,7 @@ export default function UsersClient({
         closeOnEscape={!saving && !confirmSuspendOpen}
         maxWidth="max-w-lg"
         ariaLabelledBy="manage-user-modal-title"
-        panelClassName="bg-white rounded-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-espresso-900/15"
+        panelClassName="bg-white rounded-[24px] max-h-[90vh] overflow-y-auto p-6 shim-overlay-panel border border-espresso-900/12"
       >
         {editingUser && (
           <>
@@ -856,8 +855,7 @@ export default function UsersClient({
                       return (
                         <div
                           key={page.key}
-                          onClick={() => toggleAllowedPage(page.key)}
-                          className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                          className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs font-semibold transition-colors ${
                             checked
                               ? "bg-white border-copper-600 text-ink-900 shadow-sm"
                               : "bg-parchment-100/70 border-espresso-900/10 text-ink-600 hover:bg-white"
@@ -867,6 +865,7 @@ export default function UsersClient({
                             checked={checked}
                             onChange={() => toggleAllowedPage(page.key)}
                             label={page.label}
+                            className="w-full"
                           />
                         </div>
                       );

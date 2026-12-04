@@ -218,7 +218,7 @@ export default function Sidebar({
           open={moreOpen}
           onClose={() => setMoreOpen(false)}
           ariaLabel="More navigation sections"
-          panelClassName="lg:hidden w-full rounded-t-2xl bg-espresso-900 text-parchment-50 border-t border-white/10 p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl"
+          panelClassName="lg:hidden w-full rounded-t-[24px] bg-espresso-900 text-parchment-50 border-t border-white/12 p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shim-overlay-dark"
         >
           <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3" aria-hidden="true" />
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">

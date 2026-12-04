@@ -501,7 +501,12 @@ export default function RegisterPage() {
                   </div>
                 </fieldset>
 
-                <button type="submit" className={SUBMIT} disabled={loading}>
+                <button
+                  type="submit"
+                  className={SUBMIT}
+                  style={{ boxShadow: "var(--shim-rim-copper)" }}
+                  disabled={loading}
+                >
                   {loading ? <AnimatedLoaderIcon size={18} /> : <AnimatedUserPlusIcon size={18} />}
                   <span>{loading ? "Creating…" : "Create Account"}</span>
                 </button>

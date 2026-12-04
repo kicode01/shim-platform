@@ -248,7 +248,7 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.97 }}
             transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-            className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-espresso-900/15 bg-white p-2 shadow-xl z-50 text-left origin-top-right"
+            className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-espresso-900/12 bg-white p-2 shim-overlay-panel z-50 text-left origin-top-right"
           >
             <div className="px-2.5 py-2 border-b border-espresso-900/10 mb-1.5 flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-espresso-900 text-parchment-50 flex items-center justify-center font-bold text-xs shrink-0">
@@ -364,7 +364,7 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
       className={`mob-icon-btn shrink-0 flex items-center justify-center transition-all overflow-hidden ${
         confirmLogout
           ? "px-2.5 sm:px-0 sm:w-[80px] h-8 rounded-xl bg-red-600 text-white font-semibold"
-          : "w-8 h-8 rounded-xl text-zinc-400 hover:text-red-400 hover:bg-red-500/10"
+          : "w-8 h-8 rounded-xl text-parchment-300/70 hover:text-red-400 hover:bg-red-500/10"
       }`}
       title="Sign Out"
     >

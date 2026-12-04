@@ -143,8 +143,8 @@ export default function SupportModal({
       locked={submitting}
       ariaLabelledBy="support-modal-title"
       zIndexClass="z-[200]"
-      backdropClassName="bg-espresso-950/75 backdrop-blur-sm"
-      panelClassName="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white text-ink-900 rounded-2xl border border-espresso-900/15 shadow-2xl p-6"
+      backdropClassName="bg-espresso-950/55 backdrop-blur-[6px]"
+      panelClassName="w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white text-ink-900 rounded-[24px] border border-espresso-900/12 shim-overlay-panel p-6"
     >
       <div className="flex items-start justify-between gap-4 mb-5">
         <div className="flex items-center gap-3">

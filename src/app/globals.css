@@ -264,9 +264,9 @@ a {
   --sb-size: 10px;
   --sb-inset: 2px;
   --sb-track: transparent;
-  --sb-thumb: rgba(24, 24, 27, 0.2); /* ~ zinc-300 on white */
-  --sb-thumb-hover: rgba(24, 24, 27, 0.34); /* ~ zinc-400 */
-  --sb-thumb-active: rgba(24, 24, 27, 0.48); /* ~ zinc-500 */
+  --sb-thumb: rgba(28, 22, 19, 0.2);
+  --sb-thumb-hover: rgba(28, 22, 19, 0.34);
+  --sb-thumb-active: rgba(28, 22, 19, 0.48);
 }
 
 /* --- Dark surfaces --------------------------------------------------------

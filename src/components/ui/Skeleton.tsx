@@ -38,7 +38,7 @@ export function TablePageSkeleton({
         <Skeleton className="h-9 w-36 rounded-xl hidden sm:block" />
       </div>
 
-      <div className="flex-1 bg-white border border-espresso-900/10 rounded-xl shadow-sm overflow-hidden flex flex-col min-h-0">
+      <div className="flex-1 bg-white border border-espresso-900/10 rounded-2xl shim-surface overflow-hidden flex flex-col min-h-0">
         {withBanner && (
           <div className="px-5 py-3 border-b border-espresso-900/10 bg-parchment-50 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
@@ -111,7 +111,7 @@ export function DashboardOverviewSkeleton() {
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="bg-white border border-espresso-900/10 rounded-2xl p-4 space-y-3 shadow-sm"
+            className="bg-white border border-espresso-900/10 rounded-2xl p-4 space-y-3 shim-surface"
           >
             <Skeleton className="h-3.5 w-20" />
             <Skeleton className="h-7 w-16" />
@@ -122,7 +122,7 @@ export function DashboardOverviewSkeleton() {
 
       {/* Chart + Events split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0">
-        <div className="lg:col-span-8 bg-white border border-espresso-900/10 rounded-2xl p-5 flex flex-col gap-4 shadow-sm">
+        <div className="lg:col-span-8 bg-white border border-espresso-900/10 rounded-2xl p-5 flex flex-col gap-4 shim-surface">
           <div className="flex items-center justify-between">
             <div className="space-y-1.5">
               <Skeleton className="h-5 w-28" />
@@ -132,7 +132,7 @@ export function DashboardOverviewSkeleton() {
           </div>
           <Skeleton className="flex-1 w-full rounded-xl min-h-[220px]" />
         </div>
-        <div className="lg:col-span-4 bg-white border border-espresso-900/10 rounded-2xl p-5 space-y-4 shadow-sm">
+        <div className="lg:col-span-4 bg-white border border-espresso-900/10 rounded-2xl p-5 space-y-4 shim-surface">
           <div className="flex items-center justify-between">
             <Skeleton className="h-5 w-20" />
             <Skeleton className="h-4 w-16" />
@@ -161,7 +161,7 @@ export function EventsPageSkeleton() {
         <Skeleton className="h-4 w-64 ml-3" />
       </div>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 flex-1 min-h-0">
-        <div className="xl:col-span-2 bg-white border border-espresso-900/10 rounded-xl p-5 space-y-4 shadow-sm">
+        <div className="xl:col-span-2 bg-white border border-espresso-900/10 rounded-2xl p-5 space-y-4 shim-surface">
           <div className="flex items-center justify-between pb-3 border-b border-espresso-900/10">
             <Skeleton className="h-5 w-28" />
             <Skeleton className="h-9 w-56 rounded-xl" />
@@ -176,7 +176,7 @@ export function EventsPageSkeleton() {
             </div>
           ))}
         </div>
-        <div className="bg-white border border-espresso-900/10 rounded-xl p-5 space-y-4 shadow-sm hidden xl:flex flex-col">
+        <div className="bg-white border border-espresso-900/10 rounded-2xl p-5 space-y-4 shim-surface hidden xl:flex flex-col">
           <Skeleton className="h-5 w-36" />
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="space-y-1.5">
@@ -210,7 +210,7 @@ export function TemplatesPageSkeleton() {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="bg-white border border-espresso-900/10 rounded-xl overflow-hidden shadow-sm">
+          <div key={i} className="bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shim-surface">
             <div className="p-5 bg-parchment-50 border-b border-espresso-900/10">
               <Skeleton className="w-full aspect-[1.414/1] rounded-lg" />
             </div>
@@ -241,7 +241,7 @@ export function IssuePageSkeleton() {
       </div>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 flex-1 min-h-0">
         <div className="space-y-5">
-          <div className="bg-white border border-espresso-900/10 rounded-xl p-5 space-y-3 shadow-sm">
+          <div className="bg-white border border-espresso-900/10 rounded-2xl p-5 space-y-3 shim-surface">
             <Skeleton className="h-4 w-20" />
             <Skeleton className="h-10 w-full rounded-xl" />
             <div className="flex gap-3">
@@ -249,14 +249,14 @@ export function IssuePageSkeleton() {
               <Skeleton className="h-9 flex-1 rounded-xl" />
             </div>
           </div>
-          <div className="bg-white border border-espresso-900/10 rounded-xl p-5 space-y-4 shadow-sm">
+          <div className="bg-white border border-espresso-900/10 rounded-2xl p-5 space-y-4 shim-surface">
             <Skeleton className="h-5 w-28" />
             <Skeleton className="h-10 w-full rounded-xl" />
             <Skeleton className="h-10 w-full rounded-xl" />
             <Skeleton className="h-10 w-full rounded-xl" />
           </div>
         </div>
-        <div className="bg-white border border-espresso-900/10 rounded-xl p-5 flex flex-col gap-4 shadow-sm">
+        <div className="bg-white border border-espresso-900/10 rounded-2xl p-5 flex flex-col gap-4 shim-surface">
           <div className="flex items-center justify-between pb-3 border-b border-espresso-900/10">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-6 w-24 rounded-full" />
@@ -273,7 +273,7 @@ export function WalletPageSkeleton() {
   return (
     <div className="flex-1 w-full bg-parchment-50">
       <div className="max-w-5xl mx-auto w-full px-4 sm:px-8 py-6 sm:py-8 space-y-6">
-        <div className="bg-white border border-espresso-900/10 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div className="bg-white border border-espresso-900/10 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shim-surface">
           <div className="flex items-center gap-4">
             <Skeleton className="w-16 h-16 rounded-2xl shrink-0" />
             <div className="space-y-2">
@@ -290,7 +290,7 @@ export function WalletPageSkeleton() {
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white border border-espresso-900/10 rounded-2xl p-5 space-y-3 shadow-sm">
+            <div key={i} className="bg-white border border-espresso-900/10 rounded-2xl p-5 space-y-3 shim-surface">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-4 w-20" />
                 <Skeleton className="h-8 w-8 rounded-xl" />
@@ -300,7 +300,7 @@ export function WalletPageSkeleton() {
           ))}
         </div>
 
-        <div className="bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shadow-sm">
+        <div className="bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shim-surface">
           <div className="p-6 border-b border-espresso-900/10 bg-parchment-50/70 space-y-4">
             <Skeleton className="h-6 w-36" />
             <div className="flex flex-wrap items-center justify-between gap-3">

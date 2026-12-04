@@ -169,7 +169,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
 
       {/* Templates Grid / List */}
       {templates.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-12 text-center bg-white border border-espresso-900/10 rounded-2xl shadow-sm min-h-0">
+        <div className="flex-1 flex flex-col items-center justify-center p-12 text-center bg-white border border-espresso-900/10 rounded-2xl shim-surface min-h-0">
           <div className="w-16 h-16 bg-parchment-50 border border-espresso-900/10 rounded-2xl flex items-center justify-center mb-6">
             <Stamp size={28} className="text-copper-600" aria-hidden="true" />
           </div>
@@ -183,7 +183,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
           </Link>
         </div>
       ) : filteredTemplates.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-10 text-center bg-white border border-espresso-900/10 rounded-2xl shadow-sm min-h-0">
+        <div className="flex-1 flex flex-col items-center justify-center p-10 text-center bg-white border border-espresso-900/10 rounded-2xl shim-surface min-h-0">
           <p className="text-sm font-semibold text-ink-900 mb-1">No matching templates found</p>
           <p className="text-xs text-ink-600 mb-4">Try searching with a different term.</p>
           <button type="button" onClick={() => setSearchQuery("")} className="btn-secondary text-xs px-3 py-1.5">
@@ -202,7 +202,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
               return (
                 <div
                   key={t.id}
-                  className="bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shadow-sm flex flex-col"
+                  className="bg-white border border-espresso-900/10 rounded-2xl overflow-hidden shim-surface flex flex-col"
                 >
                   {/* Card Header */}
                   <div className="p-4 pb-2.5 flex items-start justify-between gap-2 border-b border-espresso-900/10">
@@ -237,7 +237,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
                         />
                       </div>
                       <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/60 to-transparent flex items-center justify-center">
-                        <span className="text-[11px] font-medium text-white flex items-center gap-1.5 bg-black/40 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20">
+                        <span className="text-[11px] font-medium text-white flex items-center gap-1.5 bg-espresso-950/65 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20">
                           <Eye size={12} aria-hidden="true" /> Inspect Specimen
                         </span>
                       </div>
@@ -297,7 +297,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
               return (
                 <div 
                   key={t.id} 
-                  className="flex flex-col border border-espresso-900/10 bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md hover:border-copper-500/30 transition-[box-shadow,border-color]"
+                  className="flex flex-col border border-espresso-900/10 bg-white rounded-2xl overflow-hidden shim-surface-interactive hover:border-copper-500/35"
                 >
                   {/* Preview Container */}
                   <button
@@ -407,7 +407,7 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
         onClose={() => setInspectingTemplate(null)}
         maxWidth="max-w-4xl"
         ariaLabel={inspectingTemplate ? `Preview ${inspectingTemplate.name}` : "Template preview"}
-        panelClassName="bg-white border border-espresso-900/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        panelClassName="bg-white border border-espresso-900/12 rounded-[24px] shim-overlay-panel overflow-hidden flex flex-col max-h-[90vh]"
       >
         {inspectingTemplate && (
           <>

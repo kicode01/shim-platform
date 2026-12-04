@@ -171,12 +171,12 @@ function FontSizeSelector({ value, onChange }: { value: number, onChange: (val: 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -5 }}
             transition={{ duration: 0.15 }}
-            className="absolute z-10 w-full mt-1 bg-white border border-zinc-200 rounded-md shadow-lg max-h-48 overflow-y-auto py-1"
+            className="absolute z-10 w-full mt-1 bg-white border border-espresso-900/12 rounded-xl shim-overlay-panel max-h-48 overflow-y-auto py-1"
           >
             {presets.map(p => (
               <button
                 key={p}
-                className={`w-full text-left px-3 py-1 text-sm hover:bg-[#0078d4] hover:text-white transition-colors ${displayValue === p ? 'bg-[#0078d4] text-white' : 'text-zinc-900'}`}
+                className={`w-full text-left px-3 py-1 text-sm transition-colors ${displayValue === p ? 'bg-copper-600 text-white font-semibold' : 'text-ink-900 hover:bg-copper-50 hover:text-copper-700'}`}
                 onClick={() => { onChange(ptToPx(p)); setIsOpen(false); }}
               >
                 {p}

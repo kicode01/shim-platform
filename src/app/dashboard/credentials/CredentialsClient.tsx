@@ -269,25 +269,25 @@ export default function CredentialsClient({
     }
     if (getIsExpired(cert)) {
       return (
-        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-orange-700 bg-orange-50 border border-orange-200/70 shrink-0">
-          <div className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
-          <span className="-translate-y-[1px]">EXPIRED</span>
-        </div>
+        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-orange-700 bg-orange-50 border border-orange-200/80 shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
+          <span>EXPIRED</span>
+        </span>
       );
     }
     if (cert.status === "valid") {
       return (
-        <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-emerald-800 bg-emerald-50 border border-emerald-200/70 shrink-0">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.45)] shrink-0" />
-          <span className="-translate-y-[1px]">VALID</span>
-        </div>
+        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-emerald-800 bg-emerald-50 border border-emerald-200/80 shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.45)] shrink-0" />
+          <span>VALID</span>
+        </span>
       );
     }
     return (
-      <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-red-700 bg-red-50 border border-red-200/70 shrink-0">
-        <div className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
-        <span className="-translate-y-[1px]">REVOKED</span>
-      </div>
+      <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] leading-none font-bold tracking-wider uppercase text-red-700 bg-red-50 border border-red-200/80 shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+        <span>REVOKED</span>
+      </span>
     );
   };
 

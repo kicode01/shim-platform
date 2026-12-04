@@ -136,7 +136,7 @@ export default function AttendClient({ event }: AttendClientProps) {
 
         <div className="flex-1 flex flex-col justify-between">
           {result?.kind === "deferred" ? (
-            <div className="animate-fade-in bg-white border border-espresso-900/10 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col">
+            <div className="animate-fade-in bg-white border border-espresso-900/10 rounded-2xl p-6 sm:p-8 shim-surface flex flex-col">
               <div className="flex items-center gap-3.5 mb-6">
                 <AnimatedCheckBadge size={44} className="shrink-0 text-emerald-600" />
                 <div>
@@ -199,7 +199,7 @@ export default function AttendClient({ event }: AttendClientProps) {
               </p>
             </div>
           ) : result?.kind === "certificate" ? (
-            <div className="animate-fade-in bg-white border border-espresso-900/10 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col">
+            <div className="animate-fade-in bg-white border border-espresso-900/10 rounded-2xl p-6 sm:p-8 shim-surface flex flex-col">
               <div className="flex items-center gap-3.5 mb-6">
                 <AnimatedCheckBadge size={44} className="shrink-0 text-emerald-600" />
                 <div>
@@ -274,7 +274,7 @@ export default function AttendClient({ event }: AttendClientProps) {
                 </div>
               )}
               
-              <div className="space-y-5 bg-white p-6 sm:p-8 rounded-2xl border border-espresso-900/10 shadow-sm">
+              <div className="space-y-5 bg-white p-6 sm:p-8 rounded-2xl border border-espresso-900/10 shim-surface">
                 <SmartField
                   label="Full Name *"
                   htmlFor="name"

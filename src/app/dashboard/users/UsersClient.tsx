@@ -565,6 +565,9 @@ export default function UsersClient({
                             <div className="text-xs text-zinc-500 truncate mt-0.5">
                               {u.email || "No email"}
                             </div>
+                            <div className="text-[10px] font-mono text-zinc-400 truncate mt-0.5 select-all" title={u.id}>
+                              ID: {u.id}
+                            </div>
                           </td>
                           <td className="w-[14%] px-3 py-3.5 align-middle">
                             {renderTierBadge(u.role)}
@@ -613,6 +616,9 @@ export default function UsersClient({
                         </div>
                         <div className="text-xs text-zinc-500 truncate mt-0.5">
                           {u.email || "No email"}
+                        </div>
+                        <div className="text-[10px] font-mono text-zinc-400 truncate mt-0.5 select-all">
+                          ID: {u.id}
                         </div>
                       </div>
                       {renderStatusBadge(u.isActive)}
@@ -667,6 +673,9 @@ export default function UsersClient({
                     </h2>
                     <p className="text-xs text-zinc-500 truncate max-w-[260px]">
                       {editingUser.email}
+                    </p>
+                    <p className="text-[10px] font-mono text-zinc-400 truncate max-w-[260px] select-all">
+                      ID: {editingUser.id}
                     </p>
                   </div>
                 </div>

@@ -77,6 +77,9 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
         avatarIcon: data.user.avatarIcon ?? null,
         canEditProfile: Boolean(data.canEditProfile),
       });
+      if (!data.canEditProfile) {
+        setProfileEditOpen(false);
+      }
     } catch {
       // Ignore transient background sync errors
     }

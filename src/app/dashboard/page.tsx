@@ -20,7 +20,7 @@ export default async function DashboardPage() {
   const issuerFilter = userRole === "admin" ? { deletedAt: null } : { issuerId: userId, deletedAt: null };
   const templateFilter = userRole === "admin" ? {} : { userId };
   const organizerFilter = userRole === "admin" ? {} : { organizerId: userId };
-  const auditFilter = userRole === "admin" ? { action: "VERIFIED" } : { action: "VERIFIED", certificate: { issuerId: userId } };
+  const auditFilter = userRole === "admin" ? { action: "VERIFIED", certificate: { deletedAt: null } } : { action: "VERIFIED", certificate: { issuerId: userId, deletedAt: null } };
   
   let totalCertificates = 0, validCertificates = 0, revokedCertificates = 0;
   let totalTemplates = 0, totalVerifications = 0, totalClaimed = 0;
@@ -102,7 +102,7 @@ export default async function DashboardPage() {
     const key = `${months[d.getMonth()]} ${d.getFullYear().toString().substring(2)}`;
     if (monthlyData[key]) {
       const eff = getEffectiveCertificateStatus(cert, today);
-      if (eff === "valid") monthlyData[key].issued++;
+      if (eff === "valid" || eff === "expired") monthlyData[key].issued++;
       else if (eff === "revoked") monthlyData[key].revoked++;
     }
   });

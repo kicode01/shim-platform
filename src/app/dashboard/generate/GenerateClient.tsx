@@ -156,6 +156,18 @@ function GenerateCertificatesContent() {
     if (eventParam) setSingleEventId(eventParam);
   }, [searchParams]);
 
+  const triggerSampleDownload = (content: string, filename: string, mimeType: string) => {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   // Download Sample CSV Helper with proper UTF-8 BOM and memory cleanup
   const downloadSampleCsv = () => {
     const csvContent = 
@@ -163,16 +175,39 @@ function GenerateCertificatesContent() {
       '"Jane Doe","jane@example.com","Participant","Global Tech Summit 2026","2027-12-31"\n' +
       '"John Smith","john@example.com","Keynote Speaker","Global Tech Summit 2026",""\n' +
       '"Alice Johnson","alice@example.com","VIP Guest","Global Tech Summit 2026","2027-06-30"';
+    triggerSampleDownload(csvContent, "shim_sample.csv", "text/csv;charset=utf-8;");
+  };
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", "shim_sample.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+  // Download Sample JSON Roster Helper
+  const downloadSampleJson = () => {
+    const sampleRows = [
+      {
+        name: "Jane Doe",
+        email: "jane@example.com",
+        role: "Participant",
+        event: "Global Tech Summit 2026",
+        validityDate: "2027-12-31",
+      },
+      {
+        name: "John Smith",
+        email: "john@example.com",
+        role: "Keynote Speaker",
+        event: "Global Tech Summit 2026",
+        validityDate: "",
+      },
+      {
+        name: "Alice Johnson",
+        email: "alice@example.com",
+        role: "VIP Guest",
+        event: "Global Tech Summit 2026",
+        validityDate: "2027-06-30",
+      },
+    ];
+    triggerSampleDownload(
+      JSON.stringify(sampleRows, null, 2),
+      "shim_sample.json",
+      "application/json;charset=utf-8;"
+    );
   };
 
   const processFile = async (file: File) => {
@@ -479,7 +514,7 @@ function GenerateCertificatesContent() {
   );
 
   let previewName = "Candidate Name";
-  let previewRole = selectedTemplate?.name || "Event Role";
+  let previewRole = "Participant";
   let previewEvent = "";
 
     if (mode === "single") {
@@ -507,6 +542,9 @@ function GenerateCertificatesContent() {
             <h3 className="text-lg font-semibold text-zinc-700">
               Preview
             </h3>
+            <span className="text-[11px] font-mono font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-0.5 rounded-md border border-zinc-200/70">
+              ID: {singleSuccess?.id || "PENDING-ISSUE"}
+            </span>
           </div>
           <span className="text-xs font-medium text-zinc-600 bg-zinc-100 px-3 py-1 rounded-full hidden sm:inline-block">
             {(parsedPreviewDesign as any)?.orientation === "portrait" ? "A4 Portrait" : "A4 Landscape"}
@@ -536,8 +574,8 @@ function GenerateCertificatesContent() {
         </div>
 
         <div className="flex justify-between items-center mt-4 pt-4 border-t border-zinc-100 shrink-0 min-h-[32px]">
-          <div className="text-xs font-medium text-zinc-400 truncate">
-            Cryptographically secured on the ledger
+          <div className="text-xs font-medium text-zinc-500">
+            Note: Certificates receive a unique ledger ID and cryptographic hash upon issuance.
           </div>
           {mode === "bulk" && csvData.length > 0 && (
             <div className="flex items-center border border-zinc-200 rounded-md bg-white h-8 ml-4 shadow-sm overflow-hidden shrink-0">
@@ -938,18 +976,27 @@ function GenerateCertificatesContent() {
                 <div className="bg-white border border-zinc-200 rounded-xl max-w-4xl mx-auto w-full flex-1 flex flex-col shadow-sm overflow-hidden min-h-0">
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-100 shrink-0 px-8 py-6">
                     <div>
-                      <h3 className="text-xl font-semibold text-zinc-700">Upload CSV Roster</h3>
+                      <h3 className="text-xl font-semibold text-zinc-700">Upload CSV / JSON Roster</h3>
                       <p className="text-sm font-medium text-zinc-500 mt-1">
-                        Batch process thousands of certificates at once.
+                        Batch process thousands of certificates from a CSV or JSON file.
                       </p>
                     </div>
-                    <button 
-                      type="button" 
-                      onClick={downloadSampleCsv} 
-                      className="flex items-center gap-2 px-4 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-md text-sm font-medium transition-colors shadow-sm shrink-0 whitespace-nowrap"
-                    >
-                      <Download size={16} /> Sample CSV
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button 
+                        type="button" 
+                        onClick={downloadSampleCsv} 
+                        className="flex items-center gap-2 px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-md text-sm font-medium transition-colors shadow-sm shrink-0 whitespace-nowrap"
+                      >
+                        <Download size={16} /> Sample CSV
+                      </button>
+                      <button 
+                        type="button" 
+                        onClick={downloadSampleJson} 
+                        className="flex items-center gap-2 px-3.5 py-2 bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 rounded-md text-sm font-medium transition-colors shadow-sm shrink-0 whitespace-nowrap"
+                      >
+                        <Download size={16} /> Sample JSON
+                      </button>
+                    </div>
                   </div>
 
                   <div className="px-8 pb-8 pt-6 flex flex-col flex-1 overflow-y-auto custom-scrollbar min-h-0">

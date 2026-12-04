@@ -13,7 +13,7 @@ export async function GET() {
     const now = new Date();
     const issuerFilter = userRole === "admin" ? { deletedAt: null } : { issuerId: userId, deletedAt: null };
     const templateFilter = userRole === "admin" ? {} : { userId };
-    const auditFilter = userRole === "admin" ? { action: "VERIFIED" } : { action: "VERIFIED", certificate: { issuerId: userId } };
+    const auditFilter = userRole === "admin" ? { action: "VERIFIED", certificate: { deletedAt: null } } : { action: "VERIFIED", certificate: { issuerId: userId, deletedAt: null } };
 
     const [
       totalCertificates, 
@@ -69,7 +69,7 @@ export async function GET() {
       const key = `${months[d.getMonth()]} ${d.getFullYear().toString().substring(2)}`;
       if (monthlyData[key]) {
         const eff = getEffectiveCertificateStatus(cert, now);
-        if (eff === "valid") monthlyData[key].issued++;
+        if (eff === "valid" || eff === "expired") monthlyData[key].issued++;
         else if (eff === "revoked") monthlyData[key].revoked++;
       }
     });

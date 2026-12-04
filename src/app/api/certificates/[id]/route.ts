@@ -234,20 +234,20 @@ export async function DELETE(
     }
 
     if (permanent) {
-      if (userRole !== "admin") {
-        return NextResponse.json(
-          { message: "Only administrators can permanently purge credentials." },
-          { status: 403 }
-        );
-      }
       const trashed = await prisma.certificate.findUnique({
         where: { id },
-        select: { id: true, deletedAt: true },
+        select: { id: true, deletedAt: true, issuerId: true },
       });
       if (!trashed || !trashed.deletedAt) {
         return NextResponse.json(
           { message: "Certificate not found in trash." },
           { status: 404 }
+        );
+      }
+      if (userRole !== "admin" && trashed.issuerId !== userId) {
+        return NextResponse.json(
+          { message: "You can only permanently purge your own trashed credentials." },
+          { status: 403 }
         );
       }
       await prisma.auditLog.deleteMany({ where: { certificateId: id } });

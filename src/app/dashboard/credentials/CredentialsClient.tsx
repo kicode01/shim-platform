@@ -700,8 +700,7 @@ export default function CredentialsClient({
                                   {updatingId === cert.id ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
                                   <span>Restore</span>
                                 </button>
-                                {isAdmin && (
-                                  confirmPurgeId === cert.id ? (
+                                {confirmPurgeId === cert.id ? (
                                     <div className="flex items-center gap-1 bg-red-50 p-1 rounded-md border border-red-200">
                                       <span className="text-[10px] font-bold uppercase text-red-700 px-1">Purge?</span>
                                       <button
@@ -725,13 +724,12 @@ export default function CredentialsClient({
                                       onClick={() => setConfirmPurgeId(cert.id)}
                                       disabled={updatingId === cert.id}
                                       className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/80 transition-colors disabled:opacity-50"
-                                      title="Permanently Purge (Admin)"
+                                      title="Permanently Delete"
                                     >
                                       <Trash2 size={13} />
                                       <span>Purge</span>
                                     </button>
-                                  )
-                                )}
+                                  )}
                               </div>
                             ) : confirmDeleteId === cert.id ? (
                               <div className="flex items-center gap-1 bg-red-50 p-1 rounded-md border border-red-100">
@@ -867,8 +865,7 @@ export default function CredentialsClient({
                               {updatingId === cert.id ? <Loader2 size={16} className="animate-spin" /> : <RotateCcw size={16} />}
                               <span>Restore</span>
                             </button>
-                            {isAdmin && (
-                              confirmPurgeId === cert.id ? (
+                            {confirmPurgeId === cert.id ? (
                                 <div className="flex items-center gap-1 bg-red-50 p-1 rounded-md border border-red-200 shrink-0">
                                   <button
                                     onClick={() => handlePurgeCertificate(cert.id)}
@@ -893,8 +890,7 @@ export default function CredentialsClient({
                                   <Trash2 size={15} />
                                   <span>Purge</span>
                                 </button>
-                              )
-                            )}
+                              )}
                           </>
                         ) : (
                           <>

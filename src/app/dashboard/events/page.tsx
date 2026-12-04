@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireDashboardPageAccess } from "@/lib/auth-guard";
+import { sortEventsByDateDesc } from "@/lib/validation";
 
 import EventsClient from "./EventsClient";
 
@@ -31,7 +32,7 @@ export default async function EventsPage() {
     })
   ]);
 
-  const serializedEvents = events.map(e => ({
+  const serializedEvents = sortEventsByDateDesc(events).map(e => ({
     ...e,
     date: e.date ? e.date.toISOString() : null,
     createdAt: e.createdAt.toISOString(),

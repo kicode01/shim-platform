@@ -305,3 +305,91 @@ export function parseValidityDateInput(input: unknown): {
   }
   return { provided: true, date: parsed };
 }
+
+const CLAIM_METHOD_LABELS: Record<string, string> = {
+  manual_issue_link: "Attendee via issue link",
+  bulk_issue_link: "Attendee via batch issue",
+  resend_link: "Attendee via resent link",
+  wallet_link_on_signup: "Attendee on registration",
+  kiosk_check_in: "Attendee via check-in",
+  wallet_link: "Attendee via wallet link",
+};
+
+/**
+ * Masks raw IP addresses (and normalizes loopback addresses) for privacy-safe audit display.
+ */
+export function maskIpAddress(ipAddress: string | null | undefined): string | null {
+  if (!ipAddress) return null;
+  const first = ipAddress.split(",")[0].trim();
+  if (!first || first.toLowerCase() === "unknown") return null;
+
+  if (first === "::1" || first === "127.0.0.1" || first === "::ffff:127.0.0.1") {
+    return "Local Network";
+  }
+
+  const ipv4 = first.replace(/^::ffff:/i, "");
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(ipv4)) {
+    const parts = ipv4.split(".");
+    return `${parts[0]}.${parts[1]}.*.*`;
+  }
+
+  if (first.includes(":")) {
+    const hextets = first.split(":").filter(Boolean);
+    if (hextets.length >= 2) {
+      return `${hextets[0]}:${hextets[1]}::*`;
+    }
+    return "Masked IP";
+  }
+
+  return first;
+}
+
+/**
+ * Resolves a human-readable actor label for AuditLog entries without exposing
+ * internal claim identifiers or unmasked loopback/client IPs.
+ */
+export function formatAuditActor({
+  action,
+  ipAddress,
+  issuerName,
+  details,
+}: {
+  action: string;
+  ipAddress?: string | null;
+  issuerName?: string | null;
+  details?: string | null;
+}): string {
+  let parsedActorName: string | null = null;
+  if (details) {
+    try {
+      const parsed = JSON.parse(details);
+      if (typeof parsed?.actorName === "string" && parsed.actorName.trim()) {
+        parsedActorName = parsed.actorName.trim();
+      }
+    } catch {
+      // Ignore non-JSON details strings
+    }
+  }
+
+  switch (action) {
+    case "ISSUED":
+      return issuerName?.trim() || parsedActorName || "Issuer";
+    case "VERIFIED": {
+      const masked = maskIpAddress(ipAddress);
+      return masked ? `Guest (${masked})` : "Guest";
+    }
+    case "CLAIMED": {
+      const key = (ipAddress || "").trim();
+      if (key && CLAIM_METHOD_LABELS[key]) {
+        return CLAIM_METHOD_LABELS[key];
+      }
+      return "Attendee";
+    }
+    case "REVOKED":
+    case "RESTORED":
+    case "ARCHIVED":
+      return parsedActorName || "Admin";
+    default:
+      return parsedActorName || "System";
+  }
+}

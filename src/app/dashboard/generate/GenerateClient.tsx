@@ -32,6 +32,28 @@ import {
 import Link from "next/link";
 import CertificateView from "@/components/CertificateView";
 import { downloadCertificatePdf, downloadBatchCertificatesPdf } from "@/lib/pdf-export";
+import { isValidEmail, validateFutureOrTodayValidityDate } from "@/lib/validation";
+
+function normalizeBatchRow(row: Record<string, any>) {
+  const normRow: Record<string, any> = {};
+  for (const [key, val] of Object.entries(row || {})) {
+    const k = key.trim().toLowerCase();
+    if (k === "name" || k === "recipient name" || k === "full name" || k === "fullname" || k === "participant" || k === "recipientname") {
+      normRow.name = val;
+    } else if (k === "email" || k === "email address" || k === "recipient email" || k === "recipientemail") {
+      normRow.email = val;
+    } else if (k === "role" || k === "title" || k === "category") {
+      normRow.role = val;
+    } else if (k === "event" || k === "event name" || k === "event title" || k === "eventname") {
+      normRow.event = val;
+    } else if (k === "validitydate" || k === "validity_date" || k === "validity date" || k === "expiration" || k === "expires") {
+      normRow.validityDate = val;
+    } else {
+      normRow[key.trim()] = val;
+    }
+  }
+  return normRow;
+}
 
 function GenerateCertificatesContent() {
   const router = useRouter();
@@ -153,12 +175,46 @@ function GenerateCertificatesContent() {
     URL.revokeObjectURL(url);
   };
 
-  const processFile = (file: File) => {
+  const processFile = async (file: File) => {
     setUploadError(null);
     if (!file) return;
-    
-    if (file.type !== "text/csv" && !file.name.toLowerCase().endsWith(".csv")) {
-      setUploadError("Invalid file type. Please upload a .csv file.");
+
+    const lowerName = file.name.toLowerCase();
+    const isCsv = file.type === "text/csv" || lowerName.endsWith(".csv");
+    const isJson = file.type === "application/json" || lowerName.endsWith(".json");
+
+    if (!isCsv && !isJson) {
+      setUploadError("Invalid file type. Please upload a .csv or .json file.");
+      return;
+    }
+
+    if (isJson) {
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const rows = Array.isArray(parsed)
+          ? parsed
+          : Array.isArray(parsed?.recipients)
+            ? parsed.recipients
+            : Array.isArray(parsed?.data)
+              ? parsed.data
+              : null;
+        if (!rows) {
+          setUploadError("Uploaded JSON must be an array of recipient objects (or contain a 'recipients' array).");
+          return;
+        }
+        const normalized = rows.map((row: any) => normalizeBatchRow(row));
+        const valid = normalized.filter((row: any) => row.name && String(row.name).trim().length > 0);
+        setCsvData(valid);
+        setPreviewIndex(0);
+        if (valid.length > 0) {
+          setBulkStep(2);
+        } else {
+          setUploadError("Uploaded JSON contains no valid records with a 'name' field.");
+        }
+      } catch {
+        setUploadError("Failed to parse the JSON file. Please verify its syntax.");
+      }
       return;
     }
 
@@ -166,27 +222,7 @@ function GenerateCertificatesContent() {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
-        const normalized = (results.data || []).map((row: any) => {
-          const normRow: any = {};
-          for (const [key, val] of Object.entries(row || {})) {
-            const k = key.trim().toLowerCase();
-            if (k === "name" || k === "recipient name" || k === "full name" || k === "fullname" || k === "participant") {
-              normRow.name = val;
-            } else if (k === "email" || k === "email address" || k === "recipient email") {
-              normRow.email = val;
-            } else if (k === "role" || k === "title" || k === "category") {
-              normRow.role = val;
-            } else if (k === "event" || k === "event name" || k === "event title") {
-              normRow.event = val;
-            } else if (k === "validitydate" || k === "validity_date" || k === "validity date" || k === "expiration" || k === "expires") {
-              normRow.validityDate = val;
-            } else {
-              normRow[key.trim()] = val;
-            }
-          }
-          return normRow;
-        });
-
+        const normalized = (results.data || []).map((row: any) => normalizeBatchRow(row));
         const valid = normalized.filter((row: any) => row.name && String(row.name).trim().length > 0);
         setCsvData(valid);
         setPreviewIndex(0);
@@ -235,8 +271,21 @@ function GenerateCertificatesContent() {
   const handleSingleIssue = async (e: React.FormEvent | null, shouldDownload: boolean = true) => {
     if (e) e.preventDefault();
     if (!selectedTemplate || !singleName.trim()) {
-      showToast("Please provide candidate name and select a template.", "error");
+      showToast("Please enter the candidate's full name and select a template.", "error");
       return;
+    }
+
+    if (singleEmail.trim() && !isValidEmail(singleEmail)) {
+      showToast("Please enter a valid recipient email address.", "error");
+      return;
+    }
+
+    if (singleValidityDate) {
+      const validityError = validateFutureOrTodayValidityDate(singleValidityDate);
+      if (validityError) {
+        showToast(validityError, "error");
+        return;
+      }
     }
 
     setSingleIssuing(true);
@@ -249,7 +298,7 @@ function GenerateCertificatesContent() {
         body: JSON.stringify({
           recipientName: singleName.trim(),
           recipientEmail: singleEmail.trim(),
-          role: singleRole.trim() || matchedSingleUser?.certificateRole || selectedTemplate.name,
+          role: singleRole.trim() || matchedSingleUser?.certificateRole || "Participant",
           eventId: singleEventId.trim(),
           templateId: selectedTemplate.id,
           validityDate: singleValidityDate || null,
@@ -303,6 +352,14 @@ function GenerateCertificatesContent() {
   const handleBulkIssue = async () => {
     if (!selectedTemplate || csvData.length === 0) return;
 
+    if (bulkValidityDate) {
+      const validityError = validateFutureOrTodayValidityDate(bulkValidityDate);
+      if (validityError) {
+        showToast(validityError, "error");
+        return;
+      }
+    }
+
     setBulkIssuing(true);
 
     try {
@@ -312,7 +369,7 @@ function GenerateCertificatesContent() {
         body: JSON.stringify({
           templateId: selectedTemplate.id,
           recipients: csvData,
-          defaultRole: selectedTemplate.name,
+          defaultRole: "Participant",
           defaultEventId: bulkEventId,
           defaultValidityDate: bulkValidityDate || null,
         })
@@ -518,7 +575,7 @@ function GenerateCertificatesContent() {
             <button
               type="button"
               onClick={() => handleSingleIssue(null, false)}
-              disabled={singleIssuing || !singleName.trim()}
+              disabled={singleIssuing}
               className="flex-1 py-3 px-3 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 text-center flex items-center justify-center gap-1.5"
             >
               {singleIssuing && <Loader2 size={14} className="animate-spin" />}
@@ -762,7 +819,6 @@ function GenerateCertificatesContent() {
                         value={singleName}
                         onChange={e => setSingleName(e.target.value)}
                         placeholder="e.g. Jane Doe"
-                        required
                       />
                     </div>
 
@@ -795,7 +851,7 @@ function GenerateCertificatesContent() {
                           setSingleRole(e.target.value);
                           setRoleEditedManually(Boolean(e.target.value.trim()));
                         }}
-                        placeholder={matchedSingleUser?.certificateRole || selectedTemplate?.name || "e.g. Keynote Speaker"}
+                        placeholder={matchedSingleUser?.certificateRole || "e.g. Participant, Keynote Speaker"}
                       />
                       {matchedSingleUser && (
                         <p className="text-xs text-emerald-700 mt-1 font-medium">
@@ -845,7 +901,7 @@ function GenerateCertificatesContent() {
                         type="button"
                         onClick={() => handleSingleIssue(null, false)}
                         className="sm:w-1/2 bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-700 py-3 rounded-md text-sm font-medium flex justify-center items-center gap-2 transition-colors shadow-sm disabled:opacity-50"
-                        disabled={singleIssuing || !singleName.trim()}
+                        disabled={singleIssuing}
                       >
                         {singleIssuing && <Loader2 size={18} className="animate-spin" />}
                         <span>Issue Only</span>
@@ -853,7 +909,7 @@ function GenerateCertificatesContent() {
                       <button 
                         type="submit" 
                         className="sm:w-1/2 bg-zinc-700 hover:bg-zinc-700 text-white py-3 rounded-md text-sm font-medium flex justify-center items-center gap-2 transition-colors shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
-                        disabled={singleIssuing || !singleName.trim()}
+                        disabled={singleIssuing}
                       >
                         {singleIssuing && <Loader2 size={18} className="animate-spin" />}
                         <span>Issue & Download</span>
@@ -942,7 +998,7 @@ function GenerateCertificatesContent() {
                         <Upload size={24} />
                       </div>
                       <h4 className="text-lg font-semibold text-zinc-700 mb-2">
-                        {isDragging ? "Drop CSV Here" : "Click or Drag CSV to upload"}
+                        {isDragging ? "Drop CSV or JSON Here" : "Click or Drag CSV or JSON to upload"}
                       </h4>
                       <p className="text-sm font-medium text-zinc-500 max-w-sm mx-auto leading-relaxed">
                         Required: <code className="bg-zinc-100 text-zinc-700 px-1.5 py-0.5 rounded font-mono mx-0.5">name</code> <br/>
@@ -956,7 +1012,7 @@ function GenerateCertificatesContent() {
                       <input 
                         id="csv-file-input" 
                         type="file" 
-                        accept=".csv" 
+                        accept=".csv,.json,application/json,text/csv" 
                         onChange={handleFileUpload} 
                         className="hidden" 
                       />

@@ -56,7 +56,7 @@ export default function HomeClient({
               {/* Action Bar - Sign In CTAs (authenticated users redirect before render) */}
               <div className="flex flex-col gap-3 mt-4">
                 <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/login" prefetch={false} className={heroBtnClass}>
+                  <Link href="/register" prefetch={false} className={heroBtnClass}>
                     Get Started
                     <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                   </Link>
@@ -145,6 +145,23 @@ export default function HomeClient({
             </div>
           </motion.div>
         </section>
+
+        {/* Footer */}
+        <footer className="bg-[#0a0a0a] border-t border-zinc-900 py-10 relative z-10">
+          <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+            <div className="flex items-center gap-2 text-zinc-300 font-semibold tracking-tight">
+              <span>shim</span>
+              <span className="text-zinc-600">·</span>
+              <span className="font-normal text-zinc-500">Digital Credential Platform</span>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-5">
+              <Link href="/validate" prefetch={false} className="hover:text-zinc-300 transition-colors">Verify Credential</Link>
+              <Link href="/login" prefetch={false} className="hover:text-zinc-300 transition-colors">Sign In</Link>
+              <Link href="/register" prefetch={false} className="hover:text-zinc-300 transition-colors">Register</Link>
+            </div>
+            <div>&copy; 2026 shim. All rights reserved.</div>
+          </div>
+        </footer>
       </main>
 
       {/* Floating Help & Support Action Button */}

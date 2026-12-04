@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Search, Loader2 } from "lucide-react";
+import { formatAuditActor } from "@/lib/security";
 
 type AuditLogType = {
   id: string;
@@ -13,6 +14,7 @@ type AuditLogType = {
     id: string;
     recipientName: string;
     recipientEmail: string | null;
+    issuerName?: string | null;
     event: {
       name: string;
     }
@@ -30,27 +32,6 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
 
   const filters = ["All", "Issuance", "Verification", "Claims", "Revocations"];
 
-  const filteredLogs = initialLogs.filter(log => {
-    // Action filter
-    if (filter === "Issuance" && log.action !== "ISSUED") return false;
-    if (filter === "Verification" && log.action !== "VERIFIED") return false;
-    if (filter === "Claims" && log.action !== "CLAIMED") return false;
-    if (filter === "Revocations" && log.action !== "REVOKED") return false;
-
-    // Search filter
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      const recipient = log.certificate?.recipientName?.toLowerCase() || "";
-      const eventName = log.certificate?.event?.name?.toLowerCase() || "";
-      const certId = log.certificate?.id?.toLowerCase() || "";
-      const targetMatch = recipient.includes(term) || eventName.includes(term) || certId.includes(term);
-      const actionMatch = log.action.toLowerCase().includes(term);
-      if (!targetMatch && !actionMatch) return false;
-    }
-
-    return true;
-  });
-
   const getActionText = (action: string) => {
     switch (action) {
       case "ISSUED": return "Generated certificate";
@@ -63,17 +44,35 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
     }
   };
 
-  const getActorText = (action: string, ipAddress: string | null) => {
-    switch (action) {
-      case "ISSUED": return "System";
-      case "VERIFIED": return ipAddress ? `Guest (${ipAddress})` : "Guest";
-      case "CLAIMED": return ipAddress ? `Attendee (${ipAddress})` : "Attendee";
-      case "REVOKED": return "Admin";
-      case "RESTORED": return "Admin";
-      case "ARCHIVED": return "Admin";
-      default: return "System";
+  const getActorText = (log: AuditLogType) =>
+    formatAuditActor({
+      action: log.action,
+      ipAddress: log.ipAddress,
+      issuerName: log.certificate?.issuerName,
+      details: log.details,
+    });
+
+  const filteredLogs = initialLogs.filter(log => {
+    // Action filter
+    if (filter === "Issuance" && log.action !== "ISSUED") return false;
+    if (filter === "Verification" && log.action !== "VERIFIED") return false;
+    if (filter === "Claims" && log.action !== "CLAIMED") return false;
+    if (filter === "Revocations" && log.action !== "REVOKED" && log.action !== "RESTORED") return false;
+
+    // Search filter
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      const recipient = log.certificate?.recipientName?.toLowerCase() || "";
+      const eventName = log.certificate?.event?.name?.toLowerCase() || "";
+      const certId = log.certificate?.id?.toLowerCase() || "";
+      const actorText = getActorText(log).toLowerCase();
+      const targetMatch = recipient.includes(term) || eventName.includes(term) || certId.includes(term) || actorText.includes(term);
+      const actionMatch = log.action.toLowerCase().includes(term) || getActionText(log.action).toLowerCase().includes(term);
+      if (!targetMatch && !actionMatch) return false;
     }
-  };
+
+    return true;
+  });
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -172,8 +171,8 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
                             </div>
                           </td>
                           <td className="w-[25%] px-4 py-3 overflow-hidden">
-                            <div className="font-medium text-sm text-zinc-700 truncate" title={getActorText(log.action, log.ipAddress)}>
-                              {getActorText(log.action, log.ipAddress)}
+                            <div className="font-medium text-sm text-zinc-700 truncate" title={getActorText(log)}>
+                              {getActorText(log)}
                             </div>
                           </td>
                           <td className="w-[25%] px-4 py-3 overflow-hidden">
@@ -216,7 +215,7 @@ export default function AuditClient({ initialLogs }: { initialLogs: AuditLogType
                         <div suppressHydrationWarning className="text-sm text-zinc-500">{formatDate(log.createdAt)}</div>
                         <div className="text-[13px] font-medium text-zinc-700 shrink-0">{getActionText(log.action)}</div>
                       </div>
-                      <div className="mt-1 text-sm text-zinc-700">{getActorText(log.action, log.ipAddress)}</div>
+                      <div className="mt-1 text-sm text-zinc-700">{getActorText(log)}</div>
                       <div className="mt-0.5 text-[13px] text-zinc-500 truncate">
                         {log.certificate ? `${log.certificate.recipientName} · ${log.certificate.event?.name || "Event"}` : "Unknown Target"}
                       </div>

@@ -183,12 +183,15 @@ export async function PATCH(
       data: updateData
     });
 
-    if (status === "revoked") {
+    if (status !== undefined && status !== existing.status) {
       await prisma.auditLog.create({
         data: {
-          action: "REVOKED",
+          action: status === "revoked" ? "REVOKED" : "RESTORED",
           certificateId: id,
-          ipAddress: req.headers.get("x-forwarded-for") || "unknown"
+          ipAddress: req.headers.get("x-forwarded-for") || "unknown",
+          details: JSON.stringify({
+            actorName: user.name || user.email || (userRole === "admin" ? "Admin" : "Organizer"),
+          }),
         }
       });
     }
@@ -219,7 +222,7 @@ export async function DELETE(
   try {
     const dbUser = await prisma.user.findUnique({
       where: { id: (session.user as any).id },
-      select: { id: true, role: true, isActive: true, allowedPages: true },
+      select: { id: true, name: true, email: true, role: true, isActive: true, allowedPages: true },
     });
     if (!dbUser || !dbUser.isActive) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
@@ -266,6 +269,9 @@ export async function DELETE(
       data: {
         action: "ARCHIVED",
         certificateId: id,
+        details: JSON.stringify({
+          actorName: dbUser.name || dbUser.email || (userRole === "admin" ? "Admin" : "Organizer"),
+        }),
         ipAddress: req.headers.get("x-forwarded-for") || "unknown",
       },
     });

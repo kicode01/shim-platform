@@ -44,6 +44,7 @@ interface StatsData {
   totalCertificates: number;
   validCertificates: number;
   revokedCertificates: number;
+  expiredCertificates?: number;
   totalTemplates: number;
   validationRate: number;
   totalVerifications: number;
@@ -75,7 +76,7 @@ export default function DashboardClient({
   initialEvents: EventItem[];
   initialStats: StatsData;
   allCertificates?: { issueDate: string | Date; status: string; validityDate?: string | Date | null; isClaimed: boolean }[];
-  allVerifications?: { timestamp: string | Date }[];
+  allVerifications?: { createdAt?: string | Date; timestamp?: string | Date }[];
   isAdmin?: boolean;
   userRole?: string;
   allowedPages?: string[];
@@ -144,10 +145,14 @@ export default function DashboardClient({
 
   // Aggregate current period
   const currentCerts = allCertificates.filter(c => new Date(c.issueDate) >= start);
-  const currentVerifs = allVerifications.filter(v => new Date(v.timestamp) >= start);
-  
+  const currentVerifs = allVerifications.filter((v) => {
+    const raw = v.createdAt ?? v.timestamp;
+    return raw ? new Date(raw) >= start : false;
+  });
+
   const currentValid = currentCerts.filter(c => getEffectiveCertificateStatus(c) === "valid").length;
   const currentRevoked = currentCerts.filter(c => getEffectiveCertificateStatus(c) === "revoked").length;
+  const currentExpired = currentCerts.filter(c => getEffectiveCertificateStatus(c) === "expired").length;
   const currentClaimed = currentCerts.filter(c => c.isClaimed).length;
   const currentValidationRate = currentCerts.length > 0 ? Math.round((currentValid / currentCerts.length) * 100) : 0;
 
@@ -156,8 +161,10 @@ export default function DashboardClient({
     const d = new Date(c.issueDate);
     return d >= prevStart && d < start;
   });
-  const prevVerifs = allVerifications.filter(v => {
-    const d = new Date(v.timestamp);
+  const prevVerifs = allVerifications.filter((v) => {
+    const raw = v.createdAt ?? v.timestamp;
+    if (!raw) return false;
+    const d = new Date(raw);
     return d >= prevStart && d < start;
   });
 
@@ -167,11 +174,15 @@ export default function DashboardClient({
   const prevValidationRate = prevCerts.length > 0 ? Math.round((prevValid / prevCerts.length) * 100) : 0;
 
   // Build final stats object
-  const currentStats = timeframe === "all" ? initialStats : {
+  const currentStats = timeframe === "all" ? {
+    ...initialStats,
+    expiredCertificates: initialStats.expiredCertificates ?? currentExpired,
+  } : {
     ...initialStats,
     totalCertificates: currentCerts.length,
     validCertificates: currentValid,
     revokedCertificates: currentRevoked,
+    expiredCertificates: currentExpired,
     totalClaimed: currentClaimed,
     totalVerifications: currentVerifs.length,
     validationRate: currentValidationRate,
@@ -313,12 +324,69 @@ export default function DashboardClient({
       {/* Key Metrics Ribbon */}
       <div id="mob-panel-stats" className="mob-panel mob-stat-row bg-zinc-200 border border-zinc-200 rounded-xl shadow-sm mb-6 shrink-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-[1px] overflow-hidden">
         {[
-          { label: "Total Issued", value: currentStats.totalCertificates, Icon: Files, iconColor: "text-zinc-900", trend: trends.total, trendLabel: getTrendLabel(), isPositive: !trends.total.startsWith("-") },
-          { label: "Valid & Active", value: currentStats.validCertificates, Icon: ShieldCheck, iconColor: "text-zinc-900", trend: trends.valid, trendLabel: getTrendLabel(), isPositive: !trends.valid.startsWith("-") },
-          { label: "Verifications", value: currentStats.totalVerifications, Icon: BadgeCheck, iconColor: "text-zinc-900", trend: trends.verifs, trendLabel: getTrendLabel(), isPositive: !trends.verifs.startsWith("-") },
-          { label: "Revoked", value: currentStats.revokedCertificates, Icon: XOctagon, iconColor: "text-zinc-900", trend: trends.revoked.startsWith("-") ? trends.revoked : `+${trends.revoked}`, trendLabel: getTrendLabel(), isPositive: trends.revoked.startsWith("-") || trends.revoked === "0" },
-          { label: "Total Claimed", value: currentStats.totalClaimed, Icon: Award, iconColor: "text-zinc-900", trend: trends.claimed, trendLabel: getTrendLabel(), isPositive: !trends.claimed.startsWith("-") },
-          { label: "Validation Rate", value: `${currentStats.validationRate}%`, Icon: Activity, iconColor: "text-zinc-900", trend: trends.rate, trendLabel: getTrendLabel(), isPositive: !trends.rate.startsWith("-") },
+          {
+            label: "Total Issued",
+            value: currentStats.totalCertificates,
+            Icon: Files,
+            iconColor: "text-zinc-900",
+            trend: trends.total,
+            trendLabel: getTrendLabel(),
+            isPositive: !trends.total.startsWith("-"),
+            arrowUp: !trends.total.startsWith("-"),
+          },
+          {
+            label: "Valid & Active",
+            value: currentStats.validCertificates,
+            Icon: ShieldCheck,
+            iconColor: "text-zinc-900",
+            trend: trends.valid,
+            trendLabel: getTrendLabel(),
+            isPositive: !trends.valid.startsWith("-"),
+            arrowUp: !trends.valid.startsWith("-"),
+            subtext: (currentStats.expiredCertificates ?? 0) > 0
+              ? `${(currentStats.expiredCertificates ?? 0).toLocaleString()} expired`
+              : undefined,
+          },
+          {
+            label: "Verifications",
+            value: currentStats.totalVerifications,
+            Icon: BadgeCheck,
+            iconColor: "text-zinc-900",
+            trend: trends.verifs,
+            trendLabel: getTrendLabel(),
+            isPositive: !trends.verifs.startsWith("-"),
+            arrowUp: !trends.verifs.startsWith("-"),
+          },
+          {
+            label: "Revoked",
+            value: currentStats.revokedCertificates,
+            Icon: XOctagon,
+            iconColor: "text-zinc-900",
+            trend: trends.revoked.startsWith("-") ? trends.revoked : `+${trends.revoked}`,
+            trendLabel: getTrendLabel(),
+            isPositive: trends.revoked.startsWith("-") || trends.revoked === "0",
+            arrowUp: !trends.revoked.startsWith("-") && trends.revoked !== "0",
+          },
+          {
+            label: "Total Claimed",
+            value: currentStats.totalClaimed,
+            Icon: Award,
+            iconColor: "text-zinc-900",
+            trend: trends.claimed,
+            trendLabel: getTrendLabel(),
+            isPositive: !trends.claimed.startsWith("-"),
+            arrowUp: !trends.claimed.startsWith("-"),
+          },
+          {
+            label: "Validation Rate",
+            value: `${currentStats.validationRate}%`,
+            Icon: Activity,
+            iconColor: "text-zinc-900",
+            trend: trends.rate,
+            trendLabel: getTrendLabel(),
+            isPositive: !trends.rate.startsWith("-"),
+            arrowUp: !trends.rate.startsWith("-"),
+          },
         ].map((stat, idx) => {
           const Icon = stat.Icon;
           return (
@@ -334,10 +402,15 @@ export default function DashboardClient({
             <div className="text-3xl font-bold text-zinc-800 tracking-tight relative z-10">
               {typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value}
             </div>
+            {stat.subtext && (
+              <div className="text-[11px] font-medium text-amber-600 mt-1 relative z-10">
+                {stat.subtext}
+              </div>
+            )}
             {stat.trend !== "0%" && stat.trend !== "+0%" && stat.trend !== "0.0%" && stat.trend !== "+0.0%" && stat.trend !== "0" && stat.trend !== "+0" && (
               <div className="flex items-center gap-1 text-xs mt-1.5 relative z-10">
                 <span className={`inline-flex items-center gap-0.5 font-medium ${stat.isPositive ? 'text-emerald-600' : 'text-zinc-500'}`}>
-                  {stat.isPositive ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                  {stat.arrowUp ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                   {stat.trend}
                 </span>
               </div>

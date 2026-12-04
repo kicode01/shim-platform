@@ -12,6 +12,7 @@ import {
   MAX_PASSWORD_LENGTH,
   validatePasswordStrength,
 } from "@/lib/password";
+import { isValidEmail } from "@/lib/validation";
 
 /* Same tokens as LoginClient — see the notes there. Kept in sync deliberately
    so the two screens cannot drift apart again. */
@@ -174,6 +175,11 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
     setAlreadyRegistered(false);
+
+    if (!isValidEmail(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
 
     const strengthError = validatePasswordStrength(password);
     if (strengthError) {

@@ -30,17 +30,17 @@ export default async function AuditPage() {
       recipientName: true,
       recipientEmail: true,
       eventId: true,
-      event: { select: { id: true, name: true } }
+      event: { select: { id: true, name: true } },
+      issuer: { select: { name: true, email: true } },
     }
   });
 
   const certIds = certificates.map(c => c.id);
 
-  // Get all audit logs for these certificates, or all if admin
+  // Load all matching audit logs so historical claims, scans, and revocations remain accessible
   const auditLogs = await prisma.auditLog.findMany({
     where: userRole === "admin" ? {} : { certificateId: { in: certIds } },
     orderBy: { createdAt: "desc" },
-    take: 100
   });
 
   const certMap = new Map(certificates.map(c => [c.id, c]));
@@ -59,6 +59,7 @@ export default async function AuditPage() {
         id: cert.id,
         recipientName: cert.recipientName,
         recipientEmail: cert.recipientEmail,
+        issuerName: cert.issuer?.name || cert.issuer?.email || null,
         event: {
           name: event?.name || "Unknown Event"
         }

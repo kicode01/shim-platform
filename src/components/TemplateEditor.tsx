@@ -12,6 +12,7 @@ import QRCode from "qrcode";
 import { QRCodeSVG } from "qrcode.react";
 import { Select } from "@/components/ui/Select";
 import { PRESETS } from "@/lib/presets";
+import { validateMeaningfulTitle, validateTemplateDesignContent } from "@/lib/validation";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 
 interface TemplateEditorProps {
@@ -1707,10 +1708,18 @@ export default function TemplateEditor({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError("Template name is required.");
+    const nameError = validateMeaningfulTitle(name, "Template name");
+    if (nameError) {
+      setError(nameError);
       setActiveTab("builder");
-      setTimeout(() => alert("Please provide a Template Name before saving."), 10);
+      setTimeout(() => alert(nameError), 10);
+      return;
+    }
+    const designError = validateTemplateDesignContent(design);
+    if (designError) {
+      setError(designError);
+      setActiveTab("builder");
+      setTimeout(() => alert(designError), 10);
       return;
     }
     setError('');

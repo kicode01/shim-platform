@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiStaffAccess } from "@/lib/auth-guard";
+import { validateMeaningfulTitle, validateTemplateDesignContent } from "@/lib/validation";
 
 export async function GET(
   req: Request,
@@ -50,6 +51,18 @@ export async function PUT(
     }
 
     let finalName = (name !== undefined ? name : existingTemplate.name)?.trim() || existingTemplate.name;
+    if (name !== undefined) {
+      const nameError = validateMeaningfulTitle(name, "Template name");
+      if (nameError) {
+        return NextResponse.json({ message: nameError }, { status: 400 });
+      }
+    }
+    if (designData !== undefined) {
+      const designError = validateTemplateDesignContent(designData);
+      if (designError) {
+        return NextResponse.json({ message: designError }, { status: 400 });
+      }
+    }
 
     // Fetch existing templates that start with this name to determine if we need a suffix, excluding the current one
     const existingTemplates = await prisma.template.findMany({

@@ -26,7 +26,7 @@ import {
   OrganizerPageKey,
 } from "@/lib/permissions";
 import type { ProfileEditingFeature } from "@/lib/features";
-import { emitProfileSyncSignal } from "@/lib/profile";
+import { emitProfileSyncSignal, isDemoAccountEmail } from "@/lib/profile";
 
 export interface ManageUser {
   id: string;
@@ -137,9 +137,11 @@ export default function UsersClient({
       return (
         (u.name || "").toLowerCase().includes(q) ||
         (u.email || "").toLowerCase().includes(q) ||
+        u.id.toLowerCase().includes(q) ||
         (u.membershipId || "").toLowerCase().includes(q) ||
         u.role.toLowerCase().includes(q) ||
-        u.certificateRole.toLowerCase().includes(q)
+        u.certificateRole.toLowerCase().includes(q) ||
+        (u.id === currentUserId && "you".includes(q))
       );
     });
   }, [users, searchTerm, tierFilter]);
@@ -769,12 +771,14 @@ export default function UsersClient({
                       Account Status
                     </div>
                     <div className="text-[11px] text-zinc-500">
-                      Suspended users cannot sign in or call dashboard APIs
+                      {isDemoAccountEmail(editingUser.email)
+                        ? "Built-in demo accounts are protected and cannot be suspended"
+                        : "Suspended users cannot sign in or call dashboard APIs"}
                     </div>
                   </div>
                   <button
                     type="button"
-                    disabled={isEditingSelf}
+                    disabled={isEditingSelf || isDemoAccountEmail(editingUser.email)}
                     onClick={() => setFormIsActive((v) => !v)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50 ${
                       formIsActive

@@ -442,9 +442,23 @@ export default function Navbar({ initialHost = "" }: { initialHost?: string }) {
               /validate bar ran edge-to-edge — the two surfaces disagreed.) */}
           <div className="shrink-0 h-full flex items-center">
             <Link 
-              href={isLandingMode ? "/" : isPortalMode ? "/portal" : "/dashboard"} 
+              href={
+                isLandingMode
+                  ? "/"
+                  : isPortalMode
+                    ? "/portal"
+                    : isValidateMode
+                      ? (userRole === "member" ? workspaceHref : "/dashboard")
+                      : "/dashboard"
+              }
+              onClick={(e) => {
+                if (pathname === "/") {
+                  e.preventDefault();
+                  window.location.reload();
+                }
+              }}
               className={`flex items-center h-full z-50 ${
-                (pathname === "/dashboard" || pathname === "/" || pathname === "/portal" || isValidateMode) ? 'cursor-default pointer-events-none' : ''
+                (pathname === "/dashboard" || pathname === "/portal") ? 'cursor-default pointer-events-none' : ''
               }`}
             >
               {/* Logo lockup.

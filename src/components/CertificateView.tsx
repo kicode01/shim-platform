@@ -681,38 +681,49 @@ export default function CertificateView({
   }, []);
 
   const parsedDesign = useMemo(() => {
-    let def: CertificateDesignConfig = PRESETS.find(p => p.id === "creative")?.design || {
-      theme: "pup",
-      titleFont: "diploma",
-      bodyFont: "sans",
-      borderStyle: "pinstripe",
-      backgroundTexture: "ivory",
-      institutionName: "shim Professional",
-      institutionSub: "Official Credentialing Portal",
-      certificateTitle: "Bachelor of Science in Computer Science",
-      honorText: "For active participation and outstanding engagement",
-      prefixText: "This certifies that",
-      completionText: "has successfully completed the requirements for",
-      firstSignatoryName: "Alex Morgan",
-      firstSignatoryTitle: "Event Director",
-      secondSignatoryName: "Sam Rivera",
-      secondSignatoryTitle: "Program Lead",
-      showQr: true,
-      showOutcomes: true,
+    const fallbackPreset = PRESETS.find((p) => p.id === "creative")?.design;
+    const baseClassicConfig: CertificateDesignConfig = {
+      theme: fallbackPreset?.theme || "pup",
+      titleFont: fallbackPreset?.titleFont || "diploma",
+      bodyFont: fallbackPreset?.bodyFont || "sans",
+      borderStyle: fallbackPreset?.borderStyle || "pinstripe",
+      backgroundTexture: fallbackPreset?.backgroundTexture || "ivory",
+      institutionName: fallbackPreset?.institutionName || "shim Professional",
+      institutionSub: fallbackPreset?.institutionSub || "Official Credentialing Portal",
+      certificateTitle: fallbackPreset?.certificateTitle || "Certificate of Completion",
+      honorText: fallbackPreset?.honorText || "For active participation and outstanding engagement",
+      prefixText: fallbackPreset?.prefixText || "This certifies that",
+      completionText: fallbackPreset?.completionText || "has successfully completed the requirements for",
+      firstSignatoryName: fallbackPreset?.firstSignatoryName || "Alex Morgan",
+      firstSignatoryTitle: fallbackPreset?.firstSignatoryTitle || "Event Director",
+      secondSignatoryName: fallbackPreset?.secondSignatoryName || "Sam Rivera",
+      secondSignatoryTitle: fallbackPreset?.secondSignatoryTitle || "Program Lead",
+      showQr: fallbackPreset?.showQr ?? true,
+      showOutcomes: fallbackPreset?.showOutcomes ?? true,
     };
 
-    if (design) {
-      if (typeof design === "string") {
-        try {
-          def = { ...def, ...JSON.parse(design) };
-        } catch (e) {
-          console.warn("Could not parse certificate design JSON:", e);
-        }
-      } else {
-        def = { ...def, ...design };
-      }
+    if (!design) {
+      return fallbackPreset || baseClassicConfig;
     }
-    return def;
+
+    let customDesign: Partial<CertificateDesignConfig> | null = null;
+    if (typeof design === "string") {
+      try {
+        customDesign = JSON.parse(design);
+      } catch (e) {
+        console.warn("Could not parse certificate design JSON:", e);
+      }
+    } else {
+      customDesign = design;
+    }
+
+    if (!customDesign) {
+      return fallbackPreset || baseClassicConfig;
+    }
+
+    // Never inherit creative's canvasElements onto saved designs that omitted them;
+    // otherwise legacy/classic templates render the default "Creative Masterclass" canvas.
+    return { ...baseClassicConfig, ...customDesign };
   }, [design]);
 
   const isPortrait = parsedDesign.orientation === "portrait";

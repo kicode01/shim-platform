@@ -85,6 +85,13 @@ const STATUS_DISPLAY: Record<string, {
     recentClass: "bg-red-500/5 text-red-400 border-red-500/20",
     ledgerState: "Revoked",
   },
+  tampered: {
+    heading: "Forgery Suspected",
+    badgeLabel: "Tampered / Mismatch",
+    badgeClass: "text-red-400 bg-red-500/10 border-red-500/20",
+    recentClass: "bg-red-500/5 text-red-400 border-red-500/20",
+    ledgerState: "Content Mismatch",
+  },
 };
 
 export function extractCertificateId(input: string): string {
@@ -960,22 +967,32 @@ export default function ValidateSearchClient() {
               <div className={`max-w-4xl mx-auto px-4 sm:px-6 pb-12 sm:pb-20 flex flex-col gap-6 sm:gap-12 ${((session?.user as any)?.role === "member") ? "mt-6 sm:mt-16" : "mt-2 sm:mt-4"}`}>
                 
                 {/* 1. Minimal Status Header */}
-                <motion.div 
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                  className="flex flex-col items-center text-center"
-                >
-                  <div className="text-[10px] font-semibold tracking-widest uppercase text-zinc-500 mb-1.5 sm:mb-3">
-                    Registry Status
-                  </div>
-                  <h2 className="text-2xl sm:text-4xl font-serif text-zinc-100 mb-2.5 sm:mb-4 tracking-tight">
-                    {(STATUS_DISPLAY[certificate.status] || STATUS_DISPLAY.revoked).heading}
-                  </h2>
-                  <span className={`inline-flex items-center text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-sm border ${
-                    (STATUS_DISPLAY[certificate.status] || STATUS_DISPLAY.revoked).badgeClass
-                  }`}>
-                    {(STATUS_DISPLAY[certificate.status] || STATUS_DISPLAY.revoked).badgeLabel}
-                  </span>
-                </motion.div>
+                {(() => {
+                  const statusKey =
+                    advancedMode && ocrStatus === "mismatch"
+                      ? "tampered"
+                      : certificate.status;
+                  const statusDisplay =
+                    STATUS_DISPLAY[statusKey] || STATUS_DISPLAY.revoked;
+                  return (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+                      className="flex flex-col items-center text-center"
+                    >
+                      <div className="text-[10px] font-semibold tracking-widest uppercase text-zinc-500 mb-1.5 sm:mb-3">
+                        Registry Status
+                      </div>
+                      <h2 className="text-2xl sm:text-4xl font-serif text-zinc-100 mb-2.5 sm:mb-4 tracking-tight">
+                        {statusDisplay.heading}
+                      </h2>
+                      <span className={`inline-flex items-center text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-sm border ${
+                        statusDisplay.badgeClass
+                      }`}>
+                        {statusDisplay.badgeLabel}
+                      </span>
+                    </motion.div>
+                  );
+                })()}
 
                 {/* 2. The Certificate */}
                 <motion.div 
@@ -1149,8 +1166,20 @@ export default function ValidateSearchClient() {
 
                     <div className="col-span-2 sm:col-span-1 mt-2">
                       <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest mb-2">Ledger State</div>
-                      <div className={`text-sm font-medium ${certificate.status === "expired" ? "text-amber-400" : "text-zinc-200"}`}>
-                        {(STATUS_DISPLAY[certificate.status] || STATUS_DISPLAY.revoked).ledgerState}
+                      <div className={`text-sm font-medium ${
+                        advancedMode && ocrStatus === "mismatch"
+                          ? "text-red-400"
+                          : certificate.status === "expired"
+                            ? "text-amber-400"
+                            : "text-zinc-200"
+                      }`}>
+                        {(
+                          STATUS_DISPLAY[
+                            advancedMode && ocrStatus === "mismatch"
+                              ? "tampered"
+                              : certificate.status
+                          ] || STATUS_DISPLAY.revoked
+                        ).ledgerState}
                       </div>
                     </div>
 

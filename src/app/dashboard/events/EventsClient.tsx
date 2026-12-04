@@ -4,6 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { Select } from "@/components/ui/Select";
 import { Plus, Calendar, Loader2, QrCode, Users, Search, Award } from "lucide-react";
+import {
+  sortEventsByDateDesc,
+  validateEventDateRange,
+  validateMeaningfulTitle,
+} from "@/lib/validation";
 
 interface EventItem {
   id: string;
@@ -32,6 +37,7 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
   const [newEventDesc, setNewEventDesc] = useState("");
   const [defaultTemplateId, setDefaultTemplateId] = useState("");
   const [defaultRole, setDefaultRole] = useState("Participant");
+  const [createError, setCreateError] = useState<string | null>(null);
 
   const totalCertificates = events.reduce((sum, e) => sum + (e._count?.certificates || 0), 0);
   const filteredEvents = events.filter(e =>
@@ -41,7 +47,27 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
 
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newEventName) return;
+    setCreateError(null);
+
+    const nameError = validateMeaningfulTitle(newEventName, "Event name");
+    if (nameError) {
+      setCreateError(nameError);
+      return;
+    }
+
+    const descError = validateMeaningfulTitle(newEventDesc, "Event description", {
+      allowEmpty: true,
+    });
+    if (descError) {
+      setCreateError(descError);
+      return;
+    }
+
+    const dateError = validateEventDateRange(newEventDate || null);
+    if (dateError) {
+      setCreateError(dateError);
+      return;
+    }
 
     setIsCreating(true);
     try {
@@ -49,9 +75,9 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: newEventName,
+          name: newEventName.trim(),
           date: newEventDate || null,
-          description: newEventDesc,
+          description: newEventDesc.trim(),
           defaultTemplateId: defaultTemplateId || null,
           defaultRole: defaultRole
         })
@@ -59,17 +85,20 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
 
       if (res.ok) {
         const created = await res.json();
-        setEvents([{ ...created, _count: { certificates: 0 } }, ...events]);
+        setEvents(sortEventsByDateDesc([{ ...created, _count: { certificates: 0 } }, ...events]));
         setNewEventName("");
         setNewEventDate("");
         setNewEventDesc("");
         setDefaultTemplateId("");
         setDefaultRole("Participant");
         setActiveMobileTab("list");
+      } else {
+        const errData = await res.json().catch(() => null);
+        setCreateError(errData?.message || "Failed to create event.");
       }
     } catch (error) {
       console.error(error);
-      alert("Error creating event");
+      setCreateError("Network error while creating event.");
     } finally {
       setIsCreating(false);
     }
@@ -356,13 +385,18 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
             </button>
           </div>
           <form id="create-event-form" onSubmit={handleCreateEvent} className="p-4 sm:p-6 flex flex-col gap-5 flex-1 min-h-0 overflow-y-auto">
+            {createError && (
+              <div className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                {createError}
+              </div>
+            )}
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-zinc-700">Event Name</label>
               <input 
                 type="text" 
                 className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-700 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-700/10 focus:border-zinc-700 transition-colors shadow-sm" 
                 value={newEventName} 
-                onChange={e => setNewEventName(e.target.value)} 
+                onChange={e => { setNewEventName(e.target.value); if (createError) setCreateError(null); }} 
                 required 
                 placeholder="e.g. Tech Summit 2026" 
               />
@@ -371,9 +405,11 @@ export default function EventsClient({ initialEvents, templates, isAdmin = false
               <label className="text-sm font-medium text-zinc-700">Event Date</label>
               <input 
                 type="date" 
+                min="1950-01-01"
+                max={`${new Date().getFullYear() + 20}-12-31`}
                 className="w-full bg-white border border-zinc-200 rounded-xl px-3 py-2 text-sm text-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-700/10 focus:border-zinc-700 transition-colors shadow-sm" 
                 value={newEventDate} 
-                onChange={e => setNewEventDate(e.target.value)} 
+                onChange={e => { setNewEventDate(e.target.value); if (createError) setCreateError(null); }} 
               />
             </div>
             <div className="flex flex-col gap-1.5">

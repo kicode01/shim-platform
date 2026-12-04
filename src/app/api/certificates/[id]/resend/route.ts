@@ -59,6 +59,21 @@ export async function POST(
       accountExists,
     });
 
+    if (!result.success) {
+      return NextResponse.json({ error: "Failed to send email" }, { status: 502 });
+    }
+
+    if (result.simulated) {
+      return NextResponse.json(
+        {
+          error:
+            "Email delivery is not configured on this server (missing SMTP settings). No email was sent.",
+          simulated: true,
+        },
+        { status: 503 }
+      );
+    }
+
     await prisma.auditLog.create({
       data: {
         action: "ISSUED",
@@ -67,10 +82,6 @@ export async function POST(
         details: JSON.stringify({ method: "resend_email", to: certificate.recipientEmail }),
       },
     });
-
-    if (!result.success) {
-      return NextResponse.json({ error: "Failed to send email" }, { status: 502 });
-    }
 
     return NextResponse.json({
       success: true,

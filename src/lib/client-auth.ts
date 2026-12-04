@@ -146,7 +146,7 @@ export async function signOutCurrentOrigin(): Promise<void> {
  * Clears the active session cookie on the current surface, then either hands off
  * to HQ `/logout` (when on `studio`/`wallet`) or replaces history with `/login`.
  */
-export async function performFullLogoutRedirect(): Promise<void> {
+export async function performFullLogoutRedirect(errorCode?: string): Promise<void> {
   await signOutCurrentOrigin();
   if (typeof window === "undefined") return;
 
@@ -154,7 +154,10 @@ export async function performFullLogoutRedirect(): Promise<void> {
   const currentSurface = getHostSurface(currentHost);
   const isCrossSubdomain =
     currentSurface === "studio" || currentSurface === "wallet";
+  const localLoginTarget = errorCode
+    ? `/login?error=${encodeURIComponent(errorCode)}`
+    : "/login";
   window.location.replace(
-    isCrossSubdomain ? `${getSurfaceOrigin("hq", currentHost)}/logout` : "/login"
+    isCrossSubdomain ? `${getSurfaceOrigin("hq", currentHost)}/logout` : localLoginTarget
   );
 }

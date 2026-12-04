@@ -653,7 +653,7 @@ export default function CredentialsClient({
                       </td>
                       <td className="w-[24%] px-4 py-3 align-middle text-center">
                         <HoverMarquee 
-                          text={cert.role || "Participant"} 
+                          text={cert.role && cert.role.trim() !== cert.template?.name?.trim() ? cert.role : "Participant"} 
                           className="font-medium text-[13px] text-zinc-700 mb-0.5 mx-auto max-w-full" 
                         />
                         <HoverMarquee 
@@ -834,7 +834,9 @@ export default function CredentialsClient({
                       </div>
 
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] min-w-0">
-                        <span className="font-medium text-zinc-700 truncate">{cert.role || "Participant"}</span>
+                        <span className="font-medium text-zinc-700 truncate">
+                          {cert.role && cert.role.trim() !== cert.template?.name?.trim() ? cert.role : "Participant"}
+                        </span>
                         <span className="text-zinc-300">·</span>
                         <span className="text-zinc-500 truncate">{cert.template?.name || "Standard Template"}</span>
                       </div>

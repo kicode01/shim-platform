@@ -3,6 +3,8 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireApiStaffAccess } from "@/lib/auth-guard";
 import { linkCertificatesByEmail } from "@/lib/claim";
+import { resolveEventIdForCertificate } from "@/lib/event-scope";
+import { isValidEmail, validateFutureOrTodayValidityDate } from "@/lib/validation";
 import {
   computeCertificateFingerprint,
   getEffectiveCertificateStatus,
@@ -152,9 +154,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "Recipient Name and Template are required" }, { status: 400 });
     }
 
+    if (recipientEmail && String(recipientEmail).trim() && !isValidEmail(String(recipientEmail))) {
+      return NextResponse.json({ message: "Please enter a valid recipient email address." }, { status: 400 });
+    }
+
     const parsedValidity = parseValidityDateInput(validityDate);
     if (parsedValidity.error) {
       return NextResponse.json({ message: parsedValidity.error }, { status: 400 });
+    }
+
+    const futureValidityError = validateFutureOrTodayValidityDate(parsedValidity.date);
+    if (futureValidityError) {
+      return NextResponse.json({ message: futureValidityError }, { status: 400 });
     }
 
     const issuerId = user.id;
@@ -169,46 +180,57 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "The selected template was not found." }, { status: 404 });
     }
 
-    let resolvedEventId = eventId?.trim() || "";
-    if (resolvedEventId) {
-      const existingEvent = await prisma.event.findFirst({
-        where: { OR: [{ id: resolvedEventId }, { name: resolvedEventId }] }
+    const resolvedEventId = await resolveEventIdForCertificate({
+      eventInput: eventId,
+      issuerId,
+      isAdmin: user.role === "admin",
+    });
+
+    const trimmedName = recipientName.trim();
+    const trimmedEmail = recipientEmail?.trim() || null;
+
+    if (body?.allowDuplicate !== true) {
+      const duplicate = await prisma.certificate.findFirst({
+        where: {
+          deletedAt: null,
+          status: "valid",
+          templateId: template.id,
+          eventId: resolvedEventId,
+          recipientName: { equals: trimmedName, mode: "insensitive" },
+          ...(trimmedEmail
+            ? { recipientEmail: { equals: trimmedEmail, mode: "insensitive" } }
+            : { recipientEmail: null }),
+        },
+        select: { id: true },
       });
-      if (existingEvent) {
-        resolvedEventId = existingEvent.id;
-      } else {
-        const newEvent = await prisma.event.create({
-          data: { name: resolvedEventId, organizerId: issuerId }
-        });
-        resolvedEventId = newEvent.id;
+      if (duplicate) {
+        return NextResponse.json(
+          {
+            message: `A valid certificate already exists for "${trimmedName}" under this event and template.`,
+          },
+          { status: 409 }
+        );
       }
-    } else {
-      const fallbackEvent = await prisma.event.findFirst({
-        where: { name: "Event Description" }
-      }) || await prisma.event.create({
-        data: { name: "Event Description", organizerId: issuerId }
-      });
-      resolvedEventId = fallbackEvent.id;
     }
 
     let resolvedRole = role?.trim() || "";
-    if (!resolvedRole && recipientEmail?.trim()) {
+    if (!resolvedRole && trimmedEmail) {
       const matchedUser = await prisma.user.findFirst({
-        where: { email: { equals: recipientEmail.trim(), mode: "insensitive" } },
+        where: { email: { equals: trimmedEmail, mode: "insensitive" } },
         select: { certificateRole: true }
       });
       if (matchedUser?.certificateRole) {
         resolvedRole = matchedUser.certificateRole;
       }
     }
-    if (!resolvedRole) {
-      resolvedRole = template.name || "Participant";
+    if (!resolvedRole || resolvedRole === template.name) {
+      resolvedRole = "Participant";
     }
 
     const certificate = await prisma.certificate.create({
       data: {
-        recipientName: recipientName.trim(),
-        recipientEmail: recipientEmail?.trim() || null,
+        recipientName: trimmedName,
+        recipientEmail: trimmedEmail,
         role: resolvedRole,
         eventId: resolvedEventId,
         templateId: template.id,

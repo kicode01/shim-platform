@@ -157,13 +157,15 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
                     className="p-3 cursor-pointer group"
                     onClick={() => setInspectingTemplate(t)}
                   >
-                    <div className="relative w-full aspect-[1.414/1] bg-zinc-50 border border-zinc-200/80 rounded-xl overflow-hidden shadow-xs">
-                      <CertificateView 
-                        certificateId={`PREVIEW-${t.id.slice(0, 4).toUpperCase()}`}
-                        recipientName="Jane Doe"
-                        role={t.name}
-                        design={parsedDesign}
-                      />
+                    <div className="relative w-full aspect-[1.414/1] bg-zinc-50 border border-zinc-200/80 rounded-xl overflow-hidden shadow-xs flex items-center justify-center">
+                      <div className={parsedDesign.orientation === "portrait" ? "h-full aspect-[1/1.414] bg-white shadow-xs overflow-hidden" : "w-full h-full"}>
+                        <CertificateView 
+                          certificateId={`PREVIEW-${t.id.slice(-6).toUpperCase()}`}
+                          recipientName="Candidate Name"
+                          role={t.name}
+                          design={parsedDesign}
+                        />
+                      </div>
                       <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/60 to-transparent flex items-center justify-center">
                         <span className="text-[11px] font-medium text-white flex items-center gap-1.5 bg-black/40 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20">
                           <Eye size={12} /> Inspect Specimen
@@ -234,13 +236,15 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
                     className="bg-zinc-50 p-6 border-b border-zinc-100 relative group cursor-pointer flex items-center justify-center"
                     onClick={() => setInspectingTemplate(t)}
                   >
-                    <div className="w-full aspect-[1.414/1] bg-white border border-zinc-200 shadow-sm relative duration-300 group-hover:scale-[1.02] rounded-sm overflow-hidden">
-                      <CertificateView 
-                        certificateId={`PREVIEW-${t.id.slice(0, 4).toUpperCase()}`}
-                        recipientName="Jane Doe"
-                        role={t.name}
-                        design={parsedDesign}
-                      />
+                    <div className="w-full aspect-[1.414/1] flex items-center justify-center duration-300 group-hover:scale-[1.02]">
+                      <div className={`${parsedDesign.orientation === "portrait" ? "h-full aspect-[1/1.414]" : "w-full h-full"} bg-white border border-zinc-200 shadow-sm relative rounded-sm overflow-hidden`}>
+                        <CertificateView 
+                          certificateId={`PREVIEW-${t.id.slice(-6).toUpperCase()}`}
+                          recipientName="Candidate Name"
+                          role={t.name}
+                          design={parsedDesign}
+                        />
+                      </div>
                     </div>
                     <div className="absolute inset-0 bg-zinc-700/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[1px]">
                       <span className="bg-white text-zinc-700 text-xs font-semibold px-4 py-2 rounded-full shadow-sm flex items-center gap-2">
@@ -352,14 +356,22 @@ export default function TemplatesListClient({ initialTemplates }: { initialTempl
 
               {/* High-Resolution Certificate Render */}
               <div className="p-4 sm:p-6 md:p-10 bg-zinc-50 flex-1 overflow-y-auto flex items-center justify-center">
-                <div className="w-full max-w-3xl mx-auto aspect-[1.414/1] bg-white rounded shadow-md overflow-hidden relative ring-1 border border-zinc-200 shrink-0">
-                  <CertificateView 
-                    certificateId={`PREVIEW-${inspectingTemplate.id.slice(0, 8).toUpperCase()}`}
-                    recipientName="Jane Doe"
-                    role={inspectingTemplate.name}
-                    design={inspectingTemplate.designData}
-                  />
-                </div>
+                {(() => {
+                  let inspectOrientation: string | undefined;
+                  try {
+                    inspectOrientation = JSON.parse(inspectingTemplate.designData)?.orientation;
+                  } catch {}
+                  return (
+                    <div className={`w-full mx-auto ${inspectOrientation === "portrait" ? "max-w-md aspect-[1/1.414]" : "max-w-3xl aspect-[1.414/1]"} bg-white rounded shadow-md overflow-hidden relative ring-1 border border-zinc-200 shrink-0`}>
+                      <CertificateView 
+                        certificateId={`PREVIEW-${inspectingTemplate.id.slice(-6).toUpperCase()}`}
+                        recipientName="Candidate Name"
+                        role={inspectingTemplate.name}
+                        design={inspectingTemplate.designData}
+                      />
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Mobile & Desktop Action Bar in Modal */}

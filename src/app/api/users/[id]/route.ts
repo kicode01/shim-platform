@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiStaffAccess } from "@/lib/auth-guard";
 import { CERTIFICATE_ROLES, isValidCertificateRole } from "@/lib/roles";
+import { isDemoAccountEmail } from "@/lib/profile";
+import { isValidEmail } from "@/lib/validation";
 import {
   ACCOUNT_TIERS,
   isValidAccountTier,
   resolveEffectiveAllowedPages,
   sanitizeAllowedPages,
 } from "@/lib/permissions";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function PATCH(
   req: Request,
@@ -67,7 +67,7 @@ export async function PATCH(
     }
 
     if (body?.email !== undefined) {
-      if (typeof body.email !== "string" || !EMAIL_PATTERN.test(body.email.trim())) {
+      if (typeof body.email !== "string" || !isValidEmail(body.email)) {
         return NextResponse.json(
           { message: "Please enter a valid email address." },
           { status: 400 }
@@ -118,6 +118,12 @@ export async function PATCH(
       if (id === user.id && body.isActive === false) {
         return NextResponse.json(
           { message: "You cannot suspend your own administrator account." },
+          { status: 400 }
+        );
+      }
+      if (isDemoAccountEmail(existingUser.email) && body.isActive === false) {
+        return NextResponse.json(
+          { message: "Built-in demo accounts cannot be suspended." },
           { status: 400 }
         );
       }

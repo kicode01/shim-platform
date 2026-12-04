@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiStaffAccess } from "@/lib/auth-guard";
+import {
+  sortEventsByDateDesc,
+  validateEventDateRange,
+  validateMeaningfulTitle,
+} from "@/lib/validation";
 
 export async function GET() {
   const { user, error } = await requireApiStaffAccess(["events", "issue"]);
@@ -17,7 +22,7 @@ export async function GET() {
       }
     });
 
-    return NextResponse.json(events);
+    return NextResponse.json(sortEventsByDateDesc(events));
   } catch (error) {
     console.error("Error fetching events:", error);
     return NextResponse.json({ message: "Error fetching events" }, { status: 500 });
@@ -32,8 +37,21 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { name, date, description, defaultTemplateId, defaultRole } = body;
 
-    if (!name) {
-      return NextResponse.json({ message: "Event name is required" }, { status: 400 });
+    const nameError = validateMeaningfulTitle(name, "Event name");
+    if (nameError) {
+      return NextResponse.json({ message: nameError }, { status: 400 });
+    }
+
+    const descError = validateMeaningfulTitle(description, "Event description", {
+      allowEmpty: true,
+    });
+    if (descError) {
+      return NextResponse.json({ message: descError }, { status: 400 });
+    }
+
+    const dateError = validateEventDateRange(date);
+    if (dateError) {
+      return NextResponse.json({ message: dateError }, { status: 400 });
     }
 
     const event = await prisma.event.create({

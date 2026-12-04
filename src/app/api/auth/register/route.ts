@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { validatePasswordStrength } from "@/lib/password";
+import { isValidEmail } from "@/lib/validation";
 import { prisma } from "@/lib/prisma";
 import { linkCertificatesToUser } from "@/lib/claim";
 
@@ -14,6 +15,10 @@ export async function POST(req: Request) {
 
     if (!email || !password) {
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
+    }
+
+    if (!isValidEmail(email)) {
+      return NextResponse.json({ message: "Please enter a valid email address." }, { status: 400 });
     }
 
     const passwordError = validatePasswordStrength(password);

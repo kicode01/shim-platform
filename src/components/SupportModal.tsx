@@ -69,8 +69,7 @@ export default function SupportModal({
 
   const handleClose = () => {
     if (submitting) return;
-    setError(null);
-    setSubmittedId(null);
+    resetForm();
     onClose();
   };
 

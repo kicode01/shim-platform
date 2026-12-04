@@ -108,11 +108,13 @@ export default async function DashboardPage() {
   });
 
   const chartData = totalCertificates > 0 ? Object.values(monthlyData) : [];
+  const expiredCertificates = Math.max(0, totalCertificates - validCertificates - revokedCertificates);
 
   const initialStats = {
     totalCertificates,
     validCertificates,
     revokedCertificates,
+    expiredCertificates,
     totalTemplates,
     totalVerifications,
     totalClaimed,

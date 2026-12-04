@@ -53,6 +53,7 @@ const DEMO_ACCOUNTS = [
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   account_suspended: "Your account has been suspended by an administrator.",
+  session_expired: "Your session expired due to inactivity. Please sign in again.",
   expired_handoff: "Your workspace sign-in link expired. Please sign in again.",
   invalid_handoff: "Unable to verify workspace handoff. Please sign in again.",
   missing_handoff: "Missing workspace handoff token. Please sign in again.",
@@ -289,27 +290,30 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {/* Demo access cards */}
-              <div className="mb-6 flex flex-col gap-3">
-                {DEMO_ACCOUNTS.map((acct) => (
-                  <div
-                    key={acct.key}
-                    className="flex flex-col items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 transition-colors hover:border-zinc-300 sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
-                  >
-                    <div className="min-w-0">
-                      <div className="mb-0.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">{acct.label}</div>
-                      <div className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{acct.email}</div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDemoFill(acct)}
-                      className="shrink-0 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+              {/* Demo access cards (enabled only in local dev or when explicitly opted in) */}
+              {(process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === "true" ||
+                process.env.NODE_ENV !== "production") && (
+                <div className="mb-6 flex flex-col gap-3">
+                  {DEMO_ACCOUNTS.map((acct) => (
+                    <div
+                      key={acct.key}
+                      className="flex flex-col items-start justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 transition-colors hover:border-zinc-300 sm:flex-row sm:items-center dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
                     >
-                      Auto-fill
-                    </button>
-                  </div>
-                ))}
-              </div>
+                      <div className="min-w-0">
+                        <div className="mb-0.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">{acct.label}</div>
+                        <div className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{acct.email}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDemoFill(acct)}
+                        className="shrink-0 rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+                      >
+                        Auto-fill
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {error && (
                 <div

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireApiStaffAccess } from "@/lib/auth-guard";
+import { validateMeaningfulTitle, validateTemplateDesignContent } from "@/lib/validation";
 
 export async function GET() {
   const { user, error } = await requireApiStaffAccess(["templates", "issue", "events"]);
@@ -31,8 +32,14 @@ export async function POST(req: Request) {
   try {
     const { name, description, designData } = await req.json();
 
-    if (!name || !name.trim()) {
-      return NextResponse.json({ message: "Template name is required" }, { status: 400 });
+    const nameError = validateMeaningfulTitle(name, "Template name");
+    if (nameError) {
+      return NextResponse.json({ message: nameError }, { status: 400 });
+    }
+
+    const designError = validateTemplateDesignContent(designData);
+    if (designError) {
+      return NextResponse.json({ message: designError }, { status: 400 });
     }
 
     let finalName = name.trim();
